@@ -46,9 +46,11 @@
   const entries = source.blocks.map(block => {
     const node = document.createElement(block.kind);
     node.textContent = block.text;
+    node.dataset.language = block.lang;
     prose.append(node);
     return { node, ...block };
   });
+  BoldletRecall(prose, () => zh);
   progress.hidden = true;
   article.hidden = false;
 

@@ -1,3 +1,4 @@
+import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
@@ -30,6 +31,7 @@ try {
   await $("#emphasis-toggle").waitFor();
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
+  await checkRecall(page,out);
   const samples = JSON.parse(await readFile("extension/passages.json"));
   for (let i=0;i<samples.length;i++) {
     const story = samples[i];

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
 
@@ -405,6 +406,8 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("article .prose span").first().waitFor();
   assert.equal(await view.locator("h1").textContent(), story.title);
   assert.deepEqual(await view.locator(".prose p").allTextContents(), story.paragraphs);
+  await view.evaluate(() => document.fonts.ready);
+  await checkRecall(view,output,{installed:true});
   await view.locator("#adjust").click();
   await view.evaluate(() => document.fonts.ready);
   await view.screenshot({path: output + "/reader-" + locale + ".png"});

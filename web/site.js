@@ -19,6 +19,7 @@ const labels = {
 };
 const copy = key => labels[key][zh ? 1 : 0];
 const page = $(".page");
+BoldletRecall($(".prose"), () => zh);
 const settings = { ...BoldletType.defaults, size: 23 };
 const trialMode = params.get("style");
 if (Boldlet.modes.includes(trialMode)) settings.mode = trialMode;
