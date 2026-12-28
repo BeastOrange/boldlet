@@ -2,6 +2,7 @@ const byId = id => document.getElementById(id);
 let messages;
 const message = key => messages?.[key]?.message ?? chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
+const linking = byId("linking");
 const modes = document.querySelectorAll("[name=mode]");
 const strength = document.querySelectorAll("[name=strength]");
 const sample = byId("example");
@@ -13,9 +14,11 @@ let plain = false;
 let pauseKey, tabId;
 let options = { ...Boldlet.defaults };
 let paused = false;
+let marks;
 
 function render() {
   enabled.checked = options.enabled;
+  linking.checked = options.linking;
   for (const radio of modes) radio.checked = radio.value === options.mode;
   for (const radio of strength) radio.checked = radio.value === options.strength;
   byId("power").textContent = message(options.enabled ? "on" : "off");
@@ -24,7 +27,12 @@ function render() {
   pause.textContent = message(paused ? "resume" : "pause");
   reader.disabled = !tabId;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options), options.strength));
+  if (options.linking && !marks) BoldletSpeech.load().then(() => {
+    marks = BoldletSpeech.ranges(text);
+    render();
+  });
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
+    options.strength, !plain && options.linking ? marks : []));
 }
 
 async function save(key, value) {
@@ -87,6 +95,7 @@ async function init() {
 
 compare.onclick = () => { plain = !plain; render(); };
 enabled.onchange = () => save("enabled", enabled.checked);
+linking.onchange = () => { plain = false; save("linking", linking.checked); };
 for (const radio of [...modes, ...strength]) {
   radio.onchange = () => { plain = false; save(radio.name, radio.value); };
 }

@@ -195,6 +195,10 @@ test("open the real popup, compare the sample, then pause and resume this host",
   // Chrome resizes a toolbar popup asynchronously after localization.
   await popup.waitForFunction(() => document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight);
   await popup.emulateMedia({ colorScheme: "light" });
+  assert.equal(await popup.locator("#linking").isChecked(), false);
+  await popup.locator("#linking").click();
+  await popup.locator("[data-boldlet-sound]").first().waitFor();
+  assert.ok((await popup.locator("[data-boldlet-sound]").allTextContents()).includes("t t"));
   await popup.screenshot({ path: output + "/action-" + locale + ".png" });
   assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "阅读预览" : "Preview");
   assert.ok(await popup.evaluate(() => innerWidth === 352 &&
@@ -221,6 +225,8 @@ test("open the real popup, compare the sample, then pause and resume this host",
   assert.ok(await popup.locator("#example span").count() >= 3);
   await popup.locator("#compare").click();
   assert.equal(await popup.locator("#example span").count(), 0);
+  await popup.locator("#linking").click();
+  assert.equal(await popup.locator("[data-boldlet-sound]").count(),0);
   await popup.locator("[value=strong]").click();
   await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.032em");
   assert.deepEqual(await prefixes("#example"), ["complex ideas", "valuable skills", "professional life"]);
@@ -240,6 +246,59 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.locator("#pause").click();
   await marks("#example").waitFor();
   await popup.close();
+});
+
+test("connected speech is opt-in, handles edits and does not move text or override the master switch", async () => {
+  const dynamic = page.locator("#dynamic");
+  const original = "The team sent support to the next town last night. We saw a black cat and a big game.";
+  await dynamic.evaluate((el,text) => {
+    el.innerHTML = '<p id="speech"></p><p lang="fr">The team sent support to a town.</p><code>support to</code><p contenteditable>support to</p>';
+    document.querySelector("#speech").textContent = text;
+    window.speechNode = document.querySelector("#speech").firstChild;
+  }, original);
+  const sample = page.locator("#speech");
+  const cues = dynamic.locator("[data-boldlet-sound]");
+  const text = () => sample.evaluate(p => {
+    const selection = getSelection();
+    selection.selectAllChildren(p);
+    const value = selection.toString();
+    selection.removeAllRanges();
+    return value;
+  });
+  await sample.locator("[data-boldlet]").first().waitFor();
+  assert.equal(await cues.count(),0);
+  const initial = await sample.boundingBox();
+  try {
+    await save({linking:true});
+    await cues.first().waitFor();
+    assert.deepEqual(await cues.allTextContents(), ["t t","t t","t n","ck c","g g"]);
+    assert.equal(await text(), original);
+    assert.deepEqual(await sample.boundingBox(),initial);
+    await sample.evaluate(el=>{ window.firstSound = el.querySelector("[data-boldlet-sound]"); });
+    await save({strength:"light"});
+    await page.waitForFunction(() => document.querySelector("#speech [data-boldlet-ink]")?.style.webkitTextStrokeWidth==="0.012em");
+    assert.equal(await sample.evaluate(el=>el.querySelector("[data-boldlet-sound]") === window.firstSound),true);
+    await save({"paused:reading.test":true});
+    await cues.first().waitFor({state:"detached"});
+    assert.ok(await sample.evaluate(el => el.childNodes.length === 1 && el.firstChild === window.speechNode));
+    await controls.evaluate(()=>chrome.storage.local.remove("paused:reading.test"));
+    await cues.first().waitFor();
+    await page.evaluate(()=>{ window.speechNode.data = "They offered support to a friend."; });
+    await page.waitForFunction(()=>document.querySelector("#speech [data-boldlet-sound]")?.textContent === "t t");
+    assert.equal(await text(),"They offered support to a friend.");
+    await sample.evaluate(el => { el.lang = "de"; });
+    await cues.first().waitFor({state:"detached"});
+    await sample.evaluate(el => { el.lang = "en"; });
+    await cues.first().waitFor();
+    await save({enabled:false});
+    await cues.first().waitFor({state:"detached"});
+    assert.equal(await text(),"They offered support to a friend.");
+    assert.ok(await sample.evaluate(el => el.childNodes.length === 1 && el.firstChild === window.speechNode));
+  } finally {
+    await dynamic.evaluate(el=>el.replaceChildren());
+    await save({enabled:true,linking:false,strength:"balanced"});
+    await marks("#example").waitFor();
+  }
 });
 
 test("tell English prose from other languages with no tag and on a mixed English page", async () => {
@@ -445,6 +504,11 @@ test("open an English article from the toolbar, customize the reader and return 
   await checkRecall(view,output,{installed:true});
   await view.locator("#adjust").click();
   await view.evaluate(() => document.fonts.ready);
+  const speech = view.locator("[name=linking]");
+  assert.equal(await speech.isChecked(),false);
+  await speech.click();
+  await view.locator("[data-boldlet-sound]").first().waitFor();
+  await tab.locator("[data-boldlet-sound]").first().waitFor();
   await view.screenshot({path: output + "/reader-" + locale + ".png"});
   await view.emulateMedia({reducedMotion:"reduce"});
   for (const swatch of ["cream", "night"]) {
@@ -452,6 +516,13 @@ test("open an English article from the toolbar, customize the reader and return 
     await checkPaper(view, swatch, swatch === "night" ? "dark" : "light");
     await view.screenshot({path: output + "/reader-" + swatch + "-" + locale + ".png"});
   }
+  await view.locator("#emphasis-toggle").click();
+  await view.locator("[data-boldlet-ink]").first().waitFor({state:"detached"});
+  assert.ok(await view.locator("[data-boldlet-sound]").count() > 0);
+  await speech.click();
+  await view.locator("[data-boldlet-sound]").first().waitFor({state:"detached"});
+  await view.locator("#emphasis-toggle").click();
+  await view.locator("[data-boldlet-ink]").first().waitFor();
   await view.locator("[name=paper][value=white]").click();
   await view.locator("[data-theme=system]").click();
   await checkPaper(view, "white", "system");

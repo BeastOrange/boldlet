@@ -31,6 +31,7 @@
     }
     if (options) showControls(options.get());
     recall?.localize();
+    Boldlet.relabel(prose, zh);
   });
   $("#exit").onclick = () => window.close();
   function panel(open) {
@@ -54,8 +55,8 @@
     adjust.hidden = true;
     return;
   }
-  const { readerPrefs, strength, mode, enabled, ...paused } =
-    await chrome.storage.local.get(["readerPrefs","strength","mode","enabled","paused:" + source.host]);
+  const { readerPrefs, strength, mode, enabled, linking, ...paused } =
+    await chrome.storage.local.get(["readerPrefs","strength","mode","enabled","linking","paused:" + source.host]);
   const initial = readerPrefs || {
     strength, mode, emphasis: enabled !== false && !paused["paused:" + source.host],
   };
@@ -72,19 +73,22 @@
   progress.hidden = true;
   article.hidden = false;
 
-  let revision = 0;
+  const cache = new Map();
+  let revision = 0, activeStrength;
   async function emphasize(data) {
     const current = ++revision;
+    if (data.linking) await BoldletSpeech.load();
+    if (current !== revision) return;
     for (let i = 0; i < entries.length; i += 12) {
       await Promise.all(entries.slice(i, i + 12).map(async ({ node, kind, text, lang }) => {
         if (kind === "h2") return;
-        const ranges = data.emphasis ? await BoldletLanguage.ranges(
-          text, lang, data, line => chrome.i18n.detectLanguage(line)
-        ) : [];
-        if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges, data.strength));
+        const {ranges, links} = data.emphasis || data.linking ? await BoldletLanguage.analyze(
+          text, lang, data, line => chrome.i18n.detectLanguage(line), cache
+        ) : {ranges:[], links:[]};
+        if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh));
       }));
       if (revision !== current) return;
-      if (i + 12 < entries.length) await new Promise(resolve => setTimeout(resolve, 0));
+      if (i + 12 < entries.length) await (globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0)));
     }
   }
 
@@ -93,13 +97,25 @@
       zh, initial,
       change(data, key) {
         if (key === "init" && options) return;
-        BoldletType.apply(document.body, data);
-        if (["init", "reset", "strength", "emphasis", "mode"].includes(key)) emphasize(data);
-        if (key !== "init") chrome.storage.local.set({ readerPrefs: data }).catch(saveError);
+        activeStrength = data.strength;
+        if (key === "strength") Boldlet.reweight(prose, activeStrength);
+        else if (!["linking", "external"].includes(key)) BoldletType.apply(document.body, data);
+        if (["init", "reset", "emphasis", "mode", "linking", "external"].includes(key)) emphasize(data);
+        if (key !== "init" && key !== "external") {
+          const {linking, ...readerPrefs} = data;
+          const changes = key === "linking" ? {} : {readerPrefs};
+          if (key === "linking" || key === "reset") changes.linking = linking;
+          chrome.storage.local.set(changes).catch(saveError);
+        }
       },
     });
   }
-  showControls(initial);
+  showControls({...initial, linking});
+  chrome.storage.local.onChanged.addListener(changes => {
+    if (changes.linking && options.get().linking !== Boolean(changes.linking.newValue)) {
+      options.set({linking:changes.linking.newValue === true}, "external");
+    }
+  });
 })().catch(() => {
   document.querySelector("#status").textContent = chrome.i18n.getMessage("loadError");
 });

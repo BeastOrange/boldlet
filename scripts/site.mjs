@@ -5,6 +5,8 @@ import "../extension/vendor/english.js";
 import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
+import "../extension/speech.js";
+BoldletSpeech.init(JSON.parse(readFileSync("extension/vendor/sounds.json","utf8")));
 import "../extension/trials.js";
 const dest = "dist/site";
 mkdirSync(dest + "/vendor", { recursive: true });
@@ -32,7 +34,7 @@ for (const sample of samples) {
   sample.paragraphs = sample.paragraphs.slice(0,3).map(text => {
     const variants = {};
     for (const mode of Boldlet.modes) variants[mode] = BoldletEmphasis.ranges(text, { mode });
-    return { text, variants };
+    return { text, variants, links:BoldletSpeech.ranges(text) };
   });
 }
 writeFileSync(dest + "/samples.js", "const samples = " + JSON.stringify(samples) + ";\n");

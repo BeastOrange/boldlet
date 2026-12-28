@@ -37,9 +37,9 @@ function render(data) {
   $("h1").textContent = story.title;
   $("#number").textContent = "0" + (current + 1) + " / 0" + samples.length;
   category();
-  $(".prose").replaceChildren(...story.paragraphs.map(({text,variants}) => {
+  $(".prose").replaceChildren(...story.paragraphs.map(({text,variants,links}) => {
     const p = document.createElement("p");
-    p.append(Boldlet.fragment(text, data.emphasis ? variants[data.mode] : [], data.strength));
+    p.append(Boldlet.fragment(text, data.emphasis ? variants[data.mode] : [], data.strength, data.linking ? links : [], zh));
     return p;
   }));
 }
@@ -47,6 +47,7 @@ function render(data) {
 function localize(chinese) {
   zh = chinese;
   recall?.localize();
+  Boldlet.relabel($(".prose"), zh);
   category();
   document.title = "boldlet | " + copy("intro");
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";
@@ -57,7 +58,8 @@ function localize(chinese) {
     zh, initial: panel?.get() || settings, reset: settings,
     change(data, key) {
       if (key === "init" && panel) return;
-      if (["init","strength","emphasis","mode","reset"].includes(key)) render(data);
+      if (key === "strength") Boldlet.reweight(page, data.strength);
+      else if (["init","linking","emphasis","mode","reset"].includes(key)) render(data);
       else BoldletType.apply(page, data);
     },
   });

@@ -1,15 +1,16 @@
 body { width: 352px; line-height: 20px; }
 header, section, .site, footer { padding-inline: 20px; }
-header { height: 56px; }
+header { height: 52px; }
 h2, .switch { font-size: 14px; font-weight: 550; }
 .sample { background: var(--subtle); padding-block: 5px 12px; border-block: var(--hair); }
 .sample h2, #compare, .site, footer, #error { font-size: 12px; }
 .sample h2, #compare, #site, footer { color: var(--muted); }
 #compare { gap: 6px; min-height: 32px; }
 #compare svg { width: 15px; }
-#example { margin-top: 6px; font: 400 18px/26px var(--book); text-wrap: pretty; min-height: 78px; }
+#example { margin-top: 6px; font: 400 18px/26px var(--book); text-wrap: pretty; min-height: 52px; }
 .prefs { padding-top: 12px; }
-.segment { margin-block: 6px 9px; }
+.segment { margin-block: 5px 7px; }
+.speech-line { margin-bottom: 3px; }
 #reader { width: 100%; margin-block: 4px 2px; min-height: 40px; }
 .site { min-height: 40px; }
 #site { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

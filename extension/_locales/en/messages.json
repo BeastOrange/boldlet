@@ -53,6 +53,9 @@
   "guide": {
     "message": "Getting started"
   },
+  "linking": {
+    "message": "Connected speech"
+  },
   "mode": {
     "message": "Emphasis"
   },

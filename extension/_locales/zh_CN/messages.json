@@ -53,6 +53,9 @@
   "guide": {
     "message": "使用指南"
   },
+  "linking": {
+    "message": "连读与省音"
+  },
   "mode": {
     "message": "加粗位置"
   },

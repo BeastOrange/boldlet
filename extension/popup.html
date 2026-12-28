@@ -10,6 +10,7 @@
   <script defer src="vendor/english.js"></script>
   <script defer src="vendor/tagger.js"></script>
   <script defer src="emphasis.js"></script>
+  <script defer src="speech.js"></script>
   <script defer src="core.js"></script>
   <script defer src="popup.js"></script>
 </head>
@@ -29,7 +30,7 @@
           <span></span>
         </button>
       </div>
-      <p id="example" lang="en">The last ferry slipped away from the pier. On the far shore, the lights in the houses were just coming on.</p>
+      <p id="example" lang="en">The rescue team sent support to a small town last night.</p>
     </section>
     <section class="prefs">
       <h2 id="mode" data-i18n="mode"></h2>
@@ -44,6 +45,9 @@
         <label><input type="radio" name="strength" value="balanced"><span data-i18n="balanced"></span></label>
         <label><input type="radio" name="strength" value="strong"><span data-i18n="strong"></span></label>
       </div>
+      <label class="switch between speech-line">
+        <span data-i18n="linking"></span><input type="checkbox" role="switch" id="linking" name="linking">
+      </label>
       <button id="reader" class="btn primary" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2.5-10-2v14c4-.5 8 0 10 2 2-2 6-2.5 10-2V4c-4-.5-8 0-10 2Zm0 0v14"/></svg>
         <span data-i18n="reader"></span>
