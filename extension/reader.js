@@ -104,17 +104,21 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   }
 
   // Limit outstanding language checks and yield between chunks on long pages.
+  const current = () => running;
   async function drain() {
     const batch = [];
+    let chars = 0;
     for (const node of waiting) {
       waiting.delete(node);
-      if (node.data && eligible(node)) batch.push(node);
-      if (batch.length === 12) break;
+      if (!node.data || !eligible(node)) continue;
+      batch.push(node);
+      chars += node.length;
+      if (BoldletLanguage.batchFull(batch.length, chars)) break;
     }
     const results = await Promise.all(batch.map(async (node) => {
       const text = node.data;
       const hint = BoldletLanguage.languageOf(node.parentElement);
-      const {ranges, links} = await BoldletLanguage.analyze(text, hint, settings, detectLanguage, cache);
+      const {ranges, links} = await BoldletLanguage.analyze(text, hint, settings, detectLanguage, cache, current);
       return { node, text, hint, ranges, links };
     }));
     if (!running) return;

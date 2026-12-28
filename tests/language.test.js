@@ -5,6 +5,9 @@ import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
 import "../extension/language.js";
+import "../extension/speech.js";
+import { readFileSync } from "node:fs";
+BoldletSpeech.init(JSON.parse(readFileSync("extension/vendor/sounds.json", "utf8")));
 
 const { languageOf, ranges } = globalThis.BoldletLanguage;
 const classify = (language, isReliable = true) =>
@@ -47,6 +50,39 @@ test("a page-level language alone is insufficient for ambiguous phrases or embed
   assert.deepEqual(await selected("Bom dia!", "en", classify("pt", false)), []);
   assert.deepEqual(await selected("请使用 GPU。", "en"), []);
   assert.deepEqual(await selected("英語：The book is open.", "en"), ["book"]);
+});
+
+test("use a dictionary match only as a short English hint and keep it opt-in", async () => {
+  const cache = new Map();
+  const check = (hint, linking, detector = classify("und", false)) => BoldletLanguage.analyze(
+    "black cat", hint, { linking, emphasis:false }, detector, cache);
+  assert.deepEqual((await check("en",false)).links, []);
+  assert.deepEqual((await check("en",true)).links, [[3,7,"k"]]);
+  assert.deepEqual((await check("en",false)).links, []);
+  assert.deepEqual((await check("unknown",true)).links, []);
+  assert.deepEqual((await check("other",true)).links, []);
+  assert.deepEqual((await BoldletLanguage.analyze("Black cat", "en", {linking:true}, classify("de"))).links, []);
+});
+
+test("reuse phrase analysis without reclassifying or reusing old ranges across settings", async () => {
+  let calls = 0;
+  const cache = new Map();
+  const analyze = mode => BoldletLanguage.analyze("Small villages.", "en", {mode}, () => {
+    calls++;
+    return classify("en")();
+  }, cache);
+  assert.deepEqual((await analyze("groups")).ranges,[[0,14]]);
+  assert.deepEqual((await analyze("words")).ranges,[[6,14]]);
+  assert.equal(calls,1);
+});
+
+test("cancel an obsolete language check without caching the rest of its article", async () => {
+  let current = true;
+  const cache = new Map();
+  const result = await BoldletLanguage.analyze("Small villages. The first boat arrived.", "en",
+    {mode:"groups"}, () => { current = false; return classify("en")(); }, cache, () => current);
+  assert.deepEqual(result, {ranges:[],links:[]});
+  assert.equal(cache.size,1);
 });
 
 test("fail closed on ambiguous unmarked text if the detector is unavailable", async () => {

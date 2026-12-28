@@ -79,16 +79,21 @@
     const current = ++revision;
     if (data.linking) await BoldletSpeech.load();
     if (current !== revision) return;
-    for (let i = 0; i < entries.length; i += 12) {
-      await Promise.all(entries.slice(i, i + 12).map(async ({ node, kind, text, lang }) => {
+    const isCurrent = () => current === revision;
+    let i = 0;
+    while (i < entries.length) {
+      const start = i;
+      let chars = 0;
+      while (i < entries.length && !BoldletLanguage.batchFull(i - start, chars)) chars += entries[i++].text.length;
+      await Promise.all(entries.slice(start, i).map(async ({ node, kind, text, lang }) => {
         if (kind === "h2") return;
         const {ranges, links} = data.emphasis || data.linking ? await BoldletLanguage.analyze(
-          text, lang, data, line => chrome.i18n.detectLanguage(line), cache
+          text, lang, data, line => chrome.i18n.detectLanguage(line), cache, isCurrent
         ) : {ranges:[], links:[]};
         if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh));
       }));
       if (revision !== current) return;
-      if (i + 12 < entries.length) await (globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0)));
+      if (i < entries.length) await BoldletLanguage.yieldTask();
     }
   }
 

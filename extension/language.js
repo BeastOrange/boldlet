@@ -52,25 +52,39 @@ globalThis.BoldletLanguage = (() => {
     return !negative && (positive > 0 || (knownPair && hint === "en" && words.length === 2));
   }
 
-  async function analyze(text, hint, options, detect, cache) {
+  // Keep both the number of concurrent detections and the amount of text
+  // parsed before returning control to Chrome bounded on dense articles.
+  const batchChars = 4096;
+  const batchFull = (count, chars) => count >= 12 || chars >= batchChars;
+  const yieldTask = () => globalThis.scheduler?.yield?.() ?? new Promise(resolve => setTimeout(resolve, 0));
+
+  async function analyze(text, hint, options, detect, cache, current) {
     const ranges = [], links = [];
     if (hint !== "other" && /[a-z]/i.test(text)) {
+      let nextBreak = batchChars;
       for (const { segment, index } of sentences.segment(text)) {
+        if (index >= nextBreak) {
+          await yieldTask();
+          if (current && !current()) break;
+          nextBreak = index + batchChars;
+        }
         // Bounded, tab-local sentence work. Reuse the same parse for phrases
         // and heads. Never persist source text or send it to a service.
-        const key = hint + ":" + segment;
-        let entry = cache?.get(key);
+        const key = cache && segment.length <= 512 ? hint + ":" + segment : null;
+        let entry = key && cache.get(key);
         if (!entry) {
           entry = {};
-          if (cache && segment.length <= 2048) {
-            if (cache.size >= 768) cache.delete(cache.keys().next().value);
+          if (key) {
+            if (cache.size >= 2048) cache.delete(cache.keys().next().value);
             cache.set(key, entry);
           }
         }
         const joins = options.linking ? (entry.joins ??= BoldletSpeech.ranges(segment)) : [];
         const field = joins.length ? "withJoin" : "english";
         entry[field] ??= isEnglish(segment, hint, detect, joins.length > 0);
-        if (!await entry[field]) continue;
+        const english = await entry[field];
+        if (current && !current()) break;
+        if (!english) continue;
         if (options.emphasis !== false) {
           for (const [a,b] of BoldletEmphasis.sentence(segment, options, entry)) ranges.push([a+index, b+index]);
         }
@@ -83,5 +97,5 @@ globalThis.BoldletLanguage = (() => {
   async function ranges(text, hint, options, detect) {
     return (await analyze(text, hint, options, detect)).ranges;
   }
-  return Object.freeze({ languageOf, isEnglish, analyze, ranges });
+  return Object.freeze({ languageOf, isEnglish, analyze, ranges, batchFull, yieldTask });
 })();
