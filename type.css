@@ -1,6 +1,7 @@
 .controls { font-weight: 500; font-size: 14px; }
 .controls .segment { margin-top: 10px; }
 .controls :disabled + span, .controls label:has(:disabled) { cursor: default; color: var(--muted); }
+.controls .speech-line { margin-top: 12px; }
 .controls .font-line { margin-top: 12px; padding-top: 18px; border-top: var(--hair); }
 .controls select { border: .5px solid var(--edge); background: var(--paper); height: 34px; padding-inline: 9px; min-width: 130px; border-radius: 6px; }
 .controls .ranges { margin-block: 19px 8px; display: grid; gap: 8px; }

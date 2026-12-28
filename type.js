@@ -8,7 +8,7 @@ globalThis.BoldletType = (() => {
   };
   const defaults = {
     font: "Newsreader", size: 22, line: 1.6, letters: 0, words: 0,
-    emphasis: true, mode: Boldlet.defaults.mode, strength: Boldlet.defaults.strength,
+    emphasis: true, linking: false, mode: Boldlet.defaults.mode, strength: Boldlet.defaults.strength,
   };
   const numbers = {
     size: [16, 32, 1, "px"], line: [1.3, 2.1, .05, ""],
@@ -26,6 +26,7 @@ globalThis.BoldletType = (() => {
     if (strengths.includes(values.strength)) data.strength = values.strength;
     if (modes.includes(values.mode)) data.mode = values.mode;
     if (typeof values.emphasis === "boolean") data.emphasis = values.emphasis;
+    data.linking = values.linking === true;
     return data;
   }
 
@@ -38,6 +39,7 @@ globalThis.BoldletType = (() => {
   }
 
   const labels = {
+    linking: ["Connected speech","连读与省音"],
     emphasis: ["Emphasis","加粗"], light: ["Light","轻度"], balanced: ["Balanced","适中"],
     strong: ["Strong","较强"], font: ["Typeface","字体"], size: ["Text size","字号"],
     line: ["Line height","行距"], letters: ["Letter spacing","字距"], words: ["Word spacing","词距"],
@@ -58,6 +60,7 @@ globalThis.BoldletType = (() => {
       <fieldset aria-label="${t("weight")}" class="segment">
         ${strengths.map(key => `<label><input type="radio" name="strength" value="${key}"><span>${t(key)}</span></label>`).join("")}
       </fieldset>
+      <label class="switch between speech-line">${t("linking")}<input type="checkbox" name="linking" role="switch"></label>
       <label class="font-line between">${t("font")}
         <select name="font">${Object.keys(fonts).map(key => `<option value="${key}">${key === "System" ? t("system") : key}</option>`).join("")}</select>
       </label>
