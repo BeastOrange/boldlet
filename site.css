@@ -3,21 +3,19 @@ body { min-height: 100svh; display: flex; flex-direction: column; }
 header > div { height: 90px; border-bottom: var(--hair); }
 .identity { gap: 24px; }
 .identity span { color: var(--muted); padding-inline-start: 24px; border-inline-start: var(--hair); }
-nav { gap: 30px !important; }
-nav a, nav button { text-decoration: none; font-weight: 500; min-height: 42px; display: flex; align-items: center; }
+nav.row { gap: clamp(16px, 2vw, 30px); }
+nav a { text-decoration: none; font-weight: 500; min-height: 42px; display: flex; align-items: center; }
 .brand { font-size: 30px; }
-#lang { min-width: 60px; }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; padding-block: clamp(28px,5.5vh,65px); }
 .page { padding: 0 clamp(42px,6.6vw,110px) 30px clamp(20px,3vw,52px); }
-.page:not([data-paper=white]) { margin: -22px 40px -22px 0; padding: 22px 40px 40px; }
 .book { margin-inline: auto; max-width: 720px; }
-.folio { color: var(--caption); font-variant-numeric: tabular-nums; margin-bottom: clamp(28px,5vh,65px); }
+.folio { color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: clamp(28px,5vh,65px); }
 .folio > .row:first-child { gap: 18px; }
 #number { letter-spacing: .04em; }
-#category { border-left: .5px solid var(--rule); padding-left: 18px; }
+#category { border-left: .5px solid var(--line); padding-left: 18px; }
 .arrows { gap: 0; }
 .arrows button, #close { width: 40px; height: 40px; }
-.arrows button:hover { background: var(--rule); color: var(--text); }
+.arrows button:hover { background: var(--line); color: var(--ink); }
 .arrows svg { width: 21px; height: 21px; }
 h1 {
   font: 500 clamp(48px,5vw,76px)/1.07 var(--book);
@@ -32,7 +30,7 @@ aside { border-left: var(--hair); padding: 0 0 0 44px; }
 footer { flex-wrap: wrap; padding-block: 12px; min-height: 78px; border-top: var(--hair); color: var(--muted); }
 footer .row { gap: 28px; }
 footer button, footer a { font-weight: 400; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
-dialog { color: var(--ink); border: var(--hair); margin: auto; padding: 28px 32px 34px; width: min(94vw, 520px); }
+dialog { background: var(--paper); color: var(--ink); border: var(--hair); margin: auto; padding: 28px 32px 34px; width: min(94vw, 520px); }
 dialog::backdrop { background: var(--night-1); opacity: .25; }
 dialog h2 { font: 500 30px/1.1 var(--book); letter-spacing: -.025em; }
 dialog p { margin-top: 14px; line-height: 1.65; }
@@ -40,13 +38,15 @@ dialog a { margin-top: 16px; display: inline-block; }
 @media(max-width: 1040px) {
   main { grid-template-columns: minmax(0, 1fr) 290px; }
   .page { padding-inline: 0 36px; }
-  .page:not([data-paper=white]) { margin-right: 20px; padding-inline: 20px; }
   aside { padding-left: 28px; }
+}
+@media(max-width: 860px) {
+  .identity span { display: none; }
 }
 @media(max-width: 780px) {
   header > div { height: 70px; }
-  .identity span, #platform { display: none; }
-  nav { gap: 12px !important; }
+  #platform { display: none; }
+  nav.row { gap: 14px; }
   #get { padding-inline: 11px; gap: 4px; min-height: 36px; }
   main { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 0 28px; }
   aside { position: relative; padding: 0; border: none; border-bottom: var(--hair); }
@@ -54,13 +54,17 @@ dialog a { margin-top: 16px; display: inline-block; }
   #customize { display: flex; position: absolute; right: 0; top: 0; height: 60px; }
   #customize[aria-expanded=false] + .controls > :not(:first-child) { display: none; }
   #customize[aria-expanded=true] { color: var(--accent); }
-  .page, .page:not([data-paper=white]) { padding: 18px 0; margin: 0; }
-  .page:not([data-paper=white]) { margin-inline: -5.55%; padding-inline: 5.55%; }
+  .page { padding: 18px 0; margin: 0; }
   .folio { margin-bottom: 24px; }
   footer .row { gap: 14px; }
 }
+@media(max-width: 560px) {
+  header > .between { position: relative; height: 108px; align-items: flex-start; padding-top: 13px; }
+  .identity { min-height: 42px; }
+  .display-tools { position: absolute; top: 63px; inset-inline: 0; justify-content: space-between; }
+}
 @media(max-width: 390px) {
-  nav { gap: 9px !important; }
+  nav.row { gap: 10px; }
   #get svg { display: none; }
   .brand { font-size: 26px; }
 }

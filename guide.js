@@ -13,23 +13,28 @@ const steps = [
     alt: ["The boldlet toolbar popup with three emphasis settings and Open reader", "加粗位置、加粗程度和打开阅读器按钮"] },
   { id: "reader", label: ["Reader","阅读器"],
     title: ["Set the page to your liking","调整阅读版式"],
-    body: ["Choose Open reader, then Appearance. Set the typeface, size, spacing and background. To practise a word or phrase, select it and choose Hide in article. Reveal it when you’re ready.",
-      "点击「打开阅读器」，再点右上角的「排版」，调整字体、字号、间距和背景。想练习某个词或短语，选中后点「在文中遮住」，回想后再点「显示答案」。"],
+    body: ["Choose Open reader, then Appearance to adjust the type, spacing and background. The sun and moon switch between light and dark. The monitor follows your system.",
+      "点击「打开阅读器」，在「排版」中调整字体、字号、间距和背景。点太阳或月亮切换明暗，点显示器图标跟随系统。"],
     alt: ["The article beside type, spacing and background controls", "独立阅读器的正文与排版面板"] },
 ].slice(installed ? 1 : 0);
-let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
-  (!location.search && (installed ? chrome.i18n.getUILanguage() : navigator.language).startsWith("zh"));
+let zh, current;
+function showScreenshot() {
+  const paper = BoldletUI.paper;
+  // Chrome's own installation toolbar has only light and dark variants.
+  const variant = paper === "white" || (current === "install" && paper === "cream") ? "" : "-" + paper;
+  const image = $("img");
+  image.src = "guide/" + current + variant + (zh ? "-zh-CN.png" : "-en-US.png");
+  // Include the decoded snapshot in the page reveal, even on a cold first visit.
+  return image.decode().catch(() => {});
+}
 const local = pair => pair[zh ? 1 : 0];
 function render() {
-  document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = local(["Getting started", "使用指南"]) + " | boldlet";
-  $("#lang").textContent = zh ? "English" : "简体中文";
-  const home = installed ? "reader.html?sample" : "./index.html?lang=" + (zh ? "zh" : "en");
+  const home = installed ? "reader.html?sample" : BoldletUI.localLink("./index.html");
   $(".brand").href = home;
   const index = Math.max(0, steps.findIndex(s => "#" + s.id === location.hash));
   const step = steps[index];
   $("#compare-styles").textContent = local(["Compare styles", "试读对比"]);
-  $("#compare-styles").href = "compare.html?lang=" + (zh ? "zh" : "en");
   $("#compare-styles").hidden = step.id === "install";
   $("nav").setAttribute("aria-label", local(["Steps", "步骤"]));
   $("nav").replaceChildren(...steps.map((item, i) => {
@@ -43,12 +48,13 @@ function render() {
   $(".copy p").textContent = local(step.body);
   $("#download").hidden = step.id !== "install";
   $("#download").textContent = local(["Release files (repository access required)", "安装包（需要仓库访问权限）"]);
-  $("img").src = "guide/" + step.id + (zh ? "-zh-CN.png" : "-en-US.png");
+  current = step.id;
+  showScreenshot();
   $("img").alt = local(step.alt);
   const next = steps[index + 1];
   $("#next").textContent = next ? local(["Next", "下一步"]) : local(["Try a sample","试读示例文章"]);
+  $("#next").toggleAttribute("data-local", !next);
   $("#next").href = next ? "#" + next.id : home;
 }
-$("#lang").onclick = () => { zh = !zh; render(); };
+BoldletUI.ready.then(() => BoldletUI.mount(chinese => { zh = chinese; render(); }, showScreenshot));
 window.onhashchange = () => { render(); $("h1").focus({preventScroll:true}); window.scrollTo(0, 0); };
-render();

@@ -8,7 +8,7 @@ globalThis.BoldletType = (() => {
   };
   const defaults = {
     font: "Newsreader", size: 22, line: 1.6, letters: 0, words: 0,
-    paper: "white", emphasis: true, mode: Boldlet.defaults.mode, strength: Boldlet.defaults.strength,
+    emphasis: true, mode: Boldlet.defaults.mode, strength: Boldlet.defaults.strength,
   };
   const numbers = {
     size: [16, 32, 1, "px"], line: [1.3, 2.1, .05, ""],
@@ -23,7 +23,6 @@ globalThis.BoldletType = (() => {
       if (Number.isFinite(values[key]) && values[key] >= min && values[key] <= max) data[key] = values[key];
     }
     if (Object.hasOwn(fonts, values.font)) data.font = values.font;
-    if (papers.includes(values.paper)) data.paper = values.paper;
     if (strengths.includes(values.strength)) data.strength = values.strength;
     if (modes.includes(values.mode)) data.mode = values.mode;
     if (typeof values.emphasis === "boolean") data.emphasis = values.emphasis;
@@ -31,7 +30,6 @@ globalThis.BoldletType = (() => {
   }
 
   function apply(element, data) {
-    element.dataset.paper = data.paper;
     element.style.setProperty("--face", fonts[data.font]);
     element.style.setProperty("--size", data.size / 14 + "rem");
     element.style.setProperty("--leading", data.line);
@@ -81,7 +79,7 @@ globalThis.BoldletType = (() => {
     function sync() {
       for (const input of root.querySelectorAll("[name]")) {
         const key = input.name;
-        const value = data[key];
+        const value = key === "paper" ? BoldletUI.paper : data[key];
         if (input.type === "checkbox") input.checked = value;
         else if (input.type === "radio") input.checked = input.value === value;
         else input.value = value;
@@ -98,12 +96,20 @@ globalThis.BoldletType = (() => {
       sync();
       change({ ...data }, key);
     }
-    root.addEventListener("input", ({ target }) => {
+    // A click on an already selected swatch also pins that colour in System mode.
+    root.onclick = ({ target }) => {
+      if (target.name === "paper") BoldletUI.setPaper(target.value);
+    };
+    root.oninput = ({ target }) => {
+      if (target.name === "paper") return;
       const value = target.type === "checkbox" ? target.checked :
         target.type === "range" ? target.valueAsNumber : target.value;
       set({ [target.name]: value }, target.name);
-    });
-    root.querySelector(".reset").onclick = () => set(reset, "reset");
+    };
+    root.querySelector(".reset").onclick = () => {
+      BoldletUI.setPaper();
+      set(reset, "reset");
+    };
     sync();
     change({ ...data }, "init");
     return { set, get: () => ({ ...data }) };

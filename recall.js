@@ -1,6 +1,6 @@
 // Optional recall exercise confined to the article. Native highlights keep
 // selection, copy, spacing and the text itself intact, even across accent spans.
-globalThis.BoldletRecall = (prose, chinese) => {
+globalThis.BoldletRecall = (prose, chinese, beforeNode) => {
   if (!CSS.highlights || !globalThis.Highlight) return;
   const t = (en, zh) => chinese() ? zh : en;
   const bar = document.createElement("div");
@@ -11,7 +11,8 @@ globalThis.BoldletRecall = (prose, chinese) => {
   action.type = done.type = "button";
   action.className = "btn primary";
   bar.append(action, done);
-  document.body.append(bar);
+  if (beforeNode) beforeNode.before(bar);
+  else document.body.append(bar);
   const word = "[a-z]+(?:['’-][a-z]+)*";
   const pattern = new RegExp("^" + word + "(?:\\s+" + word + "){0,4}$", "i");
   const edge = /[\p{L}\p{M}\p{N}_'’-]/u;
@@ -74,9 +75,15 @@ globalThis.BoldletRecall = (prose, chinese) => {
     if (edge.test(text[start-1] || "") || edge.test(text[start+phrase.length] || "")) return;
     selected = phrase;
     bar.classList.toggle("above",range.getBoundingClientRect().bottom > innerHeight - 90);
-    action.textContent = t("Hide in article","在文中遮住");
-    done.textContent = t("Cancel","取消");
     bar.hidden = false;
+    localize();
+  }
+
+  function localize() {
+    if (bar.hidden) return;
+    action.textContent = !marks ? t("Hide in article","在文中遮住") :
+      masked ? t("Reveal","显示答案") : t("Hide again","再次遮住");
+    done.textContent = marks ? t("Done","完成") : t("Cancel","取消");
   }
 
   action.onclick = () => {
@@ -89,8 +96,7 @@ globalThis.BoldletRecall = (prose, chinese) => {
     masked = !masked;
     CSS.highlights.delete(masked ? "boldlet-shown" : "boldlet-hidden");
     CSS.highlights.set(masked ? "boldlet-hidden" : "boldlet-shown", marks);
-    action.textContent = masked ? t("Reveal","显示答案") : t("Hide again","再次遮住");
-    done.textContent = t("Done","完成");
+    localize();
   };
   done.onclick = reset;
   bar.onmousedown = event => event.preventDefault();
@@ -102,4 +108,5 @@ globalThis.BoldletRecall = (prose, chinese) => {
     }
   }, true);
   new MutationObserver(reset).observe(prose, {childList:true, subtree:true});
+  return { localize };
 };

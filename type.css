@@ -17,17 +17,13 @@
 .controls input[type=range]::-moz-range-thumb { background: var(--selected); border: 0; }
 .controls .paper-line { border-top: var(--hair); padding-top: 15px; }
 .controls .paper-line label { height: 36px; display: grid; place-items: center; }
-.controls .paper-line input { width: 29px; height: 29px; border-radius: 50%; border: .5px solid var(--gray-8); appearance: none; }
+.controls .paper-line input { width: 29px; height: 29px; border-radius: 50%; border: .5px solid var(--swatch-edge); appearance: none; }
 .controls [value=white] { background: var(--white); }
 .controls [value=cream] { background: var(--amber-2); }
 .controls [value=night] { background: var(--night-2); }
 .controls .paper-line input:checked { outline: .5px solid var(--ink); outline-offset: 2px; }
 .controls .paper-line input:focus-visible { outline: 2px solid var(--blue-8); outline-offset: 3px; }
 .controls .reset { min-height: 34px; font-weight: 400; color: var(--muted); margin-top: 8px; text-decoration: underline; text-underline-offset: .25em; }
-[data-paper=white] { --sheet: var(--white); --text: var(--gray-12); --caption: var(--gray-11); --rule: var(--gray-6); }
-[data-paper=cream] { --sheet: var(--amber-2); --text: var(--sand-12); --caption: var(--sand-11); --rule: var(--sand-6); }
-[data-paper=night] { --sheet: var(--night-2); --text: var(--night-12); --caption: var(--night-11); --rule: var(--night-6); }
-[data-paper] { background: var(--sheet); color: var(--text); }
 .prose {
   font: 400 var(--size,22px)/var(--leading,1.6) var(--face,var(--book));
   font-kerning: normal; font-optical-sizing: auto;
@@ -43,7 +39,7 @@
 
 /* Temporary practice marks are painted over the same glyphs, without reflow. */
 ::highlight(boldlet-hidden) {
-  background-color: var(--rule); color: var(--rule); -webkit-text-stroke-color: var(--rule);
+  background-color: var(--line); color: var(--line); -webkit-text-stroke-color: var(--line);
 }
 ::highlight(boldlet-shown) {
   background-color: var(--amber-4); color: var(--gray-12); -webkit-text-stroke-color: var(--gray-12);

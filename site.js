@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-let zh = params.get("lang") === "zh" || (!params.has("lang") && navigator.language.startsWith("zh"));
+let zh;
 const labels = {
   intro: ["English reading for Chrome", "Chrome 英文阅读扩展"],
   compare: ["Compare styles","试读对比"], guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
@@ -13,25 +13,30 @@ const labels = {
   ],
   study: ["Read the study on second-language reading", "查看二语阅读研究"],
   privacyBody: [
-    "This page runs on three built-in passages. It uses no analytics. The extension formats articles on your device and saves preferences and paused hostnames in Chrome. It sends no article text to a server.",
-    "本页只使用三篇内置短文，没有访问统计。扩展在本机处理文章，只在 Chrome 中保存偏好和暂停的主机名，不上传文章内容。"
+    "The demo remembers your language and theme on this device. Reading impressions stay in this tab. The extension works locally and saves settings and paused sites in Chrome. No article text is uploaded.",
+    "演示页在本机记住语言和外观，试读感受仅保留在当前标签页。扩展在 Chrome 中保存偏好和暂停的网站，文章只在本机处理。"
   ],
 };
 const copy = key => labels[key][zh ? 1 : 0];
 const page = $(".page");
-BoldletRecall($(".prose"), () => zh);
+const categories = { Fiction:"小说", Essay:"随笔", "Field notes":"观察笔记" };
+const recall = BoldletRecall($(".prose"), () => zh);
 const settings = { ...BoldletType.defaults, size: 23 };
 const trialMode = params.get("style");
 if (Boldlet.modes.includes(trialMode)) settings.mode = trialMode;
 else if (trialMode === "plain") settings.emphasis = false;
 let current = 0;
 let panel;
+function category() {
+  const name = samples[current].category;
+  $("#category").textContent = zh ? categories[name] || name : name;
+}
 function render(data) {
   BoldletType.apply(page, data);
   const story = samples[current];
   $("h1").textContent = story.title;
   $("#number").textContent = "0" + (current + 1) + " / 0" + samples.length;
-  $("#category").textContent = story.category;
+  category();
   $(".prose").replaceChildren(...story.paragraphs.map(({text,variants}) => {
     const p = document.createElement("p");
     p.append(Boldlet.fragment(text, data.emphasis ? variants[data.mode] : [], data.strength));
@@ -39,35 +44,25 @@ function render(data) {
   }));
 }
 
-function localize() {
-  const language = zh ? "zh" : "en";
-  document.documentElement.lang = zh ? "zh-CN" : "en";
+function localize(chinese) {
+  zh = chinese;
+  recall?.localize();
+  category();
   document.title = "boldlet | " + copy("intro");
-  $(".brand").href = "./index.html?lang=" + language;
-  $("#compare-styles").href = "compare.html?lang=" + language;
-  $("#guide").href = "guide.html?lang=" + language + "#action";
-  $("#get").href = "guide.html?lang=" + language;
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";
-  $("#lang").textContent = zh ? "English" : "简体中文";
   for (const node of document.querySelectorAll("[data-text]")) node.textContent = copy(node.dataset.text);
   for (const key of ["prev", "next", "close"]) $("#" + key).setAttribute("aria-label", copy(key));
   $("aside").setAttribute("aria-label", copy("panel"));
-  const next = $(".controls").cloneNode(false);
-  $(".controls").replaceWith(next);
-  panel = BoldletType.controls(next, {
+  panel = BoldletType.controls($(".controls"), {
     zh, initial: panel?.get() || settings, reset: settings,
     change(data, key) {
+      if (key === "init" && panel) return;
       if (["init","strength","emphasis","mode","reset"].includes(key)) render(data);
       else BoldletType.apply(page, data);
     },
   });
 }
 
-$("#lang").onclick = () => {
-  zh = !zh;
-  if (location.protocol !== "file:") history.replaceState(null, "", "?lang=" + (zh ? "zh" : "en"));
-  localize();
-};
 $("#customize").onclick = event => {
   const el = event.currentTarget;
   el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));
@@ -88,4 +83,4 @@ for (const button of document.querySelectorAll("[data-modal]")) {
   };
 }
 $("#close").onclick = () => $("dialog").close();
-localize();
+BoldletUI.ready.then(() => BoldletUI.mount(localize));
