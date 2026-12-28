@@ -4,11 +4,11 @@
 
 **boldlet** 是一款用于英文阅读的 Chrome 扩展。在网页上选择加粗词组、整词或词首，也可以打开独立阅读器，调整版式，或在上下文中练习回想单词。所有处理都在本机完成。
 
-[下载扩展 0.5.0](https://github.com/BeastOrange/boldlet/releases/download/v0.5.0/boldlet-0.5.0.zip) / [离线演示](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [研究笔记](docs/research.zh-CN.md)
+[下载扩展 0.6.0](https://github.com/BeastOrange/boldlet/releases/download/v0.6.0/boldlet-0.6.0.zip) / [离线演示](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [研究笔记](docs/research.zh-CN.md)
 
 ## 安装到 Chrome
 
-1. 将 **boldlet-0.5.0.zip** 解压到一个准备长期保留的目录。若已克隆仓库，可直接使用 [`extension/`](extension/)。
+1. 将 **boldlet-0.6.0.zip** 解压到一个准备长期保留的目录。若已克隆仓库，可直接使用 [`extension/`](extension/)。
 2. 打开 `chrome://extensions`，开启「开发者模式」，点击「加载未打包的扩展程序」，选择直接包含 `manifest.json` 的文件夹。[查看 Chrome 操作截图](extension/guide/install-zh-CN.png)。
 3. 刷新英文文章，从扩展程序菜单打开 **boldlet**。首次安装还会打开使用指南，里面有一篇可以直接试读的文章。
 
@@ -19,14 +19,18 @@
 | 操作 | 方法 |
 | --- | --- |
 | 打开设置 | 点击工具栏图标，或点击英文正文旁的[悬浮球](extension/guide/launcher.png)。 |
-| 应用已保存的偏好 | Mac 按 **Option+R**，Windows 按 **Alt+R**。当前页直接应用加粗位置、程度和连读偏好，不弹出面板。 |
-| 移动或隐藏悬浮球 | 拖到页面任意一侧，点 **×** 隐藏。需要时，在工具栏设置中重新打开「悬浮球」。 |
+| 应用已保存的偏好 | Mac 按 **Option+R**，Windows 按 **Alt+R**。当前页直接应用加粗位置、程度、对比度和连读偏好，不弹出面板。 |
+| 移动或隐藏悬浮球 | 鼠标移到页面边缘的 **b** 上，悬浮球会完整展开。拖动可换边，点 **×** 可[选择关闭范围](docs/hide-zh-CN.png)。 |
+
+「**当前页面关闭**」只影响这一页，刷新后恢复。「**仅本次关闭**」会隐藏所有标签页的悬浮球，重启浏览器后恢复。「**所有页面关闭**」在浏览器重启后仍然生效。三种方式都可以从工具栏提前重新开启「悬浮球」，隐藏期间阅读效果保持不变。
 
 「自动应用」默认开启。关闭后，或在某个网站暂停后，仍可使用快捷键临时处理当前页面。点击「恢复本页原文」或刷新页面，原来的暂停设置仍然有效。如果快捷键被占用，可以在 `chrome://extensions/shortcuts` 重新指定。
 
 ## 找到适合自己的读法
 
 默认使用「词组」和「适中」。如果整组加粗太显眼，试试「整词」。如果习惯从单词开头辨认词形，可以选「词首」。调节加粗程度时，加粗的位置保持不变。
+
+「**对比度**」控制重点词和普通文字的明暗差。默认 50%，向左调柔和，向右调鲜明。调到 0% 时，两者颜色相同，仍保留笔画粗细的区别。工具栏和阅读器共用这个滑块的设置，拖动时已打开的英文网页会同步更新。展示页单独保存试用值。
 
 - 点击「**查看原文**」只改变[工具栏预览](extension/guide/action-zh-CN.png)。「在此网站暂停」只会暂停当前主机名下的自动应用。
 - 从「使用指南」进入「**试读对比**」，用四种排版分别读一篇英文短文。每篇只需选「舒适」「一般」或「费力」。最后，同一句英文会按四种方式排版，旁边列出你的感受。选中喜欢的排版即可应用。
@@ -46,7 +50,7 @@
 
 用「**中文 / EN**」切换界面语言，英文正文保持原样。太阳代表明亮模式，月亮代表深色模式，显示器代表跟随系统。首次安装默认跟随系统。
 
-在「背景」里选白色或[米色](extension/guide/reader-cream-zh-CN.png)，切回明亮模式时会恢复上次选的颜色。外观设置适用于整个阅读器和扩展的其他界面。原网站保留自己的配色。
+在「背景」里选白色或[米色](extension/guide/reader-cream-zh-CN.png)，切回明亮模式时会恢复上次选的颜色。深色背景采用本征灰（`#16161D`）。主题覆盖整个阅读器和扩展的其他界面。普通网页保留原背景，扩展只调整纯色背景上的中性英文文字，链接、彩色文字和图片背景上的文字沿用原色。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="extension/guide/reader-night-zh-CN.png">
@@ -57,7 +61,7 @@
 
 适用于桌面版 Chromium 浏览器普通 HTTP 和 HTTPS 网页主文档中的英文。扩展会跳过表单、编辑区、代码和导航栏。混合语言、跨链接的句子可能出现漏判或分组错误。独立阅读器提取文章正文，浏览器内部页面、内置 PDF 查看器、图片和内嵌框架不在支持范围内。
 
-Chrome 授予扩展访问相应网页的权限，以便处理原文和动态新增的内容。本地扩展存储只保存偏好和暂停的主机名。演示页在本机单独保存语言和外观。文章、选词和试读感受只在内存中处理。无需注册，没有访问统计，也不调用远程模型。扩展仅允许网页通过[会话专用地址](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources)读取通用发音索引。索引中没有用户数据。
+Chrome 授予扩展访问相应网页的权限，以便处理原文和动态新增的内容。本地扩展存储只保存偏好和暂停的主机名。演示页在本机单独保存语言、主题和对比度。文章、选词和试读感受只在内存中处理。无需注册，没有访问统计，也不调用远程模型。扩展仅允许网页通过[会话专用地址](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources)读取通用发音索引。索引中没有用户数据。
 
 一次试读可以帮你选择更舒服的版式，无法证明长期提速、理解或记忆改善。详见[研究依据与设计取舍](docs/research.zh-CN.md)和[构建与测试说明](docs/development.md)。
 

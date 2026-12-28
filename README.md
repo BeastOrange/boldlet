@@ -4,11 +4,11 @@
 
 **boldlet** is a Chrome extension for reading English. Emphasize phrases, whole words or word starts on the page. Open the reader to adjust the type or practise recalling a phrase in context. Everything runs on your device.
 
-[Download boldlet 0.5.0](https://github.com/BeastOrange/boldlet/releases/download/v0.5.0/boldlet-0.5.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
+[Download boldlet 0.6.0](https://github.com/BeastOrange/boldlet/releases/download/v0.6.0/boldlet-0.6.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
 
 ## Install in Chrome
 
-1. Unzip **boldlet-0.5.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
+1. Unzip **boldlet-0.6.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
 2. Open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**. Select the folder that contains `manifest.json`. [View the Chrome controls](extension/guide/install-en-US.png).
 3. Refresh an English article. Open **boldlet** from the Extensions menu. The first installation also opens a guide with a sample article.
 
@@ -19,14 +19,18 @@ To update, put the new files in the same folder, click **Reload** on the extensi
 | Action | How |
 | --- | --- |
 | Open settings | Click the toolbar icon or the [floating **b**](extension/guide/launcher.png) beside an English article. |
-| Apply saved settings to this page | Press **Option+R** on Mac or **Alt+R** on Windows. This applies your emphasis style, weight and connected speech choice without opening a panel. |
-| Move or hide the button | Drag it to either edge or select **×**. Turn **Floating button** back on in the toolbar. |
+| Apply saved settings to this page | Press **Option+R** on Mac or **Alt+R** on Windows to apply your style, weight, contrast and speech settings without opening a panel. |
+| Move or hide the button | Hover over the **b** to bring it into view. Drag it to either edge or select **×** to [choose when to hide it](docs/hide-en-US.png). |
+
+**Hide on this page** lasts until you reload. **Hide for this session** covers all tabs until Chrome restarts. **Hide on all pages** stays in effect across restarts. To bring it back sooner, open the toolbar and turn on **Floating button**. Hiding the button leaves your reading settings active.
 
 **Auto-apply** is on by default. If it is off or you have paused the site, the shortcut works for the current document only. Use **Restore original** to undo it. Reloading also restores the saved pause. If the shortcut is already in use, assign a different one at `chrome://extensions/shortcuts`.
 
 ## Find your reading style
 
 Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much attention, try **Words**. For a cue inside a word, try **Word starts**. The weight setting changes the strength of the marks without picking new words.
+
+**Contrast** changes how much the bold text stands out. Drag the slider in the toolbar or the reader to preview the change on open pages. Start at 50%. Move left for a softer distinction or right for a stronger one. At 0% the weight alone distinguishes the words. The setting is shared by the extension and saved locally. The demo has its own slider.
 
 - **Show original** changes the [toolbar preview](extension/guide/action-en-US.png). **Pause here** stops automatic formatting on the current hostname.
 - **Getting started → Compare styles** pairs four short passages with four styles. Choose **Comfortable**, **Neutral** or **Tiring** after each one. See the same sentence in all four styles alongside your impressions, then choose one to apply.
@@ -46,7 +50,7 @@ The reader can show these cues with emphasis turned off. The spelling and copied
 
 Use **中文 / EN** to change the interface language. The article stays in English. Choose the sun for light, the moon for dark or the monitor to follow your system. New installations follow the system by default.
 
-Choose white or [ivory](extension/guide/reader-cream-en-US.png) under **Background** to set the light theme. Switching back from dark restores your choice. The theme covers the entire reader and other boldlet screens. Websites keep their own colors.
+Choose white or [ivory](extension/guide/reader-cream-en-US.png) under **Background** to set the light theme. Switching back from dark restores your choice. The night background is Eigengrau (`#16161D`). This theme covers every boldlet screen. Websites keep their own backgrounds. On ordinary pages, boldlet adjusts neutral English text on solid backgrounds and preserves links, colored text and uncertain surfaces such as photos.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="extension/guide/reader-night-en-US.png">
@@ -57,7 +61,7 @@ Choose white or [ivory](extension/guide/reader-cream-en-US.png) under **Backgrou
 
 boldlet works on English text in the main document of ordinary HTTP and HTTPS pages in desktop Chromium browsers. It skips forms, editable text, code and navigation. Language detection and phrase boundaries can be wrong, particularly on mixed-language pages or text split across links. The reader extracts text from articles. Browser pages, built-in PDF viewers, images and frames are outside its scope.
 
-Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. The separate demo remembers its own language and theme locally. Article text, selections and reading impressions stay in memory. No account, analytics or remote model is involved. The only [web-accessible file](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources) is a generic pronunciation index with a session-specific address. It contains no user data.
+Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. The separate demo remembers its own language, theme and contrast locally. Article text, selections and reading impressions stay in memory. No account, analytics or remote model is involved. The only [web-accessible file](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources) is a generic pronunciation index with a session-specific address. It contains no user data.
 
 Performance varies by reader and text. A short comparison helps you pick a layout. It cannot show a lasting gain in speed, understanding or recall. See the [evidence and design decisions](docs/research.md) or [run the checks](docs/development.md).
 
