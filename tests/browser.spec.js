@@ -25,6 +25,7 @@ const html = `<!doctype html><html lang="en"><head><title>Fixture</title></head>
     <div id="excluded">
       <input value="This is an input"><textarea>Read the book</textarea>
       <div contenteditable="true"><p>Read the book</p></div>
+      <h2>The final chapter</h2><strong>The red bus</strong><b>The blue bus</b>
       <button>Read the book</button><div role="textbox">Read the book</div>
       <pre>Read the book</pre><code>Read the book</code>
       <nav>Read the book</nav><div hidden>Read the book</div>

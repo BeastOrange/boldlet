@@ -70,3 +70,12 @@ test("retire fixed percentages and old density settings while keeping a disabled
   assert.deepEqual(settings({ enabled: false, strength: "light", mode: "words", shortWords: false }),
     { enabled: false, strength: "light", mode: "words" });
 });
+
+test("avoid stray adverbs, crossing a comma or cutting a compound after a determiner", () => {
+  assert.deepEqual(marked("The small village sits at the foot of the mountain."),
+    ["small village","foot of the mountain"]);
+  assert.deepEqual(marked("He did not notice the sound of the door closing.", "words"), ["sound"]);
+  assert.deepEqual(marked("Book prices fell by more than a third over five years."), ["five years"]);
+  assert.ok(!marked("She took the boxes that nobody had collected back to the post office.").includes("collected back"));
+  assert.ok(!marked("They waited in front of the post office.").includes("front of the post"));
+});

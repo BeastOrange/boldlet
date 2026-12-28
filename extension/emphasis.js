@@ -78,10 +78,12 @@ globalThis.BoldletEmphasis = (() => {
         !tag.has("Pronoun") && !tag.has("Possessive") && !tag.has("Auxiliary");
       const noun = usable && tag.has("Noun") && !tag.has("Value");
       const verb = usable && tag.has("Verb") && !tag.has("Copula");
-      const modifier = eligible(raw) && (tag?.has("Adjective") || tag?.has("Value"));
+      const modifier = eligible(raw) && !/^(over|under|about|around)$/.test(word) &&
+        (tag?.has("Adjective") || tag?.has("Value"));
       const linked = words.length > 0 && /^[ \t\u00a0]+$/.test(text.slice(words.at(-1).end, start));
       words.push({ start, end: start + raw.length, linked, word, noun, verb, modifier,
-        particle: tag?.has("Particle") || /^(away|back|apart|down|off|out|up)$/.test(word) });
+        compound: noun && !tag.has("Plural"),
+        particle: tag?.has("Particle") || /^(away|apart)$/.test(word) });
     }
     return words;
   }
@@ -90,7 +92,7 @@ globalThis.BoldletEmphasis = (() => {
     const words = tagged(text);
     const ranges = [];
     for (let i = 0; i < words.length; i++) {
-      const a = words[i], b = words[i + 1], c = words[i + 2];
+      const a = words[i], b = words[i + 1], c = words[i + 2], d = words[i + 3];
       if (!b?.linked) continue;
       let last, head;
       if (a.verb && b.particle) {
@@ -100,14 +102,19 @@ globalThis.BoldletEmphasis = (() => {
       } else if (a.noun && b.word === "of" && c?.linked && c.noun) {
         // "crate of oranges"
         last = head = c;
+      } else if (a.noun && b.word === "of" && c?.linked && c.word === "the" &&
+          d?.linked && d.noun && !(words[i+4]?.linked && words[i+4].noun)) {
+        // Do not truncate a following compound, e.g. "the post office".
+        last = d;
+        head = a;
       } else if (a.modifier && b.modifier && c?.linked && c.noun) {
         last = head = c;
-      } else if ((a.modifier || a.noun) && b.noun) {
+      } else if ((a.modifier || a.compound) && b.noun) {
         // "far shore", "bus stop". Short words have equal standing.
         last = head = b;
       } else continue;
       ranges.push(headsOnly ? [head.start, head.end] : [a.start, last.end]);
-      i += last === c ? 2 : 1;
+      i += last === d ? 3 : last === c ? 2 : 1;
     }
     if (ranges.length) return ranges;
     // A simple clause may have no multiword unit. Prefer its first noun,

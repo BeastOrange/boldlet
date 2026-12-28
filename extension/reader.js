@@ -2,6 +2,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
   const marker = "data-boldlet";
   const skip = [
     "head", "script", "style", "noscript", "template", "canvas", "svg", "math",
+    "b", "strong", "h1", "h2", "h3", "h4", "h5", "h6", "[role=heading]",
     "pre", "code", "kbd", "samp", "var", "textarea", "input", "button", "select",
     "option", "form", "label", "nav", "menu", "audio", "video", "iframe",
     "object", "embed", "[contenteditable]:not([contenteditable=false i])",
