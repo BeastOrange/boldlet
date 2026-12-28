@@ -13,3 +13,23 @@ async function applyPreferences(command, tab) {
   }
 }
 chrome.commands.onCommand.addListener(applyPreferences);
+
+async function openSettings(tab) {
+  try {
+    await chrome.action.openPopup({ windowId: tab.windowId });
+  } catch {
+    // Chrome 112–126 cannot open a user-installed action programmatically.
+    // Keep the same popup and bind its controls to the original article.
+    await chrome.windows.create({
+      type: "popup", width: 368, height: 565,
+      url: chrome.runtime.getURL("popup.html?tab=" + tab.id),
+    });
+  }
+}
+
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message.type !== "boldlet:settings" || sender.id !== chrome.runtime.id ||
+      sender.frameId !== 0 || !sender.tab?.active) return;
+  openSettings(sender.tab).then(() => respond(true), () => respond(false));
+  return true;
+});

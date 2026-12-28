@@ -62,6 +62,9 @@
   "starts": {
     "message": "词首"
   },
+  "floating": {
+    "message": "悬浮球"
+  },
   "apply": {
     "message": "将阅读偏好应用到当前网页"
   },

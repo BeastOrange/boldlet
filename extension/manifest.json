@@ -32,6 +32,7 @@
         "vendor/readability.js",
         "article.js",
         "reader.js",
+        "launcher.js",
         "content.js"
       ],
       "run_at": "document_idle"

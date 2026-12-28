@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { checkFontMenu, chooseFont } from "./font.mjs";
 import { checkInk, checkPaper } from "./display.mjs";
+import { checkLauncher } from "./launcher.mjs";
 import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
@@ -323,6 +324,9 @@ test("stand-alone sound pairs work on English pages with a restrictive style pol
     const links = tab.locator("article [data-boldlet-sound]");
     await tab.locator("p:last-child [data-boldlet-sound]").first().waitFor();
     assert.deepEqual(await links.allTextContents(), ["t t","ck c","t t"]);
+    const control = tab.locator("[data-boldlet-launcher] .open");
+    await control.waitFor();
+    assert.equal((await control.boundingBox()).width,42);
     assert.ok(await links.evaluateAll(els => els.every(el => getComputedStyle(el).backgroundImage.includes("rgb(10, 132, 255)"))));
     const first = tab.locator("p:last-child [data-boldlet-ink]").first();
     const width = () => first.evaluate(el => parseFloat(getComputedStyle(el).webkitTextStrokeWidth));
@@ -691,6 +695,10 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     await guide.close();
     await controls.evaluate(() => chrome.storage.local.clear());
   }
+});
+
+test("open settings from English prose and drag, hide or restore the floating button", async () => {
+  await checkLauncher({ browser, controls, save, page, output, locale, origin });
 });
 
 test("apply the saved emphasis and speech cues just to the current page", async () => {

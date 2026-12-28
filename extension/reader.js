@@ -1,4 +1,4 @@
-globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) => {
+globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), onArticle) => {
   const marker = "data-boldlet";
   const skip = [
     "head", "script", "style", "noscript", "template", "canvas", "svg", "math",
@@ -15,6 +15,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   let running = true;
   let busy = false;
   let timer;
+  let passages = 0, announced;
 
   function eligible(node) {
     const parent = node.parentElement;
@@ -74,7 +75,12 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
       left = start ? span(text.slice(0,start),ranges.filter(before),links.filter(before)) : null;
       right = end < text.length ? span(text.slice(end),after(ranges),after(links)) : null;
     }
-    const group = { anchor, left, right, run: text.slice(start, end) };
+    // Reuse the text already accepted by the English filter. Isolated
+    // labels and short UI strings should never summon a floating button.
+    const prose = onArticle && text.length >= 32 &&
+      !!anchor.parentElement.closest("p,article,main,blockquote,[role=main]");
+    if (prose) passages++;
+    const group = { anchor, left, right, run: text.slice(start, end), prose };
     for (const part of [anchor, left, right]) if (part) parts.set(part, group);
     internalWrites.add(anchor);
     anchor.data = group.run;
@@ -86,6 +92,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
     const group = parts.get(part);
     if (!group) return; // Never touch a page's own similarly named element.
     const { anchor, left, right, run } = group;
+    if (group.prose) passages--;
     for (const node of [anchor, left, right]) if (node) parts.delete(node);
     if (keepText) {
       // appendData() targets the original Text object. Its continuation belongs
@@ -134,6 +141,11 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   }
 
   function schedule() {
+    const present = passages > 0;
+    if (present !== announced && (present || (!waiting.size && !busy))) {
+      announced = present;
+      onArticle?.(announced);
+    }
     if (running && waiting.size && !busy) {
       busy = true;
       // A new browser task yields to input without the nested timer clamp.

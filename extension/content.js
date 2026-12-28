@@ -5,6 +5,7 @@
   const pauseKey = "paused:" + site;
   const keys = [...Object.keys(Boldlet.defaults), pauseKey];
   let stop, active;
+  const launcher = createBoldletLauncher();
   const cache = new Map();
   const language = prefs => prefs?.language ? prefs.language === "zh" : chrome.i18n.getUILanguage().startsWith("zh");
   let revision = 0;
@@ -14,18 +15,22 @@
 
   async function refresh() {
     const request = ++revision;
-    const values = await chrome.storage.local.get([...keys, "displayPrefs"]);
+    const values = await chrome.storage.local.get([...keys, "displayPrefs", "showLauncher"]);
     if (request !== revision) return;
     const options = Boldlet.settings(values);
+    const zh = language(values.displayPrefs);
+    launcher.update(values.showLauncher, values.displayPrefs, zh);
     if (options.enabled && !values[pauseKey]) manual = false;
     if (!manual && (!options.enabled || values[pauseKey])) {
       stop?.();
+      launcher.article(false);
       stop = active = undefined;
       cache.clear();
       BoldletSpeech.release();
       return;
     }
     if (active?.mode === options.mode && active.linking === options.linking) {
+      if (active.linking && active.zh !== zh) Boldlet.relabel(document, active.zh = zh);
       if (active.strength !== options.strength) {
         active.strength = options.strength;
         Boldlet.reweight(document, active.strength);
@@ -34,17 +39,13 @@
     }
     if (!options.linking) BoldletSpeech.release();
     stop?.();
-    active = {...options, zh:language(values.displayPrefs)};
-    stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache);
+    active = {...options, zh};
+    stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache, launcher.article);
   }
 
   chrome.storage.local.onChanged.addListener(changes => {
-    if (changes.displayPrefs && active?.linking) {
-      const zh = language(changes.displayPrefs.newValue);
-      if (zh !== active.zh) Boldlet.relabel(document, active.zh = zh);
-    }
     if ("enabled" in changes || pauseKey in changes) manual = false;
-    if (keys.some(key => key in changes)) refresh();
+    if (changes.displayPrefs || changes.showLauncher || keys.some(key => key in changes)) refresh();
   });
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;

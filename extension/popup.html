@@ -48,9 +48,14 @@
         <label><input type="radio" name="strength" value="balanced"><span data-i18n="balanced"></span></label>
         <label><input type="radio" name="strength" value="strong"><span data-i18n="strong"></span></label>
       </div>
-      <label class="switch between speech-line">
-        <span data-i18n="linking"></span><input type="checkbox" role="switch" id="linking" name="linking">
-      </label>
+      <div class="between toggles">
+        <label class="switch between">
+          <span data-i18n="linking"></span><input type="checkbox" role="switch" id="linking" name="linking">
+        </label>
+        <label class="switch between">
+          <span data-i18n="floating"></span><input type="checkbox" role="switch" id="floating">
+        </label>
+      </div>
       <button id="reader" class="btn primary" type="button" disabled>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2.5-10-2v14c4-.5 8 0 10 2 2-2 6-2.5 10-2V4c-4-.5-8 0-10 2Zm0 0v14"/></svg>
         <span data-i18n="reader"></span>

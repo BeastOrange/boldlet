@@ -4,6 +4,7 @@ header { height: 52px; }
 #shortcut {
   font: 500 12px/19px var(--ui); padding-inline: 5px; color: var(--muted);
   border: var(--hair); border-radius: 4px; white-space: nowrap;
+  max-width: 92px; overflow: hidden; text-overflow: ellipsis;
 }
 h2, .switch { font-size: 14px; font-weight: 550; }
 .sample { padding-block: 5px 12px; border-block: var(--hair); }
@@ -14,7 +15,9 @@ h2, .switch { font-size: 14px; font-weight: 550; }
 #example { margin-top: 6px; font: 400 18px/26px var(--book); text-wrap: pretty; min-height: 52px; }
 .prefs { padding-top: 12px; }
 .segment { margin-block: 5px 7px; }
-.speech-line { margin-bottom: 3px; }
+.toggles { margin-bottom: 3px; gap: 14px; }
+.toggles .switch { gap: 8px; }
+.toggles .switch:lang(en) { font-size: 12px; }
 #reader { width: 100%; margin-block: 4px 2px; min-height: 40px; }
 .site { min-height: 40px; }
 #site { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

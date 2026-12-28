@@ -3,6 +3,7 @@ let messages;
 const message = key => messages?.[key]?.message ?? chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
 const linking = byId("linking");
+const floating = byId("floating");
 const modes = document.querySelectorAll("[name=mode]");
 const strength = document.querySelectorAll("[name=strength]");
 const sample = byId("example");
@@ -19,6 +20,7 @@ let marks;
 function render() {
   enabled.checked = options.enabled;
   linking.checked = options.linking;
+  floating.checked = options.showLauncher;
   for (const radio of modes) radio.checked = radio.value === options.mode;
   for (const radio of strength) radio.checked = radio.value === options.strength;
   byId("shortcut").title = message("apply");
@@ -65,9 +67,13 @@ async function init() {
     const response = await fetch(chrome.runtime.getURL(`_locales/${locale}/messages.json`));
     return response.json();
   }));
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const keys = Object.keys(Boldlet.defaults);
-  const commands = await chrome.commands.getAll();
+  const source = Number(new URLSearchParams(location.search).get("tab"));
+  const [tabs, commands] = await Promise.all([
+    source > 0 && Number.isInteger(source) ? [{ id:source }] : chrome.tabs.query({ active:true, currentWindow:true }),
+    chrome.commands.getAll(),
+  ]);
+  const [tab] = tabs;
+  const keys = [...Object.keys(Boldlet.defaults), "showLauncher"];
   const binding = commands.find(item => item.name === "apply-preferences")?.shortcut;
   if (binding) {
     byId("shortcut").textContent = binding;
@@ -83,7 +89,7 @@ async function init() {
     keys.push(pauseKey);
   }
   const values = await chrome.storage.local.get(keys);
-  options = Boldlet.settings(values);
+  options = { ...Boldlet.settings(values), showLauncher: values.showLauncher !== false };
   paused = Boolean(values[pauseKey]);
   BoldletUI.mount(chinese => {
     messages = chinese ? zh : en;
@@ -105,6 +111,7 @@ enabled.onchange = () => {
   manual = false;
   save("enabled", enabled.checked);
 };
+floating.onchange = () => save("showLauncher", floating.checked);
 linking.onchange = () => { plain = false; save("linking", linking.checked); };
 for (const radio of [...modes, ...strength]) {
   radio.onchange = () => { plain = false; save(radio.name, radio.value); };

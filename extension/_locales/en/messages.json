@@ -62,6 +62,9 @@
   "starts": {
     "message": "Word starts"
   },
+  "floating": {
+    "message": "Floating button"
+  },
   "apply": {
     "message": "Apply reading preferences to this page"
   },
