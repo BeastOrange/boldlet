@@ -471,6 +471,7 @@ test("avoid splitting direct grid and flex children into additional layout items
 });
 
 test("the demo keeps both passages identical and emphasizes only the second one", async () => {
+  await save({showLauncher:false});
   const demo = await browser.newPage();
   try {
     await demo.setViewportSize({ width: 740, height: 650 });
@@ -483,16 +484,19 @@ test("the demo keeps both passages identical and emphasizes only the second one"
     await demo.locator("main").screenshot({ path: output + "/reading.png" });
   } finally {
     await demo.close();
+    await controls.evaluate(()=>chrome.storage.local.remove("showLauncher"));
   }
 });
 
 test("capture all four live page styles in one type specimen", async () => {
+  await save({showLauncher:false});
   const demo = await browser.newPage();
   demo.setDefaultTimeout(4500);
   try {
     await proof(demo,save,locale,output);
   } finally {
     await demo.close();
+    await controls.evaluate(()=>chrome.storage.local.remove("showLauncher"));
     await save({enabled:true, mode:"groups", strength:"balanced"});
   }
 });

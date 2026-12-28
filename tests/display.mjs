@@ -100,6 +100,17 @@ export async function checkDemoDisplay(page, output, wordLines) {
   assert.equal(await $("#category").textContent(), "小说");
   await checkInk(page,".prose");
   await checkContrast(page,".prose");
+  const contrast = $("[name=contrast]");
+  await contrast.fill("77");
+  await $("[data-lang=en]").click();
+  assert.equal(await contrast.inputValue(),"77");
+  await $("[data-lang=zh]").click();
+  await page.reload();
+  await contrast.waitFor();
+  assert.equal(await contrast.inputValue(),"77");
+  await contrast.fill("50");
+  await contrast.blur();
+  await page.evaluate(()=>document.fonts.ready);
   const initial = await geometry();
   await page.emulateMedia({colorScheme:"dark"});
   await checkPaper(page, "night", "system");
@@ -161,6 +172,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await page.emulateMedia({reducedMotion:"reduce"});
   await swatch("night");
   await checkPaper(page, "night", "dark");
+  await contrast.fill("0");
   await $("#guide").click();
   await checkPaper(page, "night", "dark");
   assert.equal(await $("html").getAttribute("lang"), "zh-CN");
@@ -196,7 +208,9 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await checkPaper(page, "cream", "light");
   await $("#back").click();
   await checkPaper(page, "cream", "light");
+  assert.equal(await contrast.inputValue(),"0");
   await $(".reset").click();
+  assert.equal(await contrast.inputValue(),"50");
   await checkPaper(page, "white", "system");
   await page.setViewportSize({width:1440,height:960});
   await page.evaluate(() => document.fonts.ready);

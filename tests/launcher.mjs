@@ -172,6 +172,11 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     try {
       await routeFixture(fresh,'<!doctype html><html lang="en"><p>'+prose[0]+'</p>');
       await fresh.locator("[data-boldlet-ink]").first().waitFor({timeout:4000});
+      await fresh.bringToFront();
+      const check = await settings(()=>controls.evaluate(()=>chrome.action.openPopup()));
+      assert.equal(await fresh.locator("[data-boldlet-launcher]").count(),0);
+      assert.ok(!await check.locator("#floating").isChecked());
+      await check.close();
       await restore();
       await other.waitFor();
       await fresh.locator("[data-boldlet-launcher]").waitFor({timeout:4000});

@@ -16,7 +16,7 @@ async function pressOptionR(browser, output) {
 }
 
 export async function checkShortcut({browser, controls, save, page, output}) {
-  const prefs = {showLauncher:false,enabled:false, mode:"starts", strength:"balanced", linking:true};
+  const prefs = {showLauncher:false,enabled:false, mode:"starts", strength:"balanced", contrast:100, linking:true};
   const tab = await browser.newPage();
   tab.setDefaultTimeout(5000);
   const paragraph = "The rescue team sent support to a small town last night. The cook kept a spare key. She bought a red dress in town.";
@@ -44,6 +44,7 @@ export async function checkShortcut({browser, controls, save, page, output}) {
     await marked.first().waitFor();
     assert.equal(await marked.first().textContent(),"res");
     assert.equal(await marked.first().evaluate(el=>el.style.webkitTextStrokeWidth),"0.027em");
+    assert.equal(await tab.locator("[data-boldlet]").first().evaluate(el=>getComputedStyle(el).color),"rgb(100, 100, 100)");
     assert.deepEqual(await tab.locator("[data-boldlet-sound]").allTextContents(),["t t","t n","k k","d d"]);
     const before = await tab.locator("article").innerHTML();
     await invoke();
