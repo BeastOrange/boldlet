@@ -311,6 +311,75 @@ test("connected speech is opt-in, handles edits and does not move text or overri
   }
 });
 
+test("keep emphasis painted while toggling speech, including a slow first dictionary load", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(6000);
+  const index = /^chrome-extension:.*\/vendor\/sounds\.json$/;
+  const release = Promise.withResolvers();
+  const cue = "The small village sent support to the next town.";
+  const plain = "The small village was quiet.";
+  const speech = tab.locator("#one [data-boldlet-sound]");
+  try {
+    await save({enabled:true,mode:"groups",linking:false});
+    await tab.route(index, async route => {
+      await release.promise;
+      await route.continue();
+    });
+    await routeFixture(tab, '<!doctype html><html lang="en"><article><p id="one">'+cue+'</p>'+
+      '<p id="two">'+plain+'</p><p id="edit">'+cue+'</p><p id="pair">black cat</p></article></html>');
+    await tab.bringToFront();
+    await tab.locator("#edit [data-boldlet-ink]").first().waitFor();
+    const initial = await tab.evaluate(() => {
+      const first = document.querySelector("#one");
+      const second = document.querySelector("#two");
+      window.wrapper = first.querySelector("[data-boldlet]");
+      window.untouched = second.querySelector("[data-boldlet-ink]");
+      window.gaps = 0;
+      new MutationObserver(() => {
+        if (!first.querySelector("[data-boldlet-ink]") || !second.querySelector("[data-boldlet-ink]")) window.gaps++;
+      }).observe(document.querySelector("article"), {subtree:true,childList:true,characterData:true});
+      return first.getBoundingClientRect().toJSON();
+    });
+    const verify = async () => {
+      const status = await tab.evaluate(()=>({
+        gaps:window.gaps, attached:window.wrapper.isConnected, plain:window.untouched.isConnected,
+        rect:document.querySelector("#one").getBoundingClientRect().toJSON(),
+      }));
+      assert.deepEqual(status,{gaps:0,attached:true,plain:true,rect:initial});
+      assert.deepEqual(await tab.locator("#one,#two").allTextContents(),[cue,plain]);
+    };
+    const popupOpened = browser.waitForEvent("page",{timeout:5000});
+    await controls.evaluate(()=>chrome.action.openPopup());
+    const popup = await popupOpened;
+    await popup.locator("#enabled:enabled").waitFor();
+    await Promise.all([tab.waitForRequest(index), popup.locator("#linking").check()]);
+    await verify();
+    await tab.locator("#edit").evaluate(p=>p.textContent="A new boat came in.");
+    await popup.locator("#linking").uncheck();
+    await popup.close();
+    await save({mode:"words", strength:"light"});
+    await tab.waitForFunction(()=>document.querySelector("#one [data-boldlet-ink]")?.textContent==="village");
+    release.resolve();
+    await tab.waitForFunction(()=>document.querySelector("#edit [data-boldlet-ink]")?.textContent==="boat");
+    assert.equal(await speech.count(),0);
+    assert.equal(await tab.locator("#edit").textContent(),"A new boat came in.");
+    await tab.evaluate(()=>{ window.untouched = document.querySelector("#two [data-boldlet-ink]"); });
+    for (const linking of [true,false,true,false]) {
+      await save({linking});
+      await speech.first().waitFor({state:linking?"visible":"detached"});
+      await tab.locator("#pair [data-boldlet-sound]").first().waitFor({state:linking?"visible":"detached"});
+      await verify();
+    }
+    await save({enabled:false});
+    await tab.locator("article [data-boldlet]").first().waitFor({state:"detached"});
+    assert.deepEqual(await tab.locator("p").allTextContents(),[cue,plain,"A new boat came in.","black cat"]);
+  } finally {
+    release.resolve();
+    await tab.close();
+    await save({enabled:true,mode:"groups",strength:"balanced",linking:false});
+  }
+});
+
 test("stand-alone sound pairs work on English pages with a restrictive style policy", async () => {
   const tab = await browser.newPage();
   tab.setDefaultTimeout(4500);

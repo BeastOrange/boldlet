@@ -24,7 +24,7 @@ try {
   const dense = process.env.BOLDLET_DENSE === "1";
   const unique = process.env.BOLDLET_UNIQUE === "1";
   const links = process.env.BOLDLET_LINKS === "1";
-  await set({enabled:true, mode:"groups", strength:"balanced", linking:links});
+  await set({enabled:true, mode:"groups", strength:"balanced", linking:links, contrast:50});
   await page.route(/^https?:\/\//, route => route.fulfill({contentType:"text/html",body:
     '<!doctype html><html lang="en"><style>body{font:18px/1.55 Georgia;max-width:660px;margin:auto}</style>' +
     '<article><p id="ready">The last ferry left the busy harbour on Friday.</p><main></main></article></html>'}));
@@ -39,14 +39,17 @@ try {
     new MutationObserver(records => {
       window.mutations += records.length;
     }).observe(main,{childList:true, subtree:true, characterData:true});
-    window.start = () => {
+    window.start = watchInk => {
       window.mutations = 0;
       observed.length = 0;
+      const probes = watchInk ? [main.firstElementChild,main.lastElementChild] : [];
+      window.blankFrames = 0;
       let last = window.began = performance.now();
       window.gap = 0;
       requestAnimationFrame(function frame() {
         const now = performance.now();
         window.gap = Math.max(window.gap, now - last);
+        if (probes.some(p=>!p.querySelector("[data-boldlet-ink]"))) window.blankFrames++;
         last = now;
         window.tick = requestAnimationFrame(frame);
       });
@@ -54,14 +57,15 @@ try {
   });
   const times = {};
   async function measure(name, operation, ready) {
-    await page.evaluate(() => window.start());
+    await page.evaluate(watch => window.start(watch), name.startsWith("speech"));
     await operation();
     await page.waitForFunction(ready, null, {timeout:45000});
     const result = await page.evaluate(async () => {
       const elapsed = performance.now()-window.began;
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       cancelAnimationFrame(window.tick);
-      return {ms:Math.round(elapsed), maxFrameMs:Math.round(window.gap), longTasks:observed.length, longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations};
+      return {ms:Math.round(elapsed), maxFrameMs:Math.round(window.gap), longTasks:observed.length,
+        longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations, blankFrames:window.blankFrames};
     });
     times[name] = result;
   }

@@ -29,17 +29,20 @@
       BoldletSpeech.release();
       return;
     }
-    if (active?.mode === options.mode && active.linking === options.linking) {
+    if (!options.linking) BoldletSpeech.release();
+    if (active) {
       if (active.contrast !== options.contrast) stop.contrast(active.contrast = options.contrast);
-      if (active.linking && active.zh !== zh) Boldlet.relabel(document, active.zh = zh);
+      if (active.linking && options.linking && active.zh !== zh) Boldlet.relabel(document, zh);
+      active.zh = zh;
       if (active.strength !== options.strength) {
         active.strength = options.strength;
         Boldlet.reweight(document, active.strength);
       }
+      if (active.mode !== options.mode || active.linking !== options.linking) {
+        stop.restyle(options.mode, options.linking);
+      }
       return;
     }
-    if (!options.linking) BoldletSpeech.release();
-    stop?.();
     active = {...options, zh};
     stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache);
   }
