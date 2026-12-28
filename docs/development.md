@@ -28,30 +28,35 @@ If Chrome for Testing is already installed, set `CHROMIUM_PATH` to its executabl
 | [`emphasis.js`](../extension/emphasis.js) | Map English grammar or spelling hints to ordered UTF-16 offsets in the original text. |
 | [`speech.js`](../extension/speech.js) and [`speech-data.mjs`](../scripts/speech-data.mjs) | Match word-edge sounds and map them to letters. Build the local index from CMUdict. |
 | [`core.js`](../extension/core.js) | Validate global settings and combine ink and blue cues without changing the article text. |
+| [`contrast.js`](../extension/contrast.js) and [`page-ink.js`](../extension/page-ink.js) | Bound the tone range for each solid surface and repaint the existing spans when the slider or website theme changes. |
 | [`reader.js`](../extension/reader.js) | Observe page changes in batches, preserve text-node references and reverse the page edits. |
-| [`commands.js`](../extension/commands.js) and [`launcher.js`](../extension/launcher.js) | Dispatch the browser shortcut to one document and open settings from a movable shadow DOM control. |
+| [`worker.js`](../extension/worker.js), [`commands.js`](../extension/commands.js) and [`launcher.js`](../extension/launcher.js) | Share button visibility across tabs, dispatch the shortcut to one document and open settings from a movable shadow DOM control. |
 | [`article.js`](../extension/article.js) and [`view.js`](../extension/view.js) | Extract a text-only article on demand, then render it in a separate extension tab. |
 | [`type.js`](../extension/type.js) and [`recall.js`](../extension/recall.js) | Share typography controls and temporary highlights with the demo. |
 | [`display.js`](../extension/display.js) | Resolve language, light paper and system appearance. Synchronize boldlet pages and honor reduced motion. |
 | [`compare.js`](../extension/compare.js) | Shuffle four styles and passages independently, keep comfort choices in the tab and show one sentence in all four styles. |
 
-Global controls use `enabled`, `mode`, `strength`, `linking` and `showLauncher`. Connected speech starts off and the reader shares the toolbar’s `linking` value. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
+Global controls use `enabled`, `mode`, `strength`, `contrast`, `linking` and `showLauncher`. Connected speech starts off and the reader shares the toolbar’s `linking` and `contrast` values. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
+
+The `contrast` integer in `chrome.storage.local` ranges from 0 (weight alone) to 100 (maximum separation). The default is 50. On host pages, the reader samples computed colors in batches. It preserves links, colored text, mixed-language runs, complex backgrounds and system overrides for increased contrast. A slider change reuses each surface’s palette and writes only style attributes on extension spans. It leaves text nodes, stroke widths, speech marks and the document background in place.
 
 A press of **Option+R** or **Alt+R** reads the latest toolbar settings in the active document. Manual activation never writes a host pause or changes another tab. If automatic formatting is off, the override ends on a page reload, an explicit restore or a change to the pause or automatic setting. A repeated shortcut leaves the existing nodes intact.
 
-The floating button appears when the formatter finds a marked run of at least 32 source characters in prose. The observer tracks the count alongside the existing edits. The button's position lives in the document and its visibility is stored globally. It requests the same settings as the toolbar through [Chrome's popup API](https://developer.chrome.com/docs/extensions/reference/api/action#method-openPopup). Older builds use a small settings window targeting the originating tab.
+The floating button appears when the formatter finds a marked run of at least 32 source characters in prose. It rests partly outside the viewport and expands on hover or focus. It opens the toolbar settings through [Chrome's popup API](https://developer.chrome.com/docs/extensions/reference/api/action#method-openPopup). Older builds use a small settings window targeting the originating tab.
+
+The button position and page dismissal live in the document until reload. A session dismissal sets a single `hideLauncher` flag in [Chrome session storage](https://developer.chrome.com/docs/extensions/reference/api/storage#property-session). Chrome clears this store on browser restart or when the extension is reloaded, disabled or updated. The worker broadcasts the visibility flag to open tabs. Hiding on all pages sets `showLauncher` to false in local extension storage. The toolbar can restore the button in each case. No URL list is needed.
 
 The [Base UI Select](https://base-ui.com/react/components/select) widget is built from [font-select.jsx](../scripts/font-select.jsx). Only the demo and the extension reader load that bundle. The GitHub mark is embedded at build time from Octicons. Both work offline.
 
-`displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
+`displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices and contrast in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
 
 On macOS with permission to post events, add `BOLDLET_NATIVE_KEYS=1` to the browser suite to send a real Option+R only to the test browser. This optional check needs Swift and Chrome for Testing. The default suite checks the registered shortcut and invokes its handler directly.
 
-To exercise a real unpacked upgrade, extract 0.3.0 or 0.4.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks the new worker, command registration, floating button, settings, host pauses and connected speech. The worker entry point changed in 0.5.0 because a closed-browser upgrade over the same directory could keep running the old script. Speech reads its bundled dictionary directly, so an older background worker cannot prevent the page from getting hints.
+To exercise an unpacked upgrade, extract 0.3.0, 0.4.0 or 0.5.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. Four launches with the same profile and extension ID cover installation, update and two restarts. The test checks the new worker, shortcut, stored contrast, site pauses, connected speech, session dismissal and persistent dismissal. The 0.6.0 worker has its own entry point because a closed-browser update over the same directory can keep running a previous script.
 
 ## Check performance
 
-The [Chrome fixture](../tests/performance.mjs) inserts 420 paragraphs in a local test page, changes weight and mode, replaces the article with 200 paragraphs, then disables formatting. `BOLDLET_UNIQUE=1` varies the numbers in each sentence to exercise the parser instead of matching the same few cached strings. `BOLDLET_DENSE=1` packs the first article into 14 long paragraphs.
+The [Chrome fixture](../tests/performance.mjs) inserts 420 paragraphs in a local test page, changes weight, contrast (if supported) and mode, replaces the article with 200 paragraphs, then disables formatting. `BOLDLET_UNIQUE=1` varies the numbers in each sentence to exercise the parser instead of matching the same few cached strings. `BOLDLET_DENSE=1` packs the first article into 14 long paragraphs.
 
 ```sh
 BOLDLET_UNIQUE=1 node tests/performance.mjs
@@ -63,6 +68,21 @@ BOLDLET_UNIQUE=1 BOLDLET_LINKS=1 BOLDLET_DENSE=1 node tests/performance.mjs
 Use `BOLDLET_DIR` to select a build. `BOLDLET_LINKS=1` starts with hints enabled. `BOLDLET_TOGGLE=1` first loads the index midway through the test. Run one browser at a time. Compare several runs of the same fixture on the same machine.
 
 Times include the browser and test automation through observation of the final DOM state. Frame gaps and tasks of at least 50 ms are reported separately. Mutation counts cover changes to children and text, excluding style attributes. These observations measure the extension on synthetic text. They cannot predict human reading speed.
+
+### 0.6.0 compared with 0.5.0
+
+The table shows median elapsed time in milliseconds across five fresh profiles per column. Tests used the unpacked releases on macOS with Chrome for Testing 161.0.8219.4. Runs alternated which version went first. One short paragraph warmed the reader before each 420-paragraph insertion with `BOLDLET_UNIQUE=1`. “On” and “off” refer to connected speech. [Raw measurements](performance-0.6.0.csv)
+
+| Operation | 0.5.0 off | 0.6.0 off | 0.5.0 on | 0.6.0 on |
+| --- | ---: | ---: | ---: | ---: |
+| Insert 420 paragraphs | 109 | 115 | 123 | 130 |
+| Balanced to Strong | 4 | 5 | 14 | 17 |
+| Contrast from 50% to 100% | — | 4 | — | 6 |
+| Phrases to Words | 20 | 22 | 34 | 35 |
+| Replace with 200 paragraphs | 17 | 18 | 20 | 21 |
+| Restore original | 2 | 3 | 3 | 3 |
+
+In this fixture, inserting the article took 6–7 ms longer with 0.6.0. A single contrast change took 4–6 ms in the ten 0.6.0 runs. None of the contrast changes added, removed or rewrote text nodes. No observed task reached 50 ms during the timed operations. These measurements exclude browser startup, the first dictionary load and reader UI.
 
 ### 0.5.0 compared with 0.4.0
 
@@ -105,5 +125,7 @@ The content script reads `vendor/sounds.json` directly with credentials omitted 
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
 
 After changing controls, inspect both locale captures in white, ivory and dark. Chrome’s own installation toolbar has light and dark variants. To capture the dark toolbar, repeat `BOLDLET_DARK_INSTALL=1 BOLDLET_FRESH=1 node --test --test-name-pattern='loads the unpacked extension' tests/browser.spec.js` with each `BOLDLET_LOCALE`. Copy the matching `action-`, `reader-` and `install-` PNGs to [`extension/guide/`](../extension/guide/) using the filenames listed in [the site build](../scripts/site.mjs). The `launcher` images are language-independent. Use one copy per paper without the locale suffix. The `styles-` PNGs and `reading.png` belong in this directory. Rebuild and retest the site and ZIP after replacing screenshots.
+
+For the README menu screenshots, copy `scope-en-US.png` and `scope-zh-CN.png` from the browser output to `docs/hide-en-US.png` and `docs/hide-zh-CN.png`.
 
 The `gh-pages` branch holds only the generated site. Repository visibility and hosting are separate decisions. A branch alone does not create a hosted site.
