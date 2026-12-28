@@ -4,13 +4,13 @@
 
 **boldlet** is a Chrome extension for reading English. Emphasize phrases, whole words or word starts on the page. Open the reader to adjust the type or practise recalling a phrase in context. Everything runs on your device.
 
-[Download boldlet 0.6.0](https://github.com/BeastOrange/boldlet/releases/download/v0.6.0/boldlet-0.6.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
+[Download boldlet 0.7.0](https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
 
 ## Install in Chrome
 
-1. Unzip **boldlet-0.6.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
+1. Unzip **boldlet-0.7.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
 2. Open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**. Select the folder that contains `manifest.json`. [View the Chrome controls](extension/guide/install-en-US.png).
-3. Refresh an English article. Open **boldlet** from the Extensions menu. The first installation also opens a guide with a sample article.
+3. Select **Try a sample** in the first-run guide. The sample opens with **Appearance** in view. Open any English article to try it on the web. Refresh tabs that were open during installation.
 
 To update, put the new files in the same folder, click **Reload** on the extensions page and refresh your article. To try the demo without installing, unzip the separate demo download and open `index.html`.
 
@@ -18,9 +18,11 @@ To update, put the new files in the same folder, click **Reload** on the extensi
 
 | Action | How |
 | --- | --- |
-| Open settings | Click the toolbar icon or the [floating **b**](extension/guide/launcher.png) beside an English article. |
+| Open settings | Click the toolbar icon or the [floating **b**](extension/guide/launcher.png) at the edge of the page. |
 | Apply saved settings to this page | Press **Option+R** on Mac or **Alt+R** on Windows to apply your style, weight, contrast and speech settings without opening a panel. |
 | Move or hide the button | Hover over the **b** to bring it into view. Drag it to either edge or select **×** to [choose when to hide it](docs/hide-en-US.png). |
+
+The button appears by default on regular web pages, even when automatic formatting is off. Half of the circle and letter sit beyond the edge until you hover or focus the button. Only English text receives reading cues.
 
 **Hide on this page** lasts until you reload. **Hide for this session** covers all tabs until Chrome restarts. **Hide on all pages** stays in effect across restarts. To bring it back sooner, open the toolbar and turn on **Floating button**. Hiding the button leaves your reading settings active.
 
@@ -30,10 +32,10 @@ To update, put the new files in the same folder, click **Reload** on the extensi
 
 Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much attention, try **Words**. For a cue inside a word, try **Word starts**. The weight setting changes the strength of the marks without picking new words.
 
-**Contrast** changes how much the bold text stands out. Drag the slider in the toolbar or the reader to preview the change on open pages. Start at 50%. Move left for a softer distinction or right for a stronger one. At 0% the weight alone distinguishes the words. The setting is shared by the extension and saved locally. The demo has its own slider.
+**Contrast** changes how much the bold text stands out. Drag the slider in the toolbar or the reader to preview the change on open pages. The default is **80%**. Updating keeps any contrast value you saved. Move left for a softer distinction or right for a stronger one. At 0% the weight alone distinguishes the words. The setting is shared by the extension and saved locally. The demo has its own slider.
 
 - **Show original** changes the [toolbar preview](extension/guide/action-en-US.png). **Pause here** stops automatic formatting on the current hostname.
-- **Getting started → Compare styles** pairs four short passages with four styles. Choose **Comfortable**, **Neutral** or **Tiring** after each one. See the same sentence in all four styles alongside your impressions, then choose one to apply.
+- **Getting started → Reader → Compare styles** pairs four short passages with four styles. Choose **Comfortable**, **Neutral** or **Tiring** after each one. See the same sentence in all four styles alongside your impressions, then choose one to apply.
 - **Open reader → Appearance** lets you set the typeface, size, line height, letter spacing, word spacing and background. Turn off emphasis to keep the layout alone.
 - To practise a word or phrase, select up to five words in the reader, choose **Hide in article** and recall the missing text. **Reveal** shows matching occurrences. **Done** clears the exercise.
 
@@ -44,7 +46,7 @@ Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much 
 - In `support to`, try holding the two /t/ sounds together and releasing once.
 - In `last night`, listen for a speaker who leaves out the /t/ in fast speech.
 
-The reader can show these cues with emphasis turned off. The spelling and copied text stay intact. As you read, boldlet uses a local US English pronunciation dictionary to compare adjacent words, including new text that loads as you scroll. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
+When you switch the cues on, existing emphasis stays in place while the pronunciation dictionary loads. The reader can also show these cues with emphasis turned off. The spelling and copied text stay intact. As you read, boldlet uses a local US English pronunciation dictionary to compare adjacent words, including new text that loads as you scroll. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
 
 ### Language and appearance
 
