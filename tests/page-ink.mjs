@@ -119,6 +119,25 @@ export async function checkPageInk({browser, controls, save, output, origin}) {
     await wait("new",light[0]);
     await tab.reload();
     await wait("day",light[0]);
+    // Pages can inherit the browser canvas instead of painting a background.
+    // Check the active scheme, including both orders of the keyword list.
+    await tab.emulateMedia({colorScheme:"dark"});
+    await tab.evaluate(() => {
+      document.documentElement.style.colorScheme = "light dark";
+      document.body.style.background = "transparent";
+      document.body.style.color = "CanvasText";
+    });
+    await wait("day",dark[0]);
+    assert.deepEqual(await colors("day"),dark);
+    await tab.emulateMedia({colorScheme:"light"});
+    await wait("day",light[0]);
+    await tab.evaluate(() => document.documentElement.style.colorScheme = "dark light");
+    await tab.emulateMedia({colorScheme:"dark"});
+    await wait("day",dark[0]);
+    await tab.emulateMedia({colorScheme:"light"});
+    await wait("day",light[0]);
+    await tab.evaluate(() => document.documentElement.style.colorScheme = "only dark");
+    await wait("day",dark[0]);
     await save({enabled:false});
     await tab.locator("[data-boldlet]").first().waitFor({state:"detached"});
     assert.equal(await tab.locator("#day").innerText(),text);

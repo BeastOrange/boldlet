@@ -18,8 +18,13 @@ globalThis.createBoldletPageInk = initial => {
       if (style.backgroundImage !== "none" || style.opacity !== "1") paper = null;
       else if (paper === "rgba(0, 0, 0, 0)") {
         const next = parent.parentElement;
-        if (!next) paper = style.colorScheme === "dark" ? "rgb(22, 22, 29)" : "rgb(255, 255, 255)";
-        else paper = papers.has(next) ? papers.get(next) : surface(next, getComputedStyle(next));
+        if (!next) {
+          // A transparent root uses the browser canvas. A list of schemes
+          // follows the system, while "only dark" overrides that preference.
+          const schemes = style.colorScheme.split(" ");
+          const night = schemes.includes("dark") && (!schemes.includes("light") || system.matches);
+          paper = night ? "rgb(22, 22, 29)" : "rgb(255, 255, 255)";
+        } else paper = papers.has(next) ? papers.get(next) : surface(next, getComputedStyle(next));
       }
       papers.set(parent, paper);
       return paper;
