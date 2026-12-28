@@ -20,7 +20,6 @@
   --danger: var(--red-11);
   --selected: var(--ink);
   --inverse: var(--paper);
-  --rule: var(--line);
   color-scheme: light;
   --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --book: Newsreader, Georgia, serif;

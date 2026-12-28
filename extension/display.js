@@ -84,15 +84,16 @@ globalThis.BoldletUI = (() => {
     if (previous.language !== state.language) localize();
     linkPages();
     if (previous.theme !== state.theme || previous.light !== state.light) repaint(true);
-    if (!save) return;
-    if (installed) {
+    if (!installed) {
+      try { history.replaceState(history.state, "", localLink(location.href)); } catch { /* Some file URLs disallow it. */ }
+      if (save) {
+        try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Navigation links still carry the choices. */ }
+      }
+    } else if (save) {
       chrome.storage.local.set({ displayPrefs: state }).catch(() => {
         update(previous);
         document.dispatchEvent(new Event("boldlet:save-error"));
       });
-    } else {
-      try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Storage is optional. */ }
-      if (location.protocol !== "file:") history.replaceState(history.state, "", localLink(location.href));
     }
   }
 
@@ -115,6 +116,12 @@ globalThis.BoldletUI = (() => {
         language: params.get("lang") ?? saved?.language,
         theme: params.get("theme") ?? saved?.theme,
         light: params.get("light") ?? saved?.light,
+      });
+      window.addEventListener("storage", event => {
+        if (event.key !== key) return;
+        let prefs;
+        try { prefs = JSON.parse(event.newValue); } catch { return; }
+        update(prefs);
       });
     }
     localize();
@@ -143,8 +150,10 @@ globalThis.BoldletUI = (() => {
       </div>`;
     tools.onclick = event => {
       const button = event.target.closest("button");
-      if (!button || button.getAttribute("aria-pressed") === "true") return;
+      if (!button) return;
+      // Pressed styling can still be in the previous snapshot on a rapid second click.
       const { theme, lang } = button.dataset;
+      if (theme === state.theme || lang === state.language) return;
       update({ ...state, ...(theme ? { theme } : { language: lang }) }, true);
     };
     localize();
