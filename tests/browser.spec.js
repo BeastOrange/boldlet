@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 
 const extension = resolve(process.env.BOLDLET_DIR || "extension");
 const output = resolve("output/playwright");
+const locale = process.env.BOLDLET_LOCALE || "en-US";
 let browser;
 let controls;
 let page;
@@ -42,9 +43,14 @@ before(async () => {
   // Chromium exposes toolbar popups as "other" rather than ordinary tabs.
   process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
   await mkdir(output, { recursive: true });
+  const mac = process.platform === "darwin";
+  const chrome = process.env.CHROMIUM_PATH || chromium.executablePath();
   browser = await chromium.launchPersistentContext(resolve(output, "profile"), {
-    channel: "chromium", headless: true, viewport: null, executablePath: process.env.CHROMIUM_PATH,
-    args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension],
+    channel: "chromium", headless: true, viewport: null,
+    executablePath: mac ? resolve("tests/chromium-macos.sh") : chrome,
+    ignoreDefaultArgs: mac ? ["about:blank"] : [],
+    env: { ...process.env, BOLDLET_CHROME: chrome, BOLDLET_APPLE_LANGUAGE: locale === "zh-CN" ? "zh-Hans" : "en" },
+    locale, args: ["--lang=" + locale, "--disable-extensions-except=" + extension, "--load-extension=" + extension],
   });
   console.log("Testing", browser.browser()?.version(), extension);
   controls = browser.pages()[0];
@@ -166,11 +172,13 @@ test("open the real popup, compare the sample, then pause and resume this host",
   assert.equal(popup.url(), origin + "/popup.html");
   await popup.locator("#enabled:enabled").waitFor();
   await popup.waitForFunction(() => document.body.classList.contains("ready"));
-  await popup.screenshot({ path: output + "/action.png" });
+  await popup.emulateMedia({ colorScheme: "light" });
+  await popup.screenshot({ path: output + "/action-" + locale + ".png" });
+  assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "阅读预览" : "Preview");
   assert.ok(await popup.evaluate(() => innerWidth === 360 &&
     document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight));
   await popup.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await popup.screenshot({ path: output + "/dark.png" });
+  await popup.screenshot({ path: output + "/dark-" + locale + ".png" });
   assert.equal(await popup.locator("#site").textContent(), "reading.test");
   assert.ok(await popup.locator("#example span").count() > 5);
   await popup.locator("#compare").click();

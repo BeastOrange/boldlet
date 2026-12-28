@@ -21,13 +21,13 @@
   <main>
     <section class="sample" aria-labelledby="preview">
       <div class="preview-bar">
-        <h2 id="preview">Preview</h2>
+        <h2 id="preview" data-i18n="preview"></h2>
         <button type="button" id="compare">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z"/>
             <circle cx="12" cy="12" r="3"/>
           </svg>
-          <span>Show original</span>
+          <span></span>
         </button>
       </div>
       <p lang="en" id="example">Morning sunlight filters through the trees as a quiet river winds across the valley.</p>
@@ -52,13 +52,13 @@
 
     <section class="preferences">
       <div class="range-title">
-        <label for="portion">Bold length</label>
+        <label for="portion" data-i18n="portion"></label>
         <output for="portion" id="amount">50%</output>
       </div>
       <input type="range" id="portion" min="30" max="70" step="5" value="50" disabled>
       <label class="short">
-        <span><span id="short-title">Short words</span>
-          <small id="short-info">Bold words of 1–3 letters in full</small>
+        <span><span id="short-title" data-i18n="shortTitle"></span>
+          <small id="short-info" data-i18n="shortInfo"></small>
         </span>
         <input type="checkbox" role="switch" id="shortWords" aria-labelledby="short-title" aria-describedby="short-info" disabled>
       </label>
@@ -75,7 +75,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path id="pause-icon" d="M8 5V19M16 5V19"/>
       </svg>
-      <span>Pause here</span>
+      <span></span>
     </button>
   </footer>
   <p id="error" role="alert" hidden></p>

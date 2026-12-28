@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+const message = key => chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
 const portion = byId("portion");
 const shortWords = byId("shortWords");
@@ -18,15 +19,15 @@ function preview() {
   byId("amount").value = value + "%";
   portion.style.setProperty("--fill", ((value - 30) / 40) * 100 + "%");
   portion.setAttribute("aria-valuetext", value + "%");
-  compare.querySelector("span").textContent = plain ? "Show bold" : "Show original";
+  compare.querySelector("span").textContent = message(plain ? "bold" : "original");
   example.replaceChildren(Boldlet.fragment(original, plain ? [] : Boldlet.prefixes(original, options)));
 }
 
 function status() {
-  byId("power").textContent = enabled.checked ? "On" : "Off";
+  byId("power").textContent = message(enabled.checked ? "on" : "off");
   pause.hidden = !pauseKey;
   pause.disabled = !enabled.checked;
-  pause.querySelector("span").textContent = paused ? "Resume here" : "Pause here";
+  pause.querySelector("span").textContent = message(paused ? "resume" : "pause");
   byId("pause-icon").setAttribute("d", paused ? "M6 5L18 12L6 19Z" : "M8 5V19M16 5V19");
 }
 
@@ -58,12 +59,17 @@ async function save(key, value) {
   } catch {
     if (key === pauseKey) paused = !value;
     render();
-    byId("error").textContent = "Could not save changes. Try again.";
+    byId("error").textContent = message("saveError");
     byId("error").hidden = false;
   }
 }
 
 async function init() {
+  document.documentElement.lang = message("@@ui_locale").replace("_", "-");
+  for (const element of document.querySelectorAll("[data-i18n]")) {
+    element.textContent = message(element.dataset.i18n);
+  }
+  enabled.setAttribute("aria-label", message("enable"));
   const host = await currentSite();
   const keys = Object.keys(Boldlet.defaults);
   if (host) {
@@ -73,7 +79,7 @@ async function init() {
   const values = await chrome.storage.local.get(keys);
   saved = Boldlet.settings(values);
   paused = Boolean(values[pauseKey]);
-  site.textContent = host || "Unavailable here. Try refreshing a web page.";
+  site.textContent = host || message("unavailable");
   site.title = site.textContent;
   for (const input of [enabled, portion, shortWords]) input.disabled = false;
   render();
@@ -106,6 +112,6 @@ pause.addEventListener("click", () => {
 });
 
 init().catch(() => {
-  byId("error").textContent = "Could not load settings. Reopen Boldlet.";
+  byId("error").textContent = message("loadError");
   byId("error").hidden = false;
 });

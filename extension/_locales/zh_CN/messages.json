@@ -1,0 +1,17 @@
+{
+  "description": { "message": "在网页上加粗英文单词的前几个字母。可调整加粗比例，也可在特定网站暂停使用。" },
+  "enable": { "message": "启用 Boldlet" },
+  "on": { "message": "已开启" },
+  "off": { "message": "已关闭" },
+  "preview": { "message": "阅读预览" },
+  "original": { "message": "查看原文" },
+  "bold": { "message": "查看加粗效果" },
+  "portion": { "message": "词首加粗比例" },
+  "shortTitle": { "message": "短词加粗" },
+  "shortInfo": { "message": "将 1–3 个字母的单词整体加粗" },
+  "pause": { "message": "在此网站暂停" },
+  "resume": { "message": "在此网站恢复" },
+  "unavailable": { "message": "当前页不可用，请打开普通网页或刷新后重试。" },
+  "saveError": { "message": "更改未能保存，请重试。" },
+  "loadError": { "message": "设置加载失败，请重新打开 Boldlet。" }
+}
