@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+
+const backgrounds = {
+  white: "rgb(255, 255, 255)", cream: "rgb(254, 251, 233)", night: "rgb(25, 25, 25)",
+};
+
+// Follow transparent ancestors, including the chrome around the article.
+export async function checkPaper(page, name, mode) {
+  await page.locator(`html[data-paper=${name}] [data-theme=${mode}][aria-pressed=true]`).waitFor();
+  const info = await page.evaluate(() => {
+    const all = selector => [...document.querySelectorAll(selector)];
+    const color = element => {
+      for (let node = element; node; node = node.parentElement) {
+        const css = getComputedStyle(node);
+        if (css.backgroundColor !== "rgba(0, 0, 0, 0)") return css.backgroundColor;
+      }
+    };
+    const surfaces = all("html, body, header, main, article, .page, aside, select, footer, dialog[open]");
+    return {
+      surfaces: surfaces.map(node => [node.tagName, color(node)]),
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      active: all("[data-theme][aria-pressed=true]").length,
+      languages: all("[data-lang][aria-pressed=true]").length,
+      papers: all("[name=paper]:checked").map(input => input.value),
+      hasPaper: Boolean(document.querySelector("[name=paper]")),
+      ink: getComputedStyle(document.body).color,
+    };
+  });
+  for (const [surface, value] of info.surfaces) assert.equal(value, backgrounds[name], surface + " in " + name);
+  assert.equal(info.scheme, name === "night" ? "dark" : "light");
+  assert.equal(info.ink, name === "night" ? "rgb(238, 238, 238)" :
+    name === "cream" ? "rgb(33, 32, 28)" : "rgb(32, 32, 32)");
+  assert.equal(info.active, 1);
+  assert.equal(info.languages, 1);
+  if (info.hasPaper) assert.deepEqual(info.papers, [name]);
+}
+
+export async function checkDemoDisplay(page, output, wordLines) {
+  const $ = selector => page.locator(selector);
+  const theme = choice => $(`[data-theme=${choice}]`).click();
+  const swatch = choice => $(`[name=paper][value=${choice}]`).click();
+  const screenshot = name => page.screenshot({path:output + "/theme-" + name + ".png", fullPage:true});
+  const geometry = async () => [await $("h1").boundingBox(), await $(".prose").boundingBox(), await wordLines()];
+  await page.setViewportSize({width:893, height:937});
+  await page.emulateMedia({colorScheme:"light", reducedMotion:"reduce"});
+  await checkPaper(page, "white", "system");
+  await $("[data-lang=zh]").click();
+  const initial = await geometry();
+  await page.emulateMedia({colorScheme:"dark"});
+  await checkPaper(page, "night", "system");
+  await swatch("cream");
+  await checkPaper(page, "cream", "light");
+  assert.deepEqual(await geometry(), initial, "ivory must preserve the text column");
+  await screenshot("cream");
+  await theme("dark");
+  await page.emulateMedia({colorScheme:"light"});
+  await checkPaper(page, "night", "dark");
+  assert.deepEqual(await geometry(), initial, "night must preserve the text column");
+  await screenshot("night");
+  await $("[data-modal=why]").click();
+  await checkPaper(page, "night", "dark");
+  await page.keyboard.press("Escape");
+  await theme("light");
+  await checkPaper(page, "cream", "light");
+  await theme("system");
+  await checkPaper(page, "cream", "system");
+  await page.emulateMedia({colorScheme:"dark"});
+  await checkPaper(page, "night", "system");
+  await page.emulateMedia({colorScheme:"light"});
+  await checkPaper(page, "cream", "system");
+  await swatch("cream");
+  await checkPaper(page, "cream", "light");
+  await swatch("white");
+  await checkPaper(page, "white", "light");
+  // Updating in the same task verifies that reduced motion bypasses snapshot creation.
+  assert.equal(await page.evaluate(() => {
+    document.querySelector("[data-theme=dark]").click();
+    return document.documentElement.dataset.paper;
+  }), "night");
+  await theme("light");
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  const animation = await page.evaluate(async () => {
+    document.querySelector("[name=paper][value=cream]").click();
+    for (let i = 0; i < 90; i++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const animation = document.getAnimations().find(a => a.animationName === "reveal-paper");
+      if (!animation) continue;
+      animation.pause();
+      animation.currentTime = 80;
+      return { duration: animation.effect.getTiming().duration,
+        frames: animation.effect.getKeyframes().map(frame => frame.clipPath) };
+    }
+  });
+  assert.equal(animation?.duration, 250);
+  assert.ok(animation.frames.every(clip => clip.endsWith("at 100% 100%)")), "reveal starts at bottom right");
+  await page.screenshot({path:output + "/theme-reveal.png"});
+  await page.evaluate(() => document.getAnimations().find(a => a.animationName === "reveal-paper").finish());
+  await checkPaper(page, "cream", "light");
+  await page.evaluate(() => {
+    for (const choice of ["dark", "light"]) document.querySelector("[data-theme=" + choice + "]").click();
+  });
+  await page.waitForFunction(() => !document.activeViewTransition && !document.getAnimations().length);
+  await checkPaper(page, "cream", "light");
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await swatch("night");
+  await checkPaper(page, "night", "dark");
+  await $("#guide").click();
+  await checkPaper(page, "night", "dark");
+  assert.equal(await $("html").getAttribute("lang"), "zh-CN");
+  await $("#compare-styles").click();
+  await checkPaper(page, "night", "dark");
+  await $(".ratings").waitFor();
+  await theme("light");
+  await checkPaper(page, "cream", "light");
+  await $("#back").click();
+  await checkPaper(page, "cream", "light");
+  await $("[data-lang=en]").click();
+  await $(".reset").click();
+  await checkPaper(page, "white", "system");
+  await page.setViewportSize({width:1440,height:960});
+  await page.evaluate(() => document.fonts.ready);
+}

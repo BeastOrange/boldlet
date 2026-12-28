@@ -3,6 +3,7 @@ import { routeFixture, proof } from "./typography.mjs";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { checkPaper } from "./display.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -193,7 +194,15 @@ test("open the real popup, compare the sample, then pause and resume this host",
   assert.ok(await popup.evaluate(() => innerWidth === 352 &&
     document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight));
   await popup.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await checkPaper(popup, "night", "system");
   await popup.screenshot({ path: output + "/dark-" + locale + ".png" });
+  await popup.locator("[data-lang][aria-pressed=false]").click();
+  assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "Preview" : "阅读预览");
+  await popup.locator("[data-lang][aria-pressed=false]").click();
+  await popup.locator("[data-theme=light]").click();
+  await checkPaper(popup, "white", "light");
+  await popup.locator("[data-theme=system]").click();
+  await checkPaper(popup, "night", "system");
   assert.equal(await popup.locator("#site").textContent(), "reading.test");
   assert.ok(await popup.locator("#example span").count() >= 3);
   await popup.locator("#compare").click();
@@ -426,7 +435,7 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("[name=font]").selectOption("Georgia");
   for (const name of ["size","line","letters","words"]) await view.locator("[name=" + name + "]").press("ArrowRight");
   await view.locator("[value=cream]").click();
-  await view.locator("html[data-paper=cream]").waitFor();
+  await checkPaper(view, "cream", "light");
   const style = await view.locator(".prose").evaluate(p => {
     const css = getComputedStyle(p);
     return [css.fontFamily, css.fontSize, css.lineHeight, css.letterSpacing, css.wordSpacing, document.documentElement.dataset.paper];
@@ -438,7 +447,7 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("[value=night]").click();
   await view.reload();
   await view.locator("article").waitFor();
-  assert.equal(await view.locator("html").getAttribute("data-paper"), "night");
+  await checkPaper(view, "night", "dark");
   assert.equal(await view.locator(".prose span").count(), 0);
   await view.locator("#adjust").click();
   await view.locator(".reset").click();
@@ -479,6 +488,63 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   assert.equal(await guide.locator("h1").textContent(),"The last ferry");
   await guide.locator("[data-lang][aria-pressed=false]").click();
   await guide.close();
+});
+
+test("display preferences migrate, synchronize across extension tabs and leave host pages alone", async () => {
+  const first = await browser.newPage();
+  const guide = await browser.newPage();
+  const hostPaper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const before = await hostPaper();
+  const other = locale === "en-US" ? "zh" : "en";
+  const expected = other === "zh" ? "zh-CN" : "en";
+  try {
+    await controls.evaluate(() => chrome.storage.local.clear());
+    await save({readerPrefs: {font:"Georgia", paper:"cream", size:23}});
+    for (const tab of [first, guide]) {
+      tab.setDefaultTimeout(4000);
+      await tab.setViewportSize({width:1140,height:830});
+      await tab.emulateMedia({colorScheme:"dark", reducedMotion:"reduce"});
+    }
+    await first.goto(origin + "/reader.html?sample");
+    await first.locator(".prose span").first().waitFor();
+    await first.locator("#adjust").click();
+    await guide.goto(origin + "/guide.html#reader");
+    await checkPaper(first, "cream", "light");
+    await checkPaper(guide, "cream", "light");
+    const text = await first.locator(".prose").innerText();
+    await guide.locator("[data-theme=dark]").click();
+    await checkPaper(first, "night", "dark");
+    await guide.locator("[data-lang=" + other + "]").click();
+    await first.locator("html[lang=" + expected + "]").waitFor();
+    assert.equal(await first.locator("select").inputValue(),"Georgia");
+    assert.equal(await first.locator("[name=size]").inputValue(),"23");
+    assert.equal(await first.locator(".prose").innerText(), text);
+    await first.screenshot({path:output+"/reader-night-" + expected + ".png"});
+    await first.locator("[data-theme=system]").click();
+    await checkPaper(guide,"night","system");
+    await first.emulateMedia({colorScheme:"light"});
+    await checkPaper(first,"cream","system");
+    await first.locator("[name=paper][value=white]").click();
+    await checkPaper(guide,"white","light");
+    await guide.reload();
+    await checkPaper(guide,"white","light");
+    assert.equal(await guide.locator("html").getAttribute("lang"),expected);
+    assert.equal(await hostPaper(),before);
+    for (const width of [320,390,560,600,690,720,920,1060,1280]) {
+      for (const tab of [first, guide]) {
+        await tab.setViewportSize({width,height:800});
+        assert.ok(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          "display controls overflow at " + width + " on " + tab.url());
+      }
+    }
+    await first.locator(".reset").click();
+    await checkPaper(guide,"night","system");
+    assert.equal(await guide.locator("html").getAttribute("lang"),expected);
+  } finally {
+    await first.close();
+    await guide.close();
+    await controls.evaluate(() => chrome.storage.local.clear());
+  }
 });
 
 test("compare four unseen passages without changing settings until an explicit choice", async () => {

@@ -1,3 +1,4 @@
+import { checkDemoDisplay } from "./display.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -48,6 +49,7 @@ try {
     }
     return tops;
   });
+  await checkDemoDisplay(page, out, wordLines);
   for (const width of [1440,1024,820,768,390,320]) {
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth),"English overflow at "+width);
@@ -109,5 +111,5 @@ try {
   await $(".prose span").first().waitFor();
   await compareStyles(page, out, {zh:true});
   assert.deepEqual(issues,[]);
-  console.log("Verified", url, "3 articles, 3 modes at 3 weights, line breaks, recall, plain text, typography, languages, guide, comparison and six widths.");
+  console.log("Verified", url, "3 articles, 3 modes at 3 weights, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and six widths.");
 } finally { await browser.close(); }
