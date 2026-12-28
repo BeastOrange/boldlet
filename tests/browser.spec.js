@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { checkFontMenu, chooseFont } from "./font.mjs";
 import { checkInk, checkPaper } from "./display.mjs";
+import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -690,6 +691,10 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     await guide.close();
     await controls.evaluate(() => chrome.storage.local.clear());
   }
+});
+
+test("apply the saved emphasis and speech cues just to the current page", async () => {
+  await checkShortcut({ browser, controls, save, page, output });
 });
 
 test("compare four unseen passages without changing settings until an explicit choice", async () => {

@@ -13,7 +13,7 @@ const reader = byId("reader");
 let plain = false;
 let pauseKey, tabId;
 let options = { ...Boldlet.defaults };
-let paused = false;
+let paused = false, manual = false;
 let marks;
 
 function render() {
@@ -21,10 +21,10 @@ function render() {
   linking.checked = options.linking;
   for (const radio of modes) radio.checked = radio.value === options.mode;
   for (const radio of strength) radio.checked = radio.value === options.strength;
-  byId("power").textContent = message(options.enabled ? "on" : "off");
+  byId("shortcut").title = message("apply");
   pause.hidden = !pauseKey;
-  pause.disabled = !options.enabled;
-  pause.textContent = message(paused ? "resume" : "pause");
+  pause.disabled = !manual && !options.enabled;
+  pause.textContent = message(manual ? "restore" : paused ? "resume" : "pause");
   reader.disabled = !tabId;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
   if (options.linking && !marks) BoldletSpeech.load().then(() => {
@@ -67,10 +67,17 @@ async function init() {
   }));
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const keys = Object.keys(Boldlet.defaults);
-  const { site } = tab?.id
+  const commands = await chrome.commands.getAll();
+  const binding = commands.find(item => item.name === "apply-preferences")?.shortcut;
+  if (binding) {
+    byId("shortcut").textContent = binding;
+    byId("shortcut").hidden = false;
+  }
+  const { site, manual: applied } = tab?.id
     ? await chrome.tabs.sendMessage(tab.id, { type: "boldlet:site" }).catch(() => ({}))
     : {};
   if (site) {
+    manual = applied === true;
     tabId = tab.id;
     pauseKey = "paused:" + site;
     keys.push(pauseKey);
@@ -94,12 +101,21 @@ async function init() {
 }
 
 compare.onclick = () => { plain = !plain; render(); };
-enabled.onchange = () => save("enabled", enabled.checked);
+enabled.onchange = () => {
+  manual = false;
+  save("enabled", enabled.checked);
+};
 linking.onchange = () => { plain = false; save("linking", linking.checked); };
 for (const radio of [...modes, ...strength]) {
   radio.onchange = () => { plain = false; save(radio.name, radio.value); };
 }
-pause.onclick = () => save(pauseKey, !paused);
+pause.onclick = async () => {
+  if (!manual) return save(pauseKey, !paused);
+  const response = await chrome.tabs.sendMessage(tabId, { type:"boldlet:restore" }).catch(() => null);
+  if (!response || response.error) return error("loadError");
+  manual = false;
+  render();
+};
 reader.onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("reader.html?tab=" + tabId) });
 byId("guide").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });
 init().catch(() => error("loadError"));

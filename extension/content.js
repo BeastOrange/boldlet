@@ -8,13 +8,17 @@
   const cache = new Map();
   const language = prefs => prefs?.language ? prefs.language === "zh" : chrome.i18n.getUILanguage().startsWith("zh");
   let revision = 0;
+  // A shortcut can explicitly format just this document, even when automatic
+  // formatting is off. Navigation or a change of the auto/pause setting ends it.
+  let manual = false;
 
   async function refresh() {
     const request = ++revision;
     const values = await chrome.storage.local.get([...keys, "displayPrefs"]);
     if (request !== revision) return;
     const options = Boldlet.settings(values);
-    if (!options.enabled || values[pauseKey]) {
+    if (options.enabled && !values[pauseKey]) manual = false;
+    if (!manual && (!options.enabled || values[pauseKey])) {
       stop?.();
       stop = active = undefined;
       cache.clear();
@@ -39,11 +43,18 @@
       const zh = language(changes.displayPrefs.newValue);
       if (zh !== active.zh) Boldlet.relabel(document, active.zh = zh);
     }
+    if ("enabled" in changes || pauseKey in changes) manual = false;
     if (keys.some(key => key in changes)) refresh();
   });
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (message.type === "boldlet:site") respond({ site });
-    if (message.type === "boldlet:extract" && sender.id === chrome.runtime.id) {
+    if (sender.id !== chrome.runtime.id) return;
+    if (message.type === "boldlet:site") respond({ site, manual });
+    if (message.type === "boldlet:apply" || message.type === "boldlet:restore") {
+      manual = message.type === "boldlet:apply";
+      refresh().then(() => respond({manual}), () => respond({error:"settings"}));
+      return true;
+    }
+    if (message.type === "boldlet:extract") {
       extractBoldletArticle().then(respond, () => respond({ error: "empty" }));
       return true;
     }

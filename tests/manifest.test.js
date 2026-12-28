@@ -31,6 +31,14 @@ test("both locales cover all popup messages and have a short description", () =>
   }
 });
 
+test("register a local, remappable apply command instead of opening the popup", () => {
+  const binding = manifest.commands["apply-preferences"];
+  assert.deepEqual(binding.suggested_key,{default:"Alt+R", windows:"Alt+R", mac:"Option+R"});
+  assert.equal(binding.description, "__MSG_apply__");
+  assert.ok(!binding.global);
+  for (const locale of ["en","zh_CN"]) assert.ok(JSON.parse(read(`_locales/${locale}/messages.json`)).apply.message);
+});
+
 test("each icon is a PNG matching its declared pixel dimensions", () => {
   for (const [size, path] of Object.entries(manifest.icons)) {
     const bytes = readFileSync("extension/" + path);

@@ -3,13 +3,7 @@
     "message": "Read English with adjustable emphasis, optional connected speech cues and your choice of type and background. Works offline."
   },
   "enable": {
-    "message": "Enable Boldlet"
-  },
-  "on": {
-    "message": "On"
-  },
-  "off": {
-    "message": "Off"
+    "message": "Auto-apply"
   },
   "preview": {
     "message": "Preview"
@@ -67,5 +61,11 @@
   },
   "starts": {
     "message": "Word starts"
+  },
+  "apply": {
+    "message": "Apply reading preferences to this page"
+  },
+  "restore": {
+    "message": "Restore original"
   }
 }

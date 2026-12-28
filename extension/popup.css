@@ -1,6 +1,10 @@
 body { width: 352px; line-height: 20px; }
 header, section, .site, footer { padding-inline: 20px; }
 header { height: 52px; }
+#shortcut {
+  font: 500 12px/19px var(--ui); padding-inline: 5px; color: var(--muted);
+  border: var(--hair); border-radius: 4px; white-space: nowrap;
+}
 h2, .switch { font-size: 14px; font-weight: 550; }
 .sample { padding-block: 5px 12px; border-block: var(--hair); }
 .sample h2, #compare, .site, footer, #error { font-size: 12px; }

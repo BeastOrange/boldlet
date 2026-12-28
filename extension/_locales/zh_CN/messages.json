@@ -3,13 +3,7 @@
     "message": "阅读英文网页时，加粗词组、整词或词首。可开启连读与省音提示，自选字体、间距和背景。所有处理均在本机完成。"
   },
   "enable": {
-    "message": "启用 Boldlet"
-  },
-  "on": {
-    "message": "已开启"
-  },
-  "off": {
-    "message": "已关闭"
+    "message": "自动应用"
   },
   "preview": {
     "message": "阅读预览"
@@ -67,5 +61,11 @@
   },
   "starts": {
     "message": "词首"
+  },
+  "apply": {
+    "message": "将阅读偏好应用到当前网页"
+  },
+  "restore": {
+    "message": "恢复本页原文"
   }
 }

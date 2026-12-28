@@ -43,6 +43,12 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
+  "commands": {
+    "apply-preferences": {
+      "suggested_key": { "default": "Alt+R", "mac": "Option+R", "windows": "Alt+R" },
+      "description": "__MSG_apply__"
+    }
+  },
   "action": {
     "default_title": "boldlet",
     "default_popup": "popup.html"
