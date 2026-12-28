@@ -182,8 +182,8 @@ export async function checkDemoDisplay(page, output, wordLines) {
   assert.equal(await $("html").getAttribute("lang"), "zh-CN");
   const photo = async file => {
     await page.locator(`img[src="guide/${file}.png"]`).waitFor();
-    await $("img").evaluate(image => image.decode());
-    assert.equal(await $("img").getAttribute("src"), "guide/" + file + ".png");
+    await $(".window .capture").evaluate(image => image.decode());
+    assert.equal(await $(".window .capture").getAttribute("src"), "guide/" + file + ".png");
   };
   await photo("action-night-zh-CN");
   await $("nav a[href='#launcher']").click();

@@ -48,6 +48,27 @@ test("each icon is a PNG matching its declared pixel dimensions", () => {
   }
 });
 
+test("all guide variants have enough pixels for their 2x display size", () => {
+  const png = (name, width, height) => {
+    const bytes = readFileSync("extension/guide/" + name + ".png");
+    assert.equal(bytes.subarray(1,4).toString(), "PNG");
+    assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)], [width * 2,height * 2], name);
+  };
+  for (const variant of ["","-cream","-night"]) {
+    png("excerpt"+variant,400,485);
+    png("launcher"+variant,752,488);
+    png("launcher-small"+variant,390,488);
+    for (const locale of ["-en-US","-zh-CN"]) {
+      png("action"+variant+locale,352,485);
+      png("reader"+variant+locale,822,681);
+      if (variant !== "-cream") {
+        png("install"+variant+locale,840,442);
+        png("install-small"+variant+locale,520,442);
+      }
+    }
+  }
+});
+
 test("ship the named MITNC-1.0 template with only the project credit changed", async () => {
   // https://github.com/the-shop/mitnc/blob/8dea197056e82416279401cd7223d6ff8ad0f198/versions/MITNC-1.0/LICENSE
   const { createHash } = await import("node:crypto");

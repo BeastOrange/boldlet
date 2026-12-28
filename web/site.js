@@ -74,6 +74,7 @@ function localize(chinese) {
   });
 }
 
+if (location.hash === "#appearance") $("#customize").setAttribute("aria-expanded","true");
 $("#customize").onclick = event => {
   const el = event.currentTarget;
   el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));

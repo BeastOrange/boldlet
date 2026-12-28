@@ -11,24 +11,46 @@
   <script defer src="guide.js"></script>
 </head>
 <body>
-  <header class="between">
+  <header>
     <a data-local class="brand" href="./"><b>bold</b>let</a>
+    <nav aria-label="Steps"></nav>
     <div class="display-tools"></div>
   </header>
   <main>
-    <nav aria-label="Steps"></nav>
-    <section>
-      <div class="copy">
-        <h1 tabindex="-1"></h1>
-        <p></p>
-        <a id="download" href="https://github.com/BeastOrange/boldlet/releases/latest" target="_blank" rel="noopener" hidden></a>
-        <div class="row actions">
-          <a id="next" class="btn primary"></a>
-          <a data-local id="compare-styles" href="compare.html"></a>
-        </div>
+    <section class="copy" aria-labelledby="step">
+      <h1 id="step" tabindex="-1"></h1>
+      <div id="instructions"></div>
+      <div class="row actions">
+        <a class="btn primary" id="download" href="https://github.com/BeastOrange/boldlet/releases/latest" target="_blank" rel="noopener" hidden>
+          <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        </a>
+        <a class="btn primary" id="sample" hidden></a>
+        <a id="next" class="btn primary">
+          <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a data-local id="compare-styles" href="compare.html"></a>
       </div>
-      <figure><img alt=""></figure>
     </section>
+    <button class="window" type="button" aria-haspopup="dialog">
+      <span class="bar" aria-hidden="true">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="caption"></span>
+        <svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+      </span>
+      <span class="screen">
+        <picture>
+          <source media="(max-width:600px)">
+          <img class="capture" alt="">
+        </picture>
+        <img class="excerpt" alt="" hidden>
+      </span>
+    </button>
   </main>
+  <dialog>
+    <button class="close" type="button" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+    </button>
+    <div class="zoom"></div>
+  </dialog>
 </body>
 </html>

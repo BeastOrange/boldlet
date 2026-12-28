@@ -1,5 +1,6 @@
 import { chooseFont, checkFontMenu } from "./font.mjs";
 import { checkDemoDisplay, checkPaper } from "./display.mjs";
+import { checkGuide } from "./guide.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -170,13 +171,15 @@ try {
   await $("#download").waitFor();
   assert.ok((await $("#download").getAttribute("href")).includes("/boldlet/releases"));
   for (const screen of ["install","action","launcher","reader"]) {
-    const filename = screen === "launcher" ? "launcher.png" : screen + "-zh-CN.png";
-    await page.waitForFunction(filename=>document.querySelector("img")?.src.endsWith(filename),filename);
-    await $("img").evaluate(img=>img.decode());
-    assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth));
+    for (const width of [320,600,601,760,761,940,941,1060,1280,1795,390]) {
+      await page.setViewportSize({width,height:width===1280 ? 720 : 844});
+      await checkGuide(page,screen,{zoom:width===390});
+    }
     await $("#next").click();
   }
   await $(".prose span").first().waitFor();
+  assert.equal(await $("#customize").getAttribute("aria-expanded"),"true");
+  assert.ok(await $("[name=contrast]").isVisible());
   await compareStyles(page, out, {zh:true});
   // Keep the stand-alone site useful even without persistent storage or animation support.
   await page.addInitScript(() => {

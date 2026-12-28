@@ -19,7 +19,7 @@ for (const file of ["ui.css","contrast.js","display.js","core.js","recall.js","c
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of [
-  "install", "install-night", "action", "action-cream", "action-night",
+  "install", "install-night", "install-small", "install-small-night", "action", "action-cream", "action-night",
   "reader", "reader-cream", "reader-night",
 ]) {
   for (const locale of ["en-US","zh-CN"]) {
@@ -27,9 +27,11 @@ for (const screen of [
     copyFileSync("extension/" + png, dest + "/" + png);
   }
 }
-for (const paper of ["","-cream","-night"]) {
-  const png = "guide/launcher" + paper + ".png";
-  copyFileSync("extension/" + png, dest + "/" + png);
+for (const screen of ["launcher","launcher-small","excerpt"]) {
+  for (const paper of ["","-cream","-night"]) {
+    const png = "guide/" + screen + paper + ".png";
+    copyFileSync("extension/" + png, dest + "/" + png);
+  }
 }
 copyFileSync("LICENSE", dest + "/LICENSE.txt");
 const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");

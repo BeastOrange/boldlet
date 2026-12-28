@@ -27,7 +27,7 @@ ${hyphen}
 ${patterns}
   return create(module.exports, { minWordLength: 4, hyphenChar: "|" });
 })();`);
-const colors = ["gray", "grayDark", "sand", "amber", "blue", "red", "orange", "brown"];
+const colors = ["gray", "grayDark", "sand", "amber", "blue", "red", "orange", "brown", "green"];
 const tokens = colors.flatMap(group => Object.entries(radix[group]).map(([key, value]) =>
   "  --" + key.replace(/[a-z]+/, group).replace(/(\d+)/, "-$1").replace("grayDark", "night") + ": " + value + ";"));
 save("colors.css", ["/* Radix Colors 3.0, opaque sRGB steps */", ":root {", "  --white: #ffffff;", ...tokens, "}"].join("\n"));
