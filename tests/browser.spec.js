@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { routeFixture, proof } from "./typography.mjs";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { checkRecall } from "./recall.mjs";
@@ -346,8 +347,7 @@ test("the demo keeps both passages identical and emphasizes only the second one"
   const demo = await browser.newPage();
   try {
     await demo.setViewportSize({ width: 740, height: 650 });
-    await demo.route("**/*", route => route.fulfill({ contentType: "text/html", path: "demo/index.html" }));
-    await demo.goto("https://example.test/sample");
+    await routeFixture(demo, await readFile("demo/index.html", "utf8"));
     await demo.locator("#reading [data-boldlet]").first().waitFor({ timeout: 4000 });
     const [a, b] = await demo.locator("p").allInnerTexts();
     assert.equal(a, b);
@@ -356,6 +356,17 @@ test("the demo keeps both passages identical and emphasizes only the second one"
     await demo.locator("main").screenshot({ path: output + "/reading.png" });
   } finally {
     await demo.close();
+  }
+});
+
+test("capture all four live page styles in one type specimen", async () => {
+  const demo = await browser.newPage();
+  demo.setDefaultTimeout(4500);
+  try {
+    await proof(demo,save,locale,output);
+  } finally {
+    await demo.close();
+    await save({enabled:true, mode:"groups", strength:"balanced"});
   }
 });
 
