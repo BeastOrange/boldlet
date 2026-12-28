@@ -9,6 +9,8 @@ import "../extension/vendor/english.js";
 import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
+import "../extension/speech.js";
+BoldletSpeech.init(JSON.parse(await readFile("extension/vendor/sounds.json","utf8")));
 
 const root = resolve("dist/site");
 const out = resolve("output/playwright");
@@ -60,6 +62,34 @@ try {
     const story = samples[i];
     assert.equal(await $("h1").textContent(), story.title);
     const baseline = await wordLines();
+    const speech = $("[name=linking]");
+    const marks = $(".prose [data-boldlet-sound]");
+    assert.equal(await speech.isChecked(),false);
+    assert.equal(await marks.count(),0);
+    const expectedJoins = story.paragraphs.slice(0,3).flatMap(p =>
+      BoldletSpeech.ranges(p).map(([a,b,code]) => [p.slice(a,b),code]));
+    assert.ok(expectedJoins.length > 0);
+    await speech.check();
+    assert.deepEqual(await marks.evaluateAll(els => els.map(el=>[el.textContent,el.dataset.boldletSound])), expectedJoins);
+    assert.deepEqual(await wordLines(),baseline,"Blue marks changed the line breaks");
+    if (i === 0) {
+      const tt = $(".prose [data-boldlet-sound=t]").first();
+      assert.equal(await tt.textContent(),"t t");
+      assert.match(await tt.getAttribute("title"), /release once/);
+      for (const paper of ["cream","night","white"]) {
+        await $("[name=paper][value="+paper+"]").check();
+        assert.ok(await marks.evaluateAll(els => els.every(el =>
+          getComputedStyle(el).backgroundImage.includes("rgb(10, 132, 255)"))));
+      }
+      await $("[data-lang=zh]").click();
+      assert.equal(await speech.isChecked(),true);
+      assert.match(await tt.getAttribute("title"), /一次/);
+      await $("[data-lang=en]").click();
+      await $("[name=strength][value=strong]").click();
+      assert.ok(await marks.count() > 0);
+    }
+    await speech.uncheck();
+    assert.equal(await marks.count(),0);
     for (const mode of Boldlet.modes) {
       await $("[value="+mode+"]").click();
       const expected = story.paragraphs.slice(0,3).flatMap(p=>BoldletEmphasis.ranges(p,{mode}).map(([a,b]) => p.slice(a,b)));
@@ -76,6 +106,11 @@ try {
     await $("#emphasis-toggle").click();
     assert.deepEqual(await wordLines(),baseline,"Line breaks changed in plain text");
     assert.equal(await $(".prose span").count(), 0);
+    await speech.check();
+    assert.deepEqual(await marks.allTextContents(), expectedJoins.map(([s]) => s));
+    assert.equal(await $(".prose [data-boldlet-ink]").count(),0);
+    assert.deepEqual(await wordLines(),baseline,"Sound-only marks changed wrapping");
+    await speech.uncheck();
     assert.deepEqual(await $(".prose p").allTextContents(), story.paragraphs.slice(0,3));
     await $("#emphasis-toggle").click();
     await $("#next").click();
@@ -130,5 +165,5 @@ try {
   await $("#compare-styles").click();
   await checkPaper(page, "night", "dark");
   assert.deepEqual(issues,[]);
-  console.log("Verified", url, "3 articles, 3 modes at 3 weights, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and six widths.");
+  console.log("Verified", url, "3 articles, 3 modes at 3 weights, opt-in speech marks with and without emphasis, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and six widths.");
 } finally { await browser.close(); }
