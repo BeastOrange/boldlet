@@ -70,10 +70,10 @@ These are elapsed times in milliseconds for the same local fixture, with and wit
 
 | Operation | 0.4.0 off | 0.5.0 off | 0.4.0 on | 0.5.0 on |
 | --- | ---: | ---: | ---: | ---: |
-| Insert 420 paragraphs | 111 | 109 | 123 | 123 |
-| Balanced to Strong | 3 | 4 | 14 | 13 |
-| Phrases to Words | 21 | 21 | 34 | 33 |
-| Replace with 200 paragraphs | 18 | 18 | 20 | 21 |
+| Insert 420 paragraphs | 107 | 106 | 126 | 126 |
+| Balanced to Strong | 3 | 3 | 14 | 14 |
+| Phrases to Words | 21 | 21 | 33 | 34 |
+| Replace with 200 paragraphs | 18 | 19 | 20 | 20 |
 | Restore original | 2 | 2 | 3 | 3 |
 
 These results are similar across builds. No observed task reached 50 ms during the timed operations. Changing weight did not add, remove or rewrite any text nodes. The fixture excludes browser startup, initial dictionary loading and the optional reader UI.
