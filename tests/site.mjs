@@ -3,6 +3,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import "../extension/vendor/english.js";
+import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
 
@@ -32,13 +33,20 @@ try {
   for (let i=0;i<samples.length;i++) {
     const story = samples[i];
     assert.equal(await $("h1").textContent(), story.title);
-    for (const strength of ["balanced","light","strong"]) {
-      await $("[value="+strength+"]").click();
-      const expected = story.paragraphs.slice(0,3).flatMap(p=>Boldlet.prefixes(p,{strength}).map(([a,b]) => p.slice(a,b)));
-      assert.deepEqual(await $(".prose b").allTextContents(), expected);
+    for (const mode of Boldlet.modes) {
+      await $("[value="+mode+"]").click();
+      const expected = story.paragraphs.slice(0,3).flatMap(p=>BoldletEmphasis.ranges(p,{mode}).map(([a,b]) => p.slice(a,b)));
+      assert.ok(expected.length > 0);
+      const weights = [];
+      for (const strength of Boldlet.strengths) {
+        await $("[value="+strength+"]").click();
+        assert.deepEqual(await $(".prose span").allTextContents(), expected);
+        weights.push(await $(".prose span").first().evaluate(n=>parseFloat(getComputedStyle(n).webkitTextStrokeWidth)));
+      }
+      assert.ok(weights[0] > 0 && weights[0] < weights[1] && weights[1] < weights[2]);
     }
     await $("#emphasis-toggle").click();
-    assert.equal(await $(".prose b").count(), 0);
+    assert.equal(await $(".prose span").count(), 0);
     assert.deepEqual(await $(".prose p").allTextContents(), story.paragraphs.slice(0,3));
     await $("#emphasis-toggle").click();
     await $("#next").click();
@@ -71,7 +79,7 @@ try {
     assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth));
     await $("#next").click();
   }
-  await $(".prose b").first().waitFor();
+  await $(".prose span").first().waitFor();
   assert.deepEqual(issues,[]);
-  console.log("Verified", url, "3 articles, 3 cue densities, plain text, typography, languages, guide and six widths.");
+  console.log("Verified", url, "3 articles, 3 modes at 3 weights, plain text, typography, languages, guide and six widths.");
 } finally { await browser.close(); }

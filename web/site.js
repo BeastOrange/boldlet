@@ -2,14 +2,14 @@ const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
 let zh = params.get("lang") === "zh" || (!params.has("lang") && navigator.language.startsWith("zh"));
 const labels = {
-  intro: ["Adaptive word emphasis for English reading", "为英文阅读自适应加粗词首"],
+  intro: ["English reading for Chrome", "Chrome 英文阅读扩展"],
   guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
   prev: ["Previous passage","上一篇"], next: ["Next passage","下一篇"],
   panel: ["Reading settings","阅读设置"], close: ["Close","关闭"],
   why: ["How emphasis works","加粗原理"], credits: ["Credits","开源许可"], privacy: ["Privacy","隐私"],
   whyBody: [
-    "Boldlet looks for familiar spelling patterns and possible breaks within English words. It leaves most short words alone and spaces out the bold parts. Try switching emphasis off to compare. Studies have yet to show a consistent improvement in reading speed or comprehension.",
-    "boldlet 根据英文拼写和断词规则选择加粗位置，避开大部分短词，减少相邻词连续加粗。关闭词首加粗可对比原文。现有研究尚未证实这种排版能稳定提高阅读速度或理解水平。"
+    "Phrases keeps related words together. Words emphasizes one word in each group. Word starts uses spelling patterns. Compare with plain text to find what feels comfortable. Research on reading speed is mixed.",
+    "「词组」一起加粗相邻的搭配，「整词」只加粗其中的中心词，「词首」根据拼写选择加粗位置。可以随时关闭加粗，对照原文。研究尚未发现稳定的提速效果。"
   ],
   study: ["Read the study on second-language reading", "查看二语阅读研究"],
   privacyBody: [
@@ -30,18 +30,7 @@ function render(data) {
   $("#category").textContent = story.category;
   $(".prose").replaceChildren(...story.paragraphs.map(({text,variants}) => {
     const p = document.createElement("p");
-    const { weight, ranges } = variants[data.strength + data.shortWords];
-    p.style.setProperty("--emphasis", weight);
-    let cursor = 0;
-    if (data.emphasis) {
-      for (const [a,b] of ranges) {
-        const prefix = document.createElement("b");
-        prefix.textContent = text.slice(a,b);
-        p.append(text.slice(cursor,a),prefix);
-        cursor = b;
-      }
-    }
-    p.append(text.slice(cursor));
+    p.append(Boldlet.fragment(text, data.emphasis ? variants[data.mode] : [], data.strength));
     return p;
   }));
 }
@@ -50,6 +39,7 @@ function localize() {
   const language = zh ? "zh" : "en";
   document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = "boldlet | " + copy("intro");
+  $(".brand").href = "./index.html?lang=" + language;
   $("#guide").href = "guide.html?lang=" + language + "#action";
   $("#get").href = "guide.html?lang=" + language;
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";
@@ -62,7 +52,7 @@ function localize() {
   panel = BoldletType.controls(next, {
     zh, initial: panel?.get() || settings, reset: settings,
     change(data, key) {
-      if (["init","strength","emphasis","shortWords","reset"].includes(key)) render(data);
+      if (["init","strength","emphasis","mode","reset"].includes(key)) render(data);
       else BoldletType.apply(page, data);
     },
   });
@@ -70,7 +60,7 @@ function localize() {
 
 $("#lang").onclick = () => {
   zh = !zh;
-  history.replaceState(null, "", "?lang=" + (zh ? "zh" : "en"));
+  if (location.protocol !== "file:") history.replaceState(null, "", "?lang=" + (zh ? "zh" : "en"));
   localize();
 };
 $("#customize").onclick = event => {
