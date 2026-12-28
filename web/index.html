@@ -2,6 +2,7 @@
 <html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
+  <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>boldlet | English reading for Chrome</title>
   <meta name="description" content="Try adaptive word emphasis on English passages. Change the typeface, size, spacing and background with a live preview of the boldlet reader.">
@@ -20,13 +21,13 @@
   <header>
     <div class="wrap between">
       <div class="identity row">
-        <a class="brand" href="./index.html" aria-label="boldlet"><b>bold</b>let</a>
+        <a data-local class="brand" href="./index.html" aria-label="boldlet"><b>bold</b>let</a>
         <span data-text="intro">English reading for Chrome</span>
       </div>
       <nav class="row">
-        <a id="guide" href="guide.html#action" data-text="guide">Guide</a>
-        <button type="button" id="lang">简体中文</button>
-        <a class="btn primary" id="get" href="guide.html">
+        <a data-local id="guide" href="guide.html#action" data-text="guide">Guide</a>
+        <div class="display-tools"></div>
+        <a data-local class="btn primary" id="get" href="guide.html">
           <span><span data-text="install">Install</span><span id="platform"> in Chrome</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
         </a>
@@ -34,7 +35,7 @@
     </div>
   </header>
   <main class="wrap">
-    <section class="page" data-paper="white" lang="en">
+    <section class="page" lang="en">
       <div class="book">
         <div class="folio between">
           <div class="row"><span id="number">01 / 03</span><span id="category">Fiction</span></div>
@@ -57,7 +58,7 @@
   </main>
   <footer class="wrap between">
     <div class="row">
-      <a id="compare-styles" data-text="compare" href="compare.html">Compare styles</a>
+      <a data-local id="compare-styles" data-text="compare" href="compare.html">Compare styles</a>
       <button data-text="why" data-modal="why">How emphasis works</button>
     </div>
     <div class="row">

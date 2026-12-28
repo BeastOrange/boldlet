@@ -81,9 +81,9 @@ try {
   await $("[name=font]").selectOption("Verdana");
   for(const name of ["size","line","letters","words"]) await $("[name="+name+"]").press("End");
   await $("[value=night]").click();
-  await $("#lang").click();
+  await $("[data-lang=zh]").click();
   assert.equal(await $("html").getAttribute("lang"),"zh-CN");
-  assert.equal(await $(".page").getAttribute("data-paper"),"night");
+  assert.equal(await $("html").getAttribute("data-paper"),"night");
   assert.equal(await $(".prose").evaluate(n=>getComputedStyle(n).fontSize),"32px");
   for(const width of [1440,1024,820,768,390,320]) {
     await page.setViewportSize({width,height:900});

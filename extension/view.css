@@ -1,24 +1,32 @@
 body { min-height: 100vh; }
-header { position: sticky; top: 0; z-index: 1; background: var(--sheet); border-bottom: .5px solid var(--rule); }
+header { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: .5px solid var(--line); }
 header > div { padding: 0 4vw; height: 66px; }
-header .brand { color: var(--text); }
+header .brand { color: var(--ink); }
 header .row { gap: 24px; }
-#adjust { border-color: var(--rule); }
+#adjust { border-color: var(--line); }
 #adjust[aria-expanded=true] { color: var(--inverse); background: var(--selected); }
 #exit { min-height: 38px; }
 main { padding: clamp(38px, 7vw, 94px) clamp(21px, 5vw, 80px) 18vh; }
 article { margin-inline: auto; font: 400 var(--size,22px)/1.3 var(--face,var(--book)); width: min(100%, 55ch, 32em); }
 h1 { font: 600 clamp(32px,4vw,54px)/1.12 var(--face,var(--book)); letter-spacing: -.026em; margin: 18px 0 .85em; text-wrap: balance; overflow-wrap: anywhere; }
-#source, #status { font: 400 14px/1.5 var(--ui); color: var(--caption); }
+#source, #status { font: 400 14px/1.5 var(--ui); color: var(--muted); }
 #status { max-width: 38em; margin-inline: auto; text-align: center; }
 aside { position: fixed; top: 66px; right: 0; bottom: 0; z-index: 2; width: min(100%,334px); overflow-y: auto; background: var(--paper); color: var(--ink); border-left: var(--hair); padding: 24px 26px; }
 body:has(aside:not([hidden])) main { margin-right: 334px; }
-body[data-paper=night] { --paper: var(--night-2); --ink: var(--night-12); --muted: var(--night-11); --line: var(--night-6); --edge: var(--night-7); --wash: var(--night-4); --selected: var(--night-12); --inverse: var(--night-2); --accent: var(--blue-8); --hair: .5px solid var(--line); color-scheme: dark; }
 @media(max-width:900px) {
   body:has(aside:not([hidden])) main { margin-right: 0; }
   aside { top: auto; width: 100%; max-height: 50vh; border-top: var(--hair); border-left: none; }
   body:has(aside:not([hidden])) main { padding-bottom: 60vh; }
 }
-@media(min-width: 800px) {
+@media(max-width: 690px) {
+  header .row { gap: 14px; }
+  header > div { height: 109px; padding-bottom: 44px; }
+  .display-tools { position: absolute; bottom: 11px; inset-inline: 4vw; justify-content: space-between; }
+  #adjust { padding-inline: 9px; }
+}
+@media(max-width: 450px) {
+  #adjust span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+@media(min-width: 1060px) {
   .recall, .recall.above { top: 8px; bottom: auto; border: 0; }
 }

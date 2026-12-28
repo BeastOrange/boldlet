@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
-let zh = params.get("lang") === "zh" || (!params.has("lang") && navigator.language.startsWith("zh"));
+let zh;
 const labels = {
   intro: ["English reading for Chrome", "Chrome 英文阅读扩展"],
   compare: ["Compare styles","试读对比"], guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
@@ -19,7 +19,7 @@ const labels = {
 };
 const copy = key => labels[key][zh ? 1 : 0];
 const page = $(".page");
-BoldletRecall($(".prose"), () => zh);
+const recall = BoldletRecall($(".prose"), () => zh);
 const settings = { ...BoldletType.defaults, size: 23 };
 const trialMode = params.get("style");
 if (Boldlet.modes.includes(trialMode)) settings.mode = trialMode;
@@ -39,35 +39,24 @@ function render(data) {
   }));
 }
 
-function localize() {
-  const language = zh ? "zh" : "en";
-  document.documentElement.lang = zh ? "zh-CN" : "en";
+function localize(chinese) {
+  zh = chinese;
+  recall?.localize();
   document.title = "boldlet | " + copy("intro");
-  $(".brand").href = "./index.html?lang=" + language;
-  $("#compare-styles").href = "compare.html?lang=" + language;
-  $("#guide").href = "guide.html?lang=" + language + "#action";
-  $("#get").href = "guide.html?lang=" + language;
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";
-  $("#lang").textContent = zh ? "English" : "简体中文";
   for (const node of document.querySelectorAll("[data-text]")) node.textContent = copy(node.dataset.text);
   for (const key of ["prev", "next", "close"]) $("#" + key).setAttribute("aria-label", copy(key));
   $("aside").setAttribute("aria-label", copy("panel"));
-  const next = $(".controls").cloneNode(false);
-  $(".controls").replaceWith(next);
-  panel = BoldletType.controls(next, {
+  panel = BoldletType.controls($(".controls"), {
     zh, initial: panel?.get() || settings, reset: settings,
     change(data, key) {
+      if (key === "init" && panel) return;
       if (["init","strength","emphasis","mode","reset"].includes(key)) render(data);
       else BoldletType.apply(page, data);
     },
   });
 }
 
-$("#lang").onclick = () => {
-  zh = !zh;
-  if (location.protocol !== "file:") history.replaceState(null, "", "?lang=" + (zh ? "zh" : "en"));
-  localize();
-};
 $("#customize").onclick = event => {
   const el = event.currentTarget;
   el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true"));
@@ -88,4 +77,4 @@ for (const button of document.querySelectorAll("[data-modal]")) {
   };
 }
 $("#close").onclick = () => $("dialog").close();
-localize();
+BoldletUI.ready.then(() => BoldletUI.mount(localize));

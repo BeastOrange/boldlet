@@ -1,5 +1,6 @@
 (async () => {
-  const zh = chrome.i18n.getUILanguage().startsWith("zh");
+  await BoldletUI.ready;
+  let zh = BoldletUI.zh;
   const t = (english, chinese) => zh ? chinese : english;
   const tab = Number(new URLSearchParams(location.search).get("tab"));
   const $ = selector => document.querySelector(selector);
@@ -8,12 +9,27 @@
   const progress = $("#status");
   const article = $("article");
   const prose = $(".prose");
-  document.documentElement.lang = zh ? "zh-CN" : "en";
-  progress.textContent = t("Opening article…", "正在打开文章…");
-  $("#exit").textContent = t("Close reader","关闭阅读器");
+  const isSample = new URLSearchParams(location.search).has("sample");
+  let status = ["Opening article…", "正在打开文章…"];
+  let options, recall;
+  function showStatus(en, cn) {
+    status = [en, cn];
+    progress.hidden = false;
+    progress.textContent = t(en, cn);
+  }
+  function saveError() { showStatus("Could not save settings.", "设置未能保存。"); }
+  document.addEventListener("boldlet:save-error", saveError);
+  BoldletUI.mount(chinese => {
+    zh = chinese;
+    if (!progress.hidden) progress.textContent = t(...status);
+    $("#exit").textContent = t("Close reader","关闭阅读器");
+    $("#adjust span").textContent = t("Appearance", "排版");
+    controls.setAttribute("aria-label", t("Appearance", "排版"));
+    if (isSample) $("#source").textContent = t("Sample article", "示例文章");
+    if (options) showControls(options.get());
+    recall?.localize();
+  });
   $("#exit").onclick = () => window.close();
-  $("button span").textContent = t("Appearance", "排版");
-  controls.setAttribute("aria-label", t("Appearance", "排版"));
   function panel(open) {
     controls.hidden = !open;
     adjust.setAttribute("aria-expanded", String(open));
@@ -27,12 +43,11 @@
     return { title: first.title, host: t("Sample article", "示例文章"),
       blocks: first.paragraphs.map(text => ({ text, kind: "p", lang: "en" })) };
   }
-  const source = new URLSearchParams(location.search).has("sample")
+  const source = isSample
     ? await sample() : await chrome.tabs.sendMessage(tab, { type: "boldlet:extract" }).catch(() => null);
   if (!source?.blocks?.length) {
-    progress.textContent = source?.error
-      ? t("No English article found. Try a page with more text.", "未找到英文正文，请在文章页重试。")
-      : t("Reopen the reader from the original page.", "请从原网页重新打开阅读器。");
+    if (source?.error) showStatus("No English article found. Try a page with more text.", "未找到英文正文，请在文章页重试。");
+    else showStatus("Reopen the reader from the original page.", "请从原网页重新打开阅读器。");
     adjust.hidden = true;
     return;
   }
@@ -41,7 +56,7 @@
   const initial = readerPrefs || {
     strength, mode, emphasis: enabled !== false && !paused["paused:" + source.host],
   };
-  $("#source").textContent = source.host;
+  if (!isSample) $("#source").textContent = source.host;
   $("h1").textContent = document.title = source.title;
   const entries = source.blocks.map(block => {
     const node = document.createElement(block.kind);
@@ -50,7 +65,7 @@
     prose.append(node);
     return { node, ...block };
   });
-  BoldletRecall(prose, () => zh);
+  recall = BoldletRecall(prose, () => zh);
   progress.hidden = true;
   article.hidden = false;
 
@@ -70,17 +85,18 @@
     }
   }
 
-  BoldletType.controls(controls, {
-    zh, initial,
-    change(data, key) {
-      BoldletType.apply(document.body, data);
-      if (["init", "reset", "strength", "emphasis", "mode"].includes(key)) emphasize(data);
-      if (key !== "init") chrome.storage.local.set({ readerPrefs: data }).catch(() => {
-        progress.hidden = false;
-        progress.textContent = t("Could not save settings.", "设置未能保存。");
-      });
-    },
-  });
+  function showControls(initial) {
+    options = BoldletType.controls(controls, {
+      zh, initial,
+      change(data, key) {
+        if (key === "init" && options) return;
+        BoldletType.apply(document.body, data);
+        if (["init", "reset", "strength", "emphasis", "mode"].includes(key)) emphasize(data);
+        if (key !== "init") chrome.storage.local.set({ readerPrefs: data }).catch(saveError);
+      },
+    });
+  }
+  showControls(initial);
 })().catch(() => {
   document.querySelector("#status").textContent = chrome.i18n.getMessage("loadError");
 });
