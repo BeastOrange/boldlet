@@ -65,6 +65,8 @@ async function guide(browser,settings,origin,locale,paper) {
     light:paper === "cream" ? "cream" : "white"};
   await settings.evaluate(displayPrefs=>chrome.storage.local.set({displayPrefs,linking:true}),displayPrefs);
   const article = await browser.newPage();
+  // Guide stills should show the finished pen, even before the first paint.
+  await article.emulateMedia({reducedMotion:"reduce"});
   await viewport(article,752,488);
   // This is a regular HTTP fixture with the real content script, not a
   // typeset imitation of its bold words or pronunciation marks.

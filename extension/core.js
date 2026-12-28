@@ -54,7 +54,8 @@ globalThis.Boldlet = (() => {
   // is loading. Most marks can then be created in their final state.
   function inView(nodes) {
     if (!canDraw()) return;
-    if ((nodes.size ?? nodes.length) <= 32) return () => true;
+    // Even a handful of paragraphs can contain thousands of word joins.
+    if ((nodes.size ?? nodes.length) <= 1) return () => true;
     const visible = new WeakSet();
     let ready = false;
     const blocks = new IntersectionObserver(entries => {
