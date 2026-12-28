@@ -1,0 +1,112 @@
+globalThis.BoldletType = (() => {
+  const fonts = {
+    Newsreader: "Newsreader, Georgia, serif",
+    Georgia: "Georgia, 'Times New Roman', serif",
+    Arial: "Arial, Helvetica, sans-serif",
+    Verdana: "Verdana, Geneva, sans-serif",
+    System: "system-ui, sans-serif",
+  };
+  const defaults = {
+    font: "Newsreader", size: 22, line: 1.6, letters: 0, words: 0,
+    paper: "white", emphasis: true, strength: "balanced", shortWords: false,
+  };
+  const numbers = {
+    size: [16, 32, 1, "px"], line: [1.3, 2.1, .05, ""],
+    letters: [0, .08, .01, "em"], words: [0, .32, .02, "em"],
+  };
+  const papers = ["white", "cream", "night"];
+  const strengths = ["light", "balanced", "strong"];
+  function validate(values = {}) {
+    const data = { ...defaults };
+    if (!values || typeof values !== "object") return data;
+    for (const [key, [min, max]] of Object.entries(numbers)) {
+      if (Number.isFinite(values[key]) && values[key] >= min && values[key] <= max) data[key] = values[key];
+    }
+    if (Object.hasOwn(fonts, values.font)) data.font = values.font;
+    if (papers.includes(values.paper)) data.paper = values.paper;
+    if (strengths.includes(values.strength)) data.strength = values.strength;
+    for (const key of ["emphasis", "shortWords"]) {
+      if (typeof values[key] === "boolean") data[key] = values[key];
+    }
+    return data;
+  }
+
+  function apply(element, data) {
+    element.dataset.paper = data.paper;
+    element.style.setProperty("--face", fonts[data.font]);
+    element.style.setProperty("--size", data.size / 14 + "rem");
+    element.style.setProperty("--leading", data.line);
+    element.style.setProperty("--tracking", data.letters + "em");
+    element.style.setProperty("--spacing", data.words + "em");
+  }
+
+  const labels = {
+    emphasis: ["Emphasis","词首加粗"], light: ["Light","轻度"], balanced: ["Balanced","适中"],
+    strong: ["Strong","较强"], font: ["Typeface","字体"], size: ["Text size","字号"],
+    line: ["Line height","行距"], letters: ["Letter spacing","字距"], words: ["Word spacing","词距"],
+    paper: ["Background","背景"], white: ["White","白色"], cream: ["Ivory","米色"], night: ["Night","深色"],
+    reset: ["Reset","恢复默认"], system: ["System","系统字体"], density: ["Density","加粗密度"],
+    shortWords: ["Include short words","包含短词"],
+  };
+
+  function controls(root, { zh, initial, change, reset = defaults }) {
+    const t = key => labels[key][zh ? 1 : 0];
+    let data = validate(initial);
+    // All markup here is built from the static labels above, never from the article.
+    root.innerHTML = `
+      <label class="switch between">${t("emphasis")}<input id="emphasis-toggle" type="checkbox" name="emphasis" role="switch"></label>
+      <fieldset aria-label="${t("density")}" class="segment">
+        ${strengths.map(key => `<label><input type="radio" name="strength" value="${key}"><span>${t(key)}</span></label>`).join("")}
+      </fieldset>
+      <label class="switch between small">${t("shortWords")}<input type="checkbox" name="shortWords" role="switch"></label>
+      <label class="font-line between">${t("font")}
+        <select name="font">${Object.keys(fonts).map(key => `<option value="${key}">${key === "System" ? t("system") : key}</option>`).join("")}</select>
+      </label>
+      <div class="ranges">
+        ${Object.entries(numbers).map(([key, [min,max,step]]) => `
+          <div class="scale">
+            <div class="between"><label for="range-${key}">${t(key)}</label><output for="range-${key}"></output></div>
+            <input type="range" name="${key}" id="range-${key}" min="${min}" max="${max}" step="${step}">
+          </div>`).join("")}
+      </div>
+      <div class="between paper-line">
+        <span id="paper-label">${t("paper")}</span>
+        <fieldset class="row" aria-labelledby="paper-label">
+          ${papers.map(key => `<label title="${t(key)}"><input name="paper" type="radio" aria-label="${t(key)}" value="${key}"></label>`).join("")}
+        </fieldset>
+      </div>
+      <button type="button" class="reset">${t("reset")}</button>`;
+
+    function sync() {
+      for (const input of root.querySelectorAll("[name]")) {
+        const key = input.name;
+        const value = data[key];
+        if (input.type === "checkbox") input.checked = value;
+        else if (input.type === "radio") input.checked = input.value === value;
+        else input.value = value;
+        if (key === "shortWords" || key === "strength") input.disabled = !data.emphasis;
+        if (input.type === "range") {
+          const unit = numbers[key][3];
+          input.parentElement.querySelector("output").value = Number(value.toFixed(2)) + (unit ? "\u2009" + unit : "");
+          input.style.setProperty("--fill", (value - input.min) / (input.max - input.min) * 100 + "%");
+        }
+      }
+    }
+    function set(patch, key) {
+      data = validate({ ...data, ...patch });
+      sync();
+      change({ ...data }, key);
+    }
+    root.addEventListener("input", ({ target }) => {
+      const value = target.type === "checkbox" ? target.checked :
+        target.type === "range" ? target.valueAsNumber : target.value;
+      set({ [target.name]: value }, target.name);
+    });
+    root.querySelector(".reset").onclick = () => set(reset, "reset");
+    sync();
+    change({ ...data }, "init");
+    return { set, get: () => ({ ...data }) };
+  }
+
+  return { apply, controls, validate, defaults };
+})();
