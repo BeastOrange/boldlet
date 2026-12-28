@@ -10,7 +10,7 @@ const dest = "dist/site";
 mkdirSync(dest + "/vendor", { recursive: true });
 mkdirSync(dest + "/guide", { recursive: true });
 for (const file of ["index.html", "site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
-for (const file of ["ui.css","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+for (const file of ["ui.css","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of ["install","action","reader"]) {
