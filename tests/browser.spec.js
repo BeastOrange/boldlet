@@ -301,6 +301,38 @@ test("connected speech is opt-in, handles edits and does not move text or overri
   }
 });
 
+test("stand-alone sound pairs work on English pages with a restrictive style policy", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(4500);
+  try {
+    await save({linking:true});
+    await tab.route("**/*", route => route.fulfill({
+      headers:{"Content-Security-Policy":"style-src 'none'"},
+      contentType:"text/html",
+      body:'<!doctype html><html lang="en"><article><p>support to</p><p>black cat</p>' +
+        '<p>that thing</p><p lang="de">black cat</p><p>The small village sent support to a town.</p></article></html>',
+    }));
+    await tab.goto("https://policy.test/article");
+    const links = tab.locator("article [data-boldlet-sound]");
+    await tab.locator("p:last-child [data-boldlet-sound]").first().waitFor();
+    assert.deepEqual(await links.allTextContents(), ["t t","ck c","t t"]);
+    assert.ok(await links.evaluateAll(els => els.every(el => getComputedStyle(el).backgroundImage.includes("rgb(10, 132, 255)"))));
+    const first = tab.locator("p:last-child [data-boldlet-ink]").first();
+    const width = () => first.evaluate(el => parseFloat(getComputedStyle(el).webkitTextStrokeWidth));
+    const balanced = await width();
+    assert.ok(balanced > 0);
+    await save({strength:"strong"});
+    await tab.waitForFunction(previous => parseFloat(getComputedStyle(
+      document.querySelector("p:last-child [data-boldlet-ink]")).webkitTextStrokeWidth) > previous, balanced);
+    await save({linking:false, strength:"balanced"});
+    await links.first().waitFor({state:"detached"});
+    assert.equal(await tab.locator("p").first().textContent(),"support to");
+  } finally {
+    await tab.close();
+    await save({linking:false,strength:"balanced"});
+  }
+});
+
 test("tell English prose from other languages with no tag and on a mixed English page", async () => {
   await save({ strength: "balanced", mode: "groups" });
   const articles = {

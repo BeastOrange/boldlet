@@ -28,12 +28,34 @@ globalThis.Boldlet = (() => {
   // pen with no overlay, position measurements or extra text. Where the whole
   // join has descenders, lower the line instead of leaving fragments of ink.
   const blue = "#0a84ff";
+  const pen = "max(.095em, 1.5px)";
   const cap = `radial-gradient(circle closest-side, ${blue} 82%, transparent 100%)`;
-  const line = `all: unset !important; --b-pen: max(.095em, 1.5px);
-    background: ${cap} left bottom/var(--b-pen) var(--b-pen) no-repeat,
-    ${cap} right bottom/var(--b-pen) var(--b-pen) no-repeat,
-    linear-gradient(${blue},${blue}) center bottom/calc(100% - var(--b-pen) + .5px) var(--b-pen) no-repeat !important;
+  const line = `all: unset !important;
+    background: ${cap} left bottom/${pen} ${pen} no-repeat,
+    ${cap} right bottom/${pen} ${pen} no-repeat,
+    linear-gradient(${blue},${blue}) center bottom/calc(100% - ${pen} + .5px) ${pen} no-repeat !important;
     -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important;`;
+
+  // Keep the three weights and two line depths shareable in Blink's style
+  // cache. Per-element CSSOM edits would expand "all" for every single mark.
+  const templates = new Map();
+  const inkStyle = width => "all: unset !important; -webkit-text-stroke: " + width + "em currentColor !important";
+  function createMark(key) {
+    let template = templates.get(key);
+    if (!template) {
+      template = document.createElement("span");
+      if (typeof key === "number") {
+        template.dataset.boldletInk = "";
+        template.style.cssText = inkStyle(key);
+      } else {
+        template.style.cssText = line + "padding-bottom:" + key + " !important";
+      }
+      templates.set(key, template);
+    }
+    const node = template.cloneNode(false);
+    owned.add(node);
+    return node;
+  }
 
   function fragment(text, ranges, strength, links = [], zh = document.documentElement.lang === "zh-CN") {
     const result = document.createDocumentFragment();
@@ -50,11 +72,8 @@ globalThis.Boldlet = (() => {
           offset = next;
         } else {
           const next = Math.min(range[1], limit);
-          const accent = document.createElement("span");
-          accent.dataset.boldletInk = "";
-          accent.style.cssText = "all: unset !important; -webkit-text-stroke: " + stroke + "em currentColor !important";
+          const accent = createMark(stroke);
           accent.textContent = text.slice(offset, next);
-          owned.add(accent);
           parent.append(accent);
           offset = next;
           if (offset === range[1]) index++;
@@ -63,12 +82,9 @@ globalThis.Boldlet = (() => {
     }
     for (const [a,b,sound] of links) {
       appendUntil(result, a);
-      const join = document.createElement("span");
+      const join = createMark(/[gjpqy]/.test(text.slice(a,b)) ? ".17em" : ".045em");
       join.dataset.boldletSound = sound;
       join.title = describe(sound, zh);
-      const depth = /[gjpqy]/.test(text.slice(a,b)) ? ".17em" : ".045em";
-      join.style.cssText = line + "padding-bottom:" + depth + " !important";
-      owned.add(join);
       appendUntil(join, b);
       result.append(join);
     }
@@ -77,9 +93,9 @@ globalThis.Boldlet = (() => {
   }
 
   function reweight(root, strength) {
-    const width = (strokes[strength] || strokes.balanced) + "em";
+    const style = inkStyle(strokes[strength] || strokes.balanced);
     for (const node of root.querySelectorAll("[data-boldlet-ink]")) {
-      if (owned.has(node)) node.style.setProperty("-webkit-text-stroke-width", width, "important");
+      if (owned.has(node)) node.setAttribute("style", style);
     }
   }
 
