@@ -21,6 +21,12 @@ export async function watchLines(page, selector) {
       const animation = node.getAnimations().find(a=>a.transitionProperty === e.propertyName);
       if (!animation) return;
       const frames = animation.effect.getKeyframes().map(k=>point(k.backgroundPositionX));
+      if (window.slowTip) {
+        // Make the end cap settle after the shaft. Removing the underline
+        // on the first completed transition cancels this one prematurely.
+        animation.updatePlaybackRate(.8);
+        window.slowTip = false;
+      }
       const run = {frames,duration:animation.effect.getTiming().duration,positions:[],widths:[]};
       penRuns.push(run);
       function record() {
@@ -58,6 +64,7 @@ export async function exerciseLines(page, selector, set) {
   const first = root.locator("[data-boldlet-sound]").first();
   await set(true);
   await checkDirection(page,0,true);
+  await page.evaluate(()=>{ window.slowTip = true; });
   await set(false);
   await checkDirection(page,1,false);
   await first.waitFor({state:"detached"});

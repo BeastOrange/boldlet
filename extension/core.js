@@ -66,24 +66,35 @@ globalThis.Boldlet = (() => {
     for (const node of nodes) blocks.observe(node.nodeType === Node.TEXT_NODE ? node.parentElement : node);
     return parent => !ready || visible.has(parent);
   }
-  function settleLine({currentTarget:target}) {
-    const style = lines.get(target);
-    if (target.getAttribute("style") === style.draw) target.setAttribute("style",style.line);
+  function moveLines(marks, phase) {
+    for (const mark of marks) mark.setAttribute("style",lines.get(mark)[phase]);
+    // Read once after all writes. The stroke and its end cap are separate
+    // transitions and can settle on different frames, in either order.
+    const jobs = marks.flatMap(mark => mark.getAnimations().filter(a =>
+      a.transitionProperty === "background-size" || a.transitionProperty === "background-position-x"
+    ).map(a => a.finished));
+    return Promise.allSettled(jobs);
   }
-  function drawLine(target, style) {
-    // Leave no transition on finished text when the user changes font size.
-    target.addEventListener("transitionend",settleLine,{once:true});
-    target.setAttribute("style",style.draw);
+  function drawLines(marks) {
+    if (!marks.length) return;
+    moveLines(marks,"draw").then(() => {
+      // Avoid an unintended transition on subsequent font size edits.
+      for (const mark of marks) {
+        const style = lines.get(mark);
+        if (mark.getAttribute("style") === style.draw) mark.setAttribute("style",style.line);
+      }
+    });
   }
   function showLines(entries) {
-    let remaining = maxMoving;
+    const moving = [];
     for (const {target, isIntersecting} of entries) {
       observer.unobserve(target);
       const style = lines.get(target);
       if (!style || !target.isConnected || target.getAttribute("style") !== style.start) continue;
-      if (isIntersecting && canDraw() && remaining-- > 0) drawLine(target,style);
+      if (isIntersecting && canDraw() && moving.length < maxMoving) moving.push(target);
       else target.setAttribute("style",style.line);
     }
+    drawLines(moving);
   }
 
   function keepLines(root) {
@@ -108,9 +119,7 @@ globalThis.Boldlet = (() => {
       clearTimeout(timeout);
       visible.disconnect();
       if (!restore) return commit();
-      for (const mark of moving) {
-        if (mark.isConnected) drawLine(mark,lines.get(mark));
-      }
+      drawLines(moving.filter(mark => mark.isConnected));
     };
     const visible = new IntersectionObserver(entries => {
       visible.disconnect();
@@ -119,14 +128,10 @@ globalThis.Boldlet = (() => {
       for (const {target,isIntersecting} of entries) {
         if (!isIntersecting || !target.isConnected) continue;
         observer?.unobserve(target);
-        target.setAttribute("style",lines.get(target).erase);
         moving.push(target);
         if (moving.length === maxMoving) break;
       }
-      // Read after all writes. Background transitions only affect paint.
-      const jobs = moving.flatMap(mark => mark.getAnimations()
-        .filter(a => a.transitionProperty === "background-size").map(a => a.finished));
-      Promise.allSettled(jobs).then(() => finish(false));
+      moveLines(moving,"erase").then(() => finish(false));
     });
     // A tab can become hidden before delivering intersections or finishing.
     const timeout = setTimeout(() => finish(false), 360);
