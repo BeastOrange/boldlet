@@ -32,6 +32,9 @@
   "strength": {
     "message": "Weight"
   },
+  "contrast": {
+    "message": "Contrast"
+  },
   "light": {
     "message": "Light"
   },

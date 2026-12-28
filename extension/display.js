@@ -10,6 +10,58 @@ globalThis.BoldletUI = (() => {
   const themes = ["light", "dark", "system"];
   let state = defaults;
   let tools, onLanguage, onPaper, transition;
+  let contrast = BoldletContrast.initial, slider, revision = 0, writing = false;
+
+  function paintContrast(value) {
+    contrast = BoldletContrast.normalize(value);
+    root.style.setProperty("--bl-low", Math.min(100, contrast * 2) + "%");
+    root.style.setProperty("--bl-high", Math.max(0, contrast * 2 - 100) + "%");
+    if (!slider) return;
+    const label = contrast + "%";
+    slider.value = contrast;
+    slider.setAttribute("aria-valuetext", label);
+    slider.style.setProperty("--fill", label);
+    slider.parentElement.querySelector("output").value = label;
+  }
+
+  function rememberURL() {
+    if (!installed) {
+      try { history.replaceState(history.state, "", localLink(location.href)); } catch { /* Some file URLs disallow it. */ }
+    }
+  }
+
+  // Share contrast without overwriting language, site pauses or typography.
+  async function setContrast(value) {
+    const previous = contrast;
+    const request = ++revision;
+    paintContrast(value);
+    if (!installed) {
+      linkPages();
+      try { localStorage.setItem(key, JSON.stringify({...state, contrast})); } catch { /* File URL */ }
+      return;
+    }
+    writing = true;
+    try {
+      await chrome.storage.local.set({contrast});
+    } catch {
+      if (request === revision) {
+        paintContrast(previous);
+        document.dispatchEvent(new Event("boldlet:save-error"));
+      }
+    } finally {
+      if (request === revision) writing = false;
+    }
+  }
+
+  function bindContrast(input, preview) {
+    slider = input;
+    paintContrast(contrast);
+    slider.oninput = () => {
+      preview?.();
+      setContrast(slider.valueAsNumber);
+    };
+    slider.onchange = rememberURL;
+  }
 
   function validate(input) {
     return {
@@ -29,6 +81,7 @@ globalThis.BoldletUI = (() => {
     url.searchParams.set("lang", state.language);
     url.searchParams.set("theme", state.theme);
     url.searchParams.set("light", state.light);
+    url.searchParams.set("contrast", contrast);
     return url.href;
   }
 
@@ -87,9 +140,9 @@ globalThis.BoldletUI = (() => {
     linkPages();
     if (previous.theme !== state.theme || previous.light !== state.light) repaint(true);
     if (!installed) {
-      try { history.replaceState(history.state, "", localLink(location.href)); } catch { /* Some file URLs disallow it. */ }
+      rememberURL();
       if (save) {
-        try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* Navigation links still carry the choices. */ }
+        try { localStorage.setItem(key, JSON.stringify({...state, contrast})); } catch { /* Navigation links still carry the choices. */ }
       }
     } else if (save) {
       chrome.storage.local.set({ displayPrefs: state }).catch(() => {
@@ -101,7 +154,8 @@ globalThis.BoldletUI = (() => {
 
   async function init() {
     if (installed) {
-      const { displayPrefs, readerPrefs } = await chrome.storage.local.get(["displayPrefs", "readerPrefs"]);
+      const { displayPrefs, readerPrefs, contrast } = await chrome.storage.local.get(["displayPrefs", "readerPrefs", "contrast"]);
+      paintContrast(contrast);
       // Existing readers used a single background choice before System was available.
       const saved = readerPrefs?.paper;
       const legacy = saved === "night" ? {theme:"dark"} :
@@ -110,12 +164,14 @@ globalThis.BoldletUI = (() => {
       // Migrate before any typography-only edit can replace the old reader record.
       if (!displayPrefs && legacy !== defaults) await chrome.storage.local.set({ displayPrefs: state });
       chrome.storage.local.onChanged.addListener(changes => {
+        if (changes.contrast && !writing) paintContrast(changes.contrast.newValue);
         if (changes.displayPrefs) update(changes.displayPrefs.newValue);
       });
     } else {
       const params = new URLSearchParams(location.search);
       let saved;
       try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Local files can deny storage. */ }
+      paintContrast(params.get("contrast") ? Number(params.get("contrast")) : saved?.contrast);
       state = validate({
         language: params.get("lang") ?? saved?.language,
         theme: params.get("theme") ?? saved?.theme,
@@ -125,6 +181,7 @@ globalThis.BoldletUI = (() => {
         if (event.key !== key) return;
         let prefs;
         try { prefs = JSON.parse(event.newValue); } catch { return; }
+        paintContrast(prefs?.contrast);
         update(prefs);
       });
     }
@@ -172,5 +229,7 @@ globalThis.BoldletUI = (() => {
     else update({ ...state, theme:"system", light:"white" }, true);
   }
 
-  return { ready: init(), mount, localLink, setPaper, get paper() { return paper(); }, get zh() { return state.language === "zh"; } };
+  return { ready: init(), mount, localLink, setPaper, bindContrast,
+    resetContrast() { setContrast(BoldletContrast.initial); rememberURL(); },
+    get paper() { return paper(); }, get zh() { return state.language === "zh"; } };
 })();

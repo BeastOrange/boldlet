@@ -1,7 +1,7 @@
 .controls { font-weight: 500; font-size: 14px; }
 .controls .segment { margin-top: 10px; }
 .controls :disabled + span, .controls label:has(:disabled) { cursor: default; color: var(--muted); }
-.controls .speech-line { margin-top: 12px; }
+.controls .speech-line { margin-top: 2px; }
 .controls .font-line { margin-top: 12px; padding-top: 18px; border-top: var(--hair); }
 .font-trigger, .font-option {
   display: flex; align-items: center; justify-content: space-between;
@@ -28,17 +28,6 @@
   .font-option[data-highlighted] { border-color: Highlight; }
 }
 .controls .ranges { margin-block: 19px 8px; display: grid; gap: 8px; }
-.controls output { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
-.controls input[type=range] { appearance: none; display: block; width: 100%; height: 30px; background: transparent; }
-.controls input[type=range]::-webkit-slider-runnable-track {
-  height: 3px; background: linear-gradient(to right,var(--selected) var(--fill),var(--line) var(--fill));
-}
-.controls input[type=range]::-webkit-slider-thumb {
-  appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--selected);
-}
-.controls input[type=range]::-moz-range-track { height: 3px; background: var(--line); }
-.controls input[type=range]::-moz-range-progress { background: var(--selected); }
-.controls input[type=range]::-moz-range-thumb { background: var(--selected); border: 0; }
 .controls .paper-line { border-top: var(--hair); padding-top: 15px; }
 .controls .paper-line label { height: 36px; display: grid; place-items: center; }
 .controls .paper-line input { width: 29px; height: 29px; border-radius: 50%; border: .5px solid var(--swatch-edge); appearance: none; }
@@ -58,7 +47,7 @@
 .prose h2 { font-size: 1em; margin-top: 1.75em; line-height: 1.25; text-wrap: balance; }
 .prose blockquote { font-style: italic; margin-inline: 1em; }
 @media(forced-colors:active) {
-  .controls .paper-line input, .controls input[type=range] { appearance: auto; }
+  .controls .paper-line input { appearance: auto; }
 }
 
 /* Temporary practice marks are painted over the same glyphs, without reflow. */

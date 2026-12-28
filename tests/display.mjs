@@ -39,21 +39,52 @@ export async function checkPaper(page, name, mode) {
 }
 
 // Measure the actual rendered palette instead of relying on variable names.
-export async function checkInk(page, selector) {
-  const [paper, regular, ink] = await page.locator(selector).evaluate(root => [
-    getComputedStyle(document.body).backgroundColor,
-    getComputedStyle(root).color,
-    getComputedStyle(root.querySelector("[data-boldlet-ink]")).color,
-  ]);
+export async function inkRatios(page, selector) {
+  const [paper, regular, ink] = await page.locator(selector).evaluate(root => {
+    // color-mix serializes as color(srgb ...). Convert through Chrome's own
+    // color parser to keep the check independent of the string syntax.
+    const ctx = document.createElement("canvas").getContext("2d");
+    return [getComputedStyle(document.body).backgroundColor, getComputedStyle(root).color,
+      getComputedStyle(root.querySelector("[data-boldlet-ink]")).color].map(color => {
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0,3));
+    });
+  });
   function luminance(color) {
-    return color.match(/\d+/g).map(value => value / 255).reduce((sum, value, index) =>
+    return color.map(value => value / 255).reduce((sum, value, index) =>
       sum + [.2126,.7152,.0722][index] * (value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4), 0);
   }
   const ratio = (a,b) => (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
   const [background, text, accent] = [paper, regular, ink].map(luminance);
-  assert.ok(ratio(background, text) >= 8);
-  assert.ok(ratio(background, accent) >= 15);
-  assert.ok(ratio(accent, text) >= 1.5);
+  return {text:ratio(background,text), mark:ratio(background,accent), separation:ratio(accent,text)};
+}
+
+export async function checkInk(page, selector) {
+  const {text, mark, separation} = await inkRatios(page, selector);
+  assert.ok(text >= 8 && mark >= 15 && separation >= 1.5);
+}
+
+export async function checkContrast(page, selector) {
+  const scale = page.locator("[name=contrast]");
+  const mark = await page.locator(selector + " [data-boldlet-ink]").first().elementHandle();
+  const original = await mark.evaluate(el => [el.textContent, getComputedStyle(el).webkitTextStrokeWidth]);
+  let previous = 0;
+  assert.equal(await scale.inputValue(),"50");
+  for (const [key,value] of [["Home",0],["PageUp",10],["End",100]]) {
+    await scale.press(key);
+    assert.equal(await scale.getAttribute("aria-valuetext"),value+"%");
+    assert.equal(await page.locator(".contrast output").textContent(),value+"%");
+    const {text,mark:accent,separation} = await inkRatios(page,selector);
+    if (value === 0) assert.equal(separation,1);
+    assert.ok(text >= 5 && accent >= 14 && separation > previous,JSON.stringify({text,accent,separation,previous}));
+    previous = separation;
+  }
+  await scale.fill("50");
+  await scale.blur();
+  await checkInk(page,selector);
+  assert.ok(await mark.evaluate(el=>el.isConnected), "contrast must leave existing marks in place");
+  assert.deepEqual(await mark.evaluate(el=>[el.textContent,getComputedStyle(el).webkitTextStrokeWidth]),original);
 }
 
 export async function checkDemoDisplay(page, output, wordLines) {
@@ -68,6 +99,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await $("[data-lang=zh]").click();
   assert.equal(await $("#category").textContent(), "小说");
   await checkInk(page,".prose");
+  await checkContrast(page,".prose");
   const initial = await geometry();
   await page.emulateMedia({colorScheme:"dark"});
   await checkPaper(page, "night", "system");

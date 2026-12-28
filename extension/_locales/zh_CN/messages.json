@@ -32,6 +32,9 @@
   "strength": {
     "message": "加粗程度"
   },
+  "contrast": {
+    "message": "对比度"
+  },
   "light": {
     "message": "轻度"
   },

@@ -13,8 +13,11 @@ h2, .switch { font-size: 14px; font-weight: 550; }
 #compare { gap: 6px; min-height: 32px; }
 #compare svg { width: 15px; }
 #example { margin-top: 6px; font: 400 18px/26px var(--book); text-wrap: pretty; min-height: 52px; }
-.prefs { padding-top: 12px; }
-.segment { margin-block: 5px 7px; }
+.prefs { padding-top: 14px; }
+.prefs h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.prefs .contrast { margin-top: 12px; }
+.prefs .contrast input { height: 24px; }
+.segment ~ .segment { margin-top: 9px; }
 .toggles { margin-bottom: 3px; gap: 14px; }
 .toggles .switch { gap: 8px; }
 .toggles .switch:lang(en) { font-size: 12px; }

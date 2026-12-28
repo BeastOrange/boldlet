@@ -28,6 +28,7 @@
         "emphasis.js",
         "speech.js",
         "core.js",
+        "contrast.js",
         "language.js",
         "vendor/readability.js",
         "article.js",

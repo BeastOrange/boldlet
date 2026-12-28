@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script src="contrast.js"></script>
   <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>boldlet</title>
@@ -47,6 +48,10 @@
         <label><input type="radio" name="strength" value="light"><span data-i18n="light"></span></label>
         <label><input type="radio" name="strength" value="balanced"><span data-i18n="balanced"></span></label>
         <label><input type="radio" name="strength" value="strong"><span data-i18n="strong"></span></label>
+      </div>
+      <div class="scale contrast">
+        <div class="between"><label for="range-contrast" data-i18n="contrast"></label><output for="range-contrast"></output></div>
+        <input type="range" min="0" max="100" step="1" id="range-contrast" name="contrast">
       </div>
       <div class="between toggles">
         <label class="switch between">

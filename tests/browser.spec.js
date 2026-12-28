@@ -4,7 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { checkFontMenu, chooseFont } from "./font.mjs";
-import { checkInk, checkPaper } from "./display.mjs";
+import { checkContrast, checkInk, checkPaper } from "./display.mjs";
 import { checkLauncher } from "./launcher.mjs";
 import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
@@ -203,6 +203,7 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.locator("[data-boldlet-sound]").first().waitFor();
   assert.ok((await popup.locator("[data-boldlet-sound]").allTextContents()).includes("t t"));
   await checkInk(popup, "#example");
+  await checkContrast(popup, "#example");
   await popup.screenshot({ path: output + "/action-" + locale + ".png" });
   assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "阅读预览" : "Preview");
   assert.ok(await popup.evaluate(() => innerWidth === 352 &&
@@ -496,6 +497,7 @@ test("capture all four live page styles in one type specimen", async () => {
 });
 
 test("restricted tabs show only global controls, and reopened popups remember preferences", async () => {
+  await save({strength:"balanced"});
   const restricted = await browser.newPage();
   try {
     await restricted.goto("chrome://extensions/");
@@ -558,10 +560,12 @@ test("open an English article from the toolbar, customize the reader and return 
     await view.locator("[name=paper][value=" + swatch + "]").click();
     await checkPaper(view, swatch, swatch === "night" ? "dark" : "light");
     await checkInk(view, ".prose");
+    await checkContrast(view, ".prose");
     await view.screenshot({path: output + "/reader-" + swatch + "-" + locale + ".png"});
   }
   await view.locator("#emphasis-toggle").click();
   await view.locator("[data-boldlet-ink]").first().waitFor({state:"detached"});
+  assert.ok(await view.locator("[name=contrast]").isDisabled());
   assert.ok(await view.locator("[data-boldlet-sound]").count() > 0);
   await speech.click();
   await view.locator("[data-boldlet-sound]").first().waitFor({state:"detached"});

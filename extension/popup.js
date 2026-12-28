@@ -90,6 +90,9 @@ async function init() {
   }
   const values = await chrome.storage.local.get(keys);
   options = { ...Boldlet.settings(values), showLauncher: values.showLauncher !== false };
+  BoldletUI.bindContrast(byId("range-contrast"), () => {
+    if (plain) { plain = false; render(); }
+  });
   paused = Boolean(values[pauseKey]);
   BoldletUI.mount(chinese => {
     messages = chinese ? zh : en;

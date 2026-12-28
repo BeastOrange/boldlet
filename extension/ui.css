@@ -9,8 +9,14 @@
   --night-paper: #16161d;
   --paper: var(--white);
   --ink: var(--gray-12);
-  --reading-ink: var(--night-7);
-  --emphasis-ink: var(--night-1);
+  --reading-mid: var(--night-7);
+  --reading-limit: var(--gray-11);
+  --mark-limit: var(--night-1);
+  --bl-low: 100%;
+  --bl-high: 0%;
+  --reading-start: color-mix(in srgb, var(--ink), var(--reading-mid) var(--bl-low));
+  --reading-ink: color-mix(in srgb, var(--reading-start), var(--reading-limit) var(--bl-high));
+  --emphasis-ink: color-mix(in srgb, var(--ink), var(--mark-limit) var(--bl-low));
   --muted: var(--gray-11);
   --line: var(--gray-6);
   --edge: var(--gray-7);
@@ -45,8 +51,9 @@
   color-scheme: dark;
   --paper: var(--night-paper);
   --ink: var(--night-12);
-  --reading-ink: var(--gray-7);
-  --emphasis-ink: var(--white);
+  --reading-mid: var(--gray-7);
+  --reading-limit: var(--night-11);
+  --mark-limit: var(--white);
   --muted: var(--night-11);
   --line: var(--night-6);
   --edge: var(--night-7);
@@ -109,11 +116,29 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 .segment input:focus-visible + span { outline: 2px solid var(--blue-8); }
 /* Two tones only in boldlet's own text. Keep ordinary words dark enough
    for continuous reading and preserve the font's natural advances. */
-.prose, .sample #example { color: var(--reading-ink); }
+.prose:has([data-boldlet-ink]), .sample #example:has([data-boldlet-ink]) { color: var(--reading-ink); }
 .prose h2, [data-boldlet-ink] { color: var(--emphasis-ink); }
 @media (prefers-contrast: more) {
-  .prose, .sample #example { color: var(--ink); }
+  :root { --reading-ink: var(--ink); }
 }
+.scale output { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+.scale input[type=range] { appearance: none; display: block; width: 100%; height: 30px; background: transparent; }
+.scale input[type=range]::-webkit-slider-runnable-track {
+  height: 3px; background: linear-gradient(to right,var(--selected) var(--fill),var(--line) var(--fill));
+}
+.scale input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--selected);
+}
+@media (forced-colors: none) {
+  .scale input[type=range]:focus-visible { outline: none; }
+  .scale input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue-8); outline-offset: 2px; }
+}
+.scale input[type=range]::-moz-range-track { height: 3px; background: var(--line); }
+.scale input[type=range]::-moz-range-progress { background: var(--selected); }
+.scale input[type=range]::-moz-range-thumb { background: var(--selected); border: 0; }
+.contrast { margin-top: 14px; font-weight: 500; }
+.contrast:has(:disabled) { color: var(--muted); --selected: var(--off); }
+.contrast input:disabled { cursor: default; }
 .notice { color: var(--danger); }
 .display-tools, .picker { display: flex; align-items: center; flex: none; gap: 10px; }
 .picker { gap: 1px; padding: 1px; border: var(--hair); border-radius: 7px; background: var(--paper); }
@@ -143,7 +168,7 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
   .picker [data-theme] { min-width: 28px; }
 }
 @media (forced-colors: active) {
-  .switch input { appearance: auto; }
+  .switch input, .scale input[type=range] { appearance: auto; }
   .switch input::after { display: none; }
   .picker button[aria-pressed=true], .segment input:checked + span { outline: 2px solid Highlight; }
 }
