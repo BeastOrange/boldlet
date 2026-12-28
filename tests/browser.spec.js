@@ -324,3 +324,20 @@ test("avoid splitting direct grid and flex children into additional layout items
   await page.locator("#dynamic p:last-child [data-boldlet]").waitFor();
   assert.equal(await marks("#dynamic").count(), 1);
 });
+
+test("the demo keeps both passages identical and emphasizes only the second one", async () => {
+  const demo = await browser.newPage();
+  try {
+    await demo.setViewportSize({ width: 740, height: 650 });
+    await demo.route("**/*", route => route.fulfill({ contentType: "text/html", path: "demo/index.html" }));
+    await demo.goto("https://example.test/sample");
+    await demo.locator("#reading [data-boldlet]").first().waitFor({ timeout: 4000 });
+    const [a, b] = await demo.locator("p").allInnerTexts();
+    assert.equal(a, b);
+    assert.equal(await demo.locator("p:first-of-type span").count(), 0);
+    assert.equal(await demo.locator("#reading [data-boldlet] > span").count(), b.split(/\s+/).length);
+    await demo.locator("main").screenshot({ path: output + "/reading.png" });
+  } finally {
+    await demo.close();
+  }
+});

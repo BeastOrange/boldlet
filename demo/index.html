@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Boldlet | Reading sample</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #fffcf6; margin: 0; color: #162b26; }
+    main { max-width: 740px; margin: auto; padding: 36px 42px 40px; }
+    h2 { margin: 0 0 13px; display: flex; align-items: center; gap: 9px;
+         font: 650 14px/1.5 system-ui, sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+    h2::before { content: ""; background: currentColor; width: 4px; height: 17px; border-radius: 2px; }
+    h2:first-child { color: #596a62; }
+    h2:last-of-type { color: #17604e; }
+    h2:last-of-type::before { background: #fa9055; }
+    p { margin: 0; font: 22px/1.5 Arial, sans-serif; }
+    hr { border: 0; border-top: 1px solid #d9e0d7; margin: 28px 0; }
+    @media (max-width: 550px) { main { padding: 24px; } p { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h2 translate="no">Original</h2>
+    <p translate="no">The ability to communicate complex ideas clearly and effectively is one of the most valuable skills in professional life. Successful communication requires a deep understanding of both the subject matter and the intended audience.</p>
+    <hr>
+    <h2 translate="no">Boldlet</h2>
+    <p id="reading">The ability to communicate complex ideas clearly and effectively is one of the most valuable skills in professional life. Successful communication requires a deep understanding of both the subject matter and the intended audience.</p>
+  </main>
+</body>
+</html>
