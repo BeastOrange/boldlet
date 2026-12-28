@@ -38,6 +38,8 @@ Global controls use `enabled`, `mode`, `strength` and `linking`. Connected speec
 
 `displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
 
+To exercise a real unpacked upgrade, extract 0.3.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks settings, host pauses, manual opt-in and persistence. The speech-enabled worker has a new entry point so an old installation cannot keep serving the original welcome-only worker.
+
 ## Check performance
 
 The [Chrome fixture](../tests/performance.mjs) inserts 420 paragraphs in a local test page, changes weight and mode, replaces the article with 200 paragraphs, then disables formatting. `BOLDLET_UNIQUE=1` varies the numbers in each sentence to exercise the parser instead of matching the same few cached strings. `BOLDLET_DENSE=1` packs the first article into 14 long paragraphs.

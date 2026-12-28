@@ -1,0 +1,87 @@
+// Reuse the same unpacked folder and Chrome profile across all three launches.
+// A clean install alone cannot catch a stale background worker after an update.
+import { chromium } from "playwright";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+
+assert.ok(process.env.BOLDLET_FROM, "Set BOLDLET_FROM to the extracted 0.3.0 release");
+const from = resolve(process.env.BOLDLET_FROM);
+const target = resolve(process.env.BOLDLET_DIR || "extension");
+const manifest = path => JSON.parse(readFileSync(resolve(path,"manifest.json"),"utf8"));
+assert.equal(manifest(from).version,"0.3.0");
+const next = manifest(target);
+assert.deepEqual(next.permissions,manifest(from).permissions);
+mkdirSync("output/playwright",{recursive:true});
+const run = mkdtempSync(resolve("output/playwright/upgrade-"));
+const root = run + "/unpacked";
+const prefs = {
+  enabled:true, mode:"words", strength:"strong", "paused:paused.test":true,
+  displayPrefs:{language:"zh", theme:"light", light:"cream"},
+  readerPrefs:{emphasis:true,font:"Georgia",size:25,line:1.7,letters:.02,words:.06,mode:"starts",strength:"light"},
+};
+
+async function article(browser, host) {
+  const page = await browser.newPage();
+  await page.route("**/*",route => route.fulfill({
+    contentType:"text/html",
+    body:'<!doctype html><html lang="en"><p>The small village sent support to a town.</p></html>',
+  }));
+  await page.goto("https://" + host + ".test/");
+  return page;
+}
+
+let id;
+for (const stage of ["install","upgrade","restart"]) {
+  if (stage !== "restart") cpSync(stage === "install" ? from : target, root, {recursive:true});
+  const browser = await chromium.launchPersistentContext(run + "/profile",{
+    headless:true, channel:"chromium", executablePath:process.env.CHROMIUM_PATH,
+    args:["--disable-extensions-except=" + root, "--load-extension=" + root],
+  });
+  browser.setDefaultTimeout(6000);
+  try {
+    const tab = await browser.newPage();
+    await tab.goto("chrome://extensions/");
+    const current = await tab.locator("extensions-item").filter({hasText:/boldlet/i}).getAttribute("id");
+    id ??= current;
+    assert.equal(current,id);
+    const base = "chrome-extension://" + id;
+    await tab.goto(base + "/manifest.json");
+    const read = () => tab.evaluate(() => chrome.storage.local.get(null));
+    assert.equal(await tab.evaluate(() => chrome.runtime.getManifest().version),stage === "install" ? "0.3.0" : next.version);
+    if (stage === "install") {
+      await tab.evaluate(data => chrome.storage.local.set(data),prefs);
+      assert.deepEqual(await read(),prefs);
+      continue;
+    }
+    const again = stage === "restart";
+    assert.deepEqual(await read(),again ? {...prefs,linking:true} : prefs);
+    await tab.goto(base + "/reader.html?sample");
+    await tab.locator(".prose [data-boldlet-ink]").first().waitFor();
+    await tab.locator("#adjust").click();
+    assert.equal(await tab.locator("html").getAttribute("lang"),"zh-CN");
+    assert.equal(await tab.locator("html").getAttribute("data-paper"),"cream");
+    assert.equal(await tab.locator("[name=font]").inputValue(),"Georgia");
+    assert.equal(await tab.locator("[name=size]").inputValue(),"25");
+    assert.equal(await tab.locator("[name=mode]:checked").inputValue(),"starts");
+    const speech = tab.locator("[name=linking]");
+    assert.equal(await speech.isChecked(),again);
+    const paused = await article(browser,"paused");
+    const active = await article(browser,"normal");
+    await active.locator("[data-boldlet-ink]").first().waitFor();
+    if (!again) {
+      assert.equal(await active.locator("[data-boldlet-sound]").count(),0);
+      await speech.check();
+    }
+    const join = active.locator("[data-boldlet-sound]").first();
+    await join.waitFor();
+    assert.equal(await join.textContent(),"t t");
+    assert.match(await join.getAttribute("title"),/一次/);
+    assert.equal(await paused.locator("[data-boldlet]").count(),0);
+    await tab.locator("[data-boldlet-sound]").first().waitFor();
+    assert.deepEqual(await read(),{...prefs,linking:true});
+    console.log(browser.browser().version(),stage,next.version,"preferences, site pauses and speech verified");
+  } finally {
+    await browser.close();
+  }
+}

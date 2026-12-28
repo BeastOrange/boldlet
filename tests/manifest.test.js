@@ -14,7 +14,7 @@ test("ship only the declared top-level HTTP(S) reader and local settings permiss
   const [script] = manifest.content_scripts;
   assert.deepEqual(script.matches, ["http://*/*", "https://*/*"]);
   assert.ok(!script.all_frames);
-  for (const name of [...script.js, manifest.action.default_popup]) assert.ok(read(name));
+  for (const name of [...script.js, manifest.action.default_popup, manifest.background.service_worker]) assert.ok(read(name));
 });
 
 test("both locales cover all popup messages and have a short description", () => {
