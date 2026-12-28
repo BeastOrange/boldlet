@@ -92,9 +92,9 @@ globalThis.BoldletEmphasis = (() => {
     return words;
   }
 
-  function chunks(text, headsOnly) {
+  function chunks(text) {
     const words = tagged(text);
-    const ranges = [];
+    const groups = [], heads = [];
     for (let i = 0; i < words.length; i++) {
       const a = words[i], b = words[i + 1], c = words[i + 2], d = words[i + 3];
       if (!b?.linked) continue;
@@ -117,22 +117,25 @@ globalThis.BoldletEmphasis = (() => {
         // "far shore", "bus stop". Short words have equal standing.
         last = head = b;
       } else continue;
-      ranges.push(headsOnly ? [head.start, head.end] : [a.start, last.end]);
+      groups.push([a.start, last.end]);
+      heads.push([head.start, head.end]);
       i += last === d ? 3 : last === c ? 2 : 1;
     }
-    if (ranges.length) return ranges;
+    if (groups.length) return {groups, words:heads};
     // A simple clause may have no multiword unit. Prefer its first noun,
     // then its lexical verb. Do not pick a word just because it is long.
     const head = words.find(w => w.noun) || words.find(w => w.verb);
-    return head ? [[head.start, head.end]] : [];
+    const fallback = head ? [[head.start, head.end]] : [];
+    return {groups:fallback, words:fallback};
   }
 
-  function sentence(text, { mode = "groups" } = {}) {
-    if (mode === "starts") return starts(text);
+  function sentence(text, { mode = "groups" } = {}, entry = {}) {
+    if (mode === "starts") return entry.starts ??= starts(text);
     // Bound tagging work on pasted tables and unbroken machine-generated text.
     if (text.length > 2048 || !/[a-z]/i.test(text)) return [];
     try {
-      return chunks(text, mode === "words");
+      entry.chunks ??= chunks(text);
+      return mode === "words" ? entry.chunks.words : entry.chunks.groups;
     } catch {
       return [];
     }

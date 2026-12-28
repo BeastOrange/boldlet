@@ -23,7 +23,7 @@ globalThis.BoldletLanguage = (() => {
     return /^en(?:-|$)/i.test(language) ? "en" : "other";
   }
 
-  async function isEnglish(text, hint, detect) {
+  async function isEnglish(text, hint, detect, knownPair = false) {
     if (hint === "other") return false;
     // Do not pass other scripts, numbers or punctuation to the classifier.
     const words = text.toLowerCase().match(/\p{Script=Latin}[\p{Script=Latin}\p{M}'’]*/gu);
@@ -49,18 +49,39 @@ globalThis.BoldletLanguage = (() => {
     const en = result?.languages.find(({ language }) => language === "en");
     if (result?.isReliable) return en?.percentage >= 80;
     if (en?.percentage >= 80 && (words.length >= 3 || hint === "en" || positive)) return true;
-    return !negative && positive > 0;
+    return !negative && (positive > 0 || (knownPair && hint === "en" && words.length === 2));
+  }
+
+  async function analyze(text, hint, options, detect, cache) {
+    const ranges = [], links = [];
+    if (hint !== "other" && /[a-z]/i.test(text)) {
+      for (const { segment, index } of sentences.segment(text)) {
+        // Bounded, tab-local sentence work. Reuse the same parse for phrases
+        // and heads. Never persist source text or send it to a service.
+        const key = hint + ":" + segment;
+        let entry = cache?.get(key);
+        if (!entry) {
+          entry = {};
+          if (cache && segment.length <= 2048) {
+            if (cache.size >= 768) cache.delete(cache.keys().next().value);
+            cache.set(key, entry);
+          }
+        }
+        const joins = options.linking ? (entry.joins ??= BoldletSpeech.ranges(segment)) : [];
+        const field = joins.length ? "withJoin" : "english";
+        entry[field] ??= isEnglish(segment, hint, detect, joins.length > 0);
+        if (!await entry[field]) continue;
+        if (options.emphasis !== false) {
+          for (const [a,b] of BoldletEmphasis.sentence(segment, options, entry)) ranges.push([a+index, b+index]);
+        }
+        for (const [a,b,sound] of joins) links.push([a+index, b+index, sound]);
+      }
+    }
+    return { ranges, links };
   }
 
   async function ranges(text, hint, options, detect) {
-    if (hint === "other" || !/[a-z]/i.test(text)) return [];
-    const result = [];
-    for (const { segment, index } of sentences.segment(text)) {
-      if (!await isEnglish(segment, hint, detect)) continue;
-      for (const [start, end] of BoldletEmphasis.sentence(segment, options)) result.push([start + index, end + index]);
-    }
-    return result;
+    return (await analyze(text, hint, options, detect)).ranges;
   }
-
-  return Object.freeze({ languageOf, isEnglish, ranges });
+  return Object.freeze({ languageOf, isEnglish, analyze, ranges });
 })();

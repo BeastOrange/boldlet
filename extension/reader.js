@@ -1,4 +1,4 @@
-globalThis.createBoldletReader = (settings, detectLanguage) => {
+globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) => {
   const marker = "data-boldlet";
   const skip = [
     "head", "script", "style", "noscript", "template", "canvas", "svg", "math",
@@ -40,24 +40,40 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     while (walker.nextNode()) waiting.add(walker.currentNode);
   }
 
-  function span(text, ranges) {
+  function span(text, ranges, links) {
     const wrapper = document.createElement("span");
     wrapper.setAttribute(marker, "");
     wrapper.style.cssText = "all: unset !important";
-    wrapper.append(Boldlet.fragment(text, ranges, settings.strength));
+    wrapper.append(Boldlet.fragment(text, ranges, settings.strength, links, settings.zh));
     return wrapper;
   }
 
-  function wrap(anchor, ranges) {
-    // Leave a nonempty, unbolded run in the site's own Text node. This keeps
-    // framework references valid even if the site calls Node.normalize().
+  function wrap(anchor, ranges, links) {
+    // Retain one unmarked run in the site's own Text node, even if the
+    // emphasis and a pronunciation mark overlap at a word boundary.
     const text = anchor.data;
-    let end = text.length;
-    if (ranges.at(-1)[1] === end) end = ranges.pop()[0];
-    const start = ranges.at(-1)?.[1] ?? 0;
-    if (start === end) return; // An isolated, entirely bold short token.
-    const left = start ? span(text.slice(0, start), ranges) : null;
-    const right = end < text.length ? span(text.slice(end), [[0, text.length - end]]) : null;
+    let start = 0, end = text.length;
+    let left, right;
+    if (!links.length) {
+      if (ranges.at(-1)[1] === end) end = ranges.pop()[0];
+      start = ranges.at(-1)?.[1] ?? 0;
+      if (start === end) return;
+      left = start ? span(text.slice(0, start), ranges) : null;
+      right = end < text.length ? span(text.slice(end), [[0, text.length - end]]) : null;
+    } else {
+      let covered = 0;
+      end = 0;
+      for (const [a,b] of [...ranges, ...links].sort((a,b) => a[0]-b[0])) {
+        if (a > covered) { start = covered; end = a; }
+        covered = Math.max(covered, b);
+      }
+      if (covered < text.length) { start = covered; end = text.length; }
+      if (!end) return ranges.length ? wrap(anchor, [], links) : undefined;
+      const before = mark => mark[1] <= start;
+      const after = marks => marks.filter(([a]) => a >= end).map(([a,b,code]) => [a-end,b-end,code]);
+      left = start ? span(text.slice(0,start),ranges.filter(before),links.filter(before)) : null;
+      right = end < text.length ? span(text.slice(end),after(ranges),after(links)) : null;
+    }
     const group = { anchor, left, right, run: text.slice(start, end) };
     for (const part of [anchor, left, right]) if (part) parts.set(part, group);
     internalWrites.add(anchor);
@@ -98,17 +114,17 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     const results = await Promise.all(batch.map(async (node) => {
       const text = node.data;
       const hint = BoldletLanguage.languageOf(node.parentElement);
-      const ranges = await BoldletLanguage.ranges(text, hint, settings, detectLanguage);
-      return { node, text, hint, ranges };
+      const {ranges, links} = await BoldletLanguage.analyze(text, hint, settings, detectLanguage, cache);
+      return { node, text, hint, ranges, links };
     }));
     if (!running) return;
     // Read styles together, before inserting anything. Splitting an anonymous
     // flex or grid item would change the page's layout.
-    const ready = results.filter(({ node, text, hint, ranges }) =>
-      ranges.length && node.data === text && eligible(node) &&
+    const ready = results.filter(({ node, text, hint, ranges, links }) =>
+      (ranges.length || links.length) && node.data === text && eligible(node) &&
       hint === BoldletLanguage.languageOf(node.parentElement) &&
       !/flex|grid/.test(getComputedStyle(node.parentElement).display));
-    for (const { node, ranges } of ready) wrap(node, ranges);
+    for (const { node, ranges, links } of ready) wrap(node, ranges, links);
     busy = false;
     schedule();
   }
@@ -116,7 +132,9 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
   function schedule() {
     if (running && waiting.size && !busy) {
       busy = true;
-      timer = setTimeout(drain, 0);
+      // A new browser task yields to input without the nested timer clamp.
+      if (globalThis.scheduler?.postTask) scheduler.postTask(() => running && drain());
+      else timer = setTimeout(drain, 0);
     }
   }
 
