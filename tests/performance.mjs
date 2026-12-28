@@ -24,7 +24,11 @@ try {
   const dense = process.env.BOLDLET_DENSE === "1";
   const unique = process.env.BOLDLET_UNIQUE === "1";
   const links = process.env.BOLDLET_LINKS === "1";
-  await set({enabled:true, mode:"groups", strength:"balanced", linking:links, contrast:50});
+  const toggle = process.env.BOLDLET_TOGGLE === "1";
+  // Hold both builds at the same settings. The first toggle runs directly
+  // after initial emphasis so no earlier mode change warms up the dictionary.
+  const initialContrast = toggle ? 80 : 50;
+  await set({enabled:true, mode:"groups", strength:"balanced", linking:links, contrast:initialContrast});
   await page.route(/^https?:\/\//, route => route.fulfill({contentType:"text/html",body:
     '<!doctype html><html lang="en"><style>body{font:18px/1.55 Georgia;max-width:660px;margin:auto}</style>' +
     '<article><p id="ready">The last ferry left the busy harbour on Friday.</p><main></main></article></html>'}));
@@ -92,6 +96,21 @@ try {
   assert.equal(await page.locator("main p").count(),count);
   assert.equal(await page.locator("main p:has([data-boldlet])").count(),count);
   if (links) assert.ok(await page.locator("main [data-boldlet-sound]").count() >= count);
+  if (toggle) {
+    assert.ok(!links, "Start with speech off to time initial loading");
+    const firstMark = "main p:last-child [data-boldlet-ink]";
+    assert.equal(await page.locator(firstMark).first().textContent(),"small village");
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await measure("speechOn",()=>set({linking:true}), () =>
+      document.querySelector("main p:last-child [data-boldlet-sound]")?.textContent === "t t");
+    assert.equal(await page.locator("main p:has([data-boldlet-sound])").count(),count);
+    assert.equal(await page.locator("main p:has([data-boldlet-ink])").count(),count);
+    await measure("speechOff",()=>set({linking:false}), () =>
+      !document.querySelector("main [data-boldlet-sound]") &&
+      document.querySelector("main p:last-child [data-boldlet-ink]")?.textContent === "small village");
+    assert.equal(await page.locator("main p:has([data-boldlet-ink])").count(),count);
+    assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
+  }
   // Compare across releases without assuming a particular set of stroke widths.
   await page.evaluate(() => {
     window.stroke = () => parseFloat(document.querySelector("main p:last-child [data-boldlet] span")?.style.webkitTextStrokeWidth);
@@ -111,19 +130,9 @@ try {
   await measure("words",()=>set({mode:"words"}), () =>
     document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
-  if (process.env.BOLDLET_TOGGLE === "1") {
-    assert.ok(!links, "Start with speech off to time initial loading");
-    await measure("speechOn",()=>set({linking:true}), () =>
-      document.querySelector("main p:last-child [data-boldlet-sound]")?.textContent === "t t");
-    assert.ok(await page.locator("main [data-boldlet-sound]").count() >= count);
-    await measure("speechOff",()=>set({linking:false}), () =>
-      !document.querySelector("main [data-boldlet-sound]") &&
-      document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
-    assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
-  }
   await measure("replace",()=>populate(true,200),
     () => document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   await measure("disable",()=>set({enabled:false}), () => !document.querySelector("main [data-boldlet]"));
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
-  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,unique,dense,count,times}));
+  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,unique,dense,count,initialContrast,times}));
 } finally { await browser.close(); }

@@ -38,11 +38,15 @@ If Chrome for Testing is already installed, set `CHROMIUM_PATH` to its executabl
 
 Global controls use `enabled`, `mode`, `strength`, `contrast`, `linking` and `showLauncher`. Connected speech starts off and the reader shares the toolbar’s `linking` and `contrast` values. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
 
-The `contrast` integer in `chrome.storage.local` ranges from 0 (weight alone) to 100 (maximum separation). The default is 50. On host pages, the reader samples computed colors in batches. It preserves links, colored text, mixed-language runs, complex backgrounds and system overrides for increased contrast. A slider change reuses each surface’s palette and writes only style attributes on extension spans. It leaves text nodes, stroke widths, speech marks and the document background in place.
+The `contrast` integer in `chrome.storage.local` ranges from 0 (weight alone) to 100 (maximum separation). The default and reset value is 80. Explicit saved values, including 0 and 50, survive an upgrade. On host pages, the reader samples computed colors in batches. It preserves links, colored text, mixed-language runs, complex backgrounds and system overrides for increased contrast. A slider change reuses each surface’s palette and writes only style attributes on extension spans. It leaves text nodes, stroke widths, speech marks and the document background in place.
+
+The guide links to `reader.html?sample` with Appearance expanded. An article opened from a real tab starts with the panel closed. Both paths respect saved preferences. The static guide uses `#appearance` to expand the controls on a narrow screen.
+
+When speech or emphasis mode changes, the page script keeps its observers, original text nodes, wrappers and palettes. A new revision cancels pending work. The reader waits for the pronunciation index and language checks, rechecks the text and ownership, then swaps in a prepared fragment. A paragraph with no affected marks keeps its existing nodes. Changing the weight only updates the stroke. Disabling formatting still restores the page. The browser test delays the first dictionary read while toggling the switch, editing the page and changing settings.
 
 A press of **Option+R** or **Alt+R** reads the latest toolbar settings in the active document. Manual activation never writes a host pause or changes another tab. If automatic formatting is off, the override ends on a page reload, an explicit restore or a change to the pause or automatic setting. A repeated shortcut leaves the existing nodes intact.
 
-The floating button appears when the formatter finds a marked run of at least 32 source characters in prose. It rests partly outside the viewport and expands on hover or focus. It opens the toolbar settings through [Chrome's popup API](https://developer.chrome.com/docs/extensions/reference/api/action#method-openPopup). Older builds use a small settings window targeting the originating tab.
+The floating button is visible by default on eligible top-level HTTP(S) HTML documents. It is independent of language detection, pausing and automatic formatting. The 42 px circle and centered glyph slide together, leaving 21 px in view until hover or keyboard focus. It opens the toolbar settings through [Chrome's popup API](https://developer.chrome.com/docs/extensions/reference/api/action#method-openPopup). Older builds use a small settings window targeting the originating tab.
 
 The button position and page dismissal live in the document until reload. A session dismissal sets a single `hideLauncher` flag in [Chrome session storage](https://developer.chrome.com/docs/extensions/reference/api/storage#property-session). Chrome clears this store on browser restart or when the extension is reloaded, disabled or updated. The worker broadcasts the visibility flag to open tabs. Hiding on all pages sets `showLauncher` to false in local extension storage. The toolbar can restore the button in each case. No URL list is needed.
 
@@ -52,7 +56,7 @@ The [Base UI Select](https://base-ui.com/react/components/select) widget is buil
 
 On macOS with permission to post events, add `BOLDLET_NATIVE_KEYS=1` to the browser suite to send a real Option+R only to the test browser. This optional check needs Swift and Chrome for Testing. The default suite checks the registered shortcut and invokes its handler directly.
 
-To exercise an unpacked upgrade, extract 0.3.0, 0.4.0 or 0.5.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. Four launches with the same profile and extension ID cover installation, update and two restarts. The test checks the new worker, shortcut, stored contrast, site pauses, connected speech, session dismissal and persistent dismissal. The 0.6.0 worker has its own entry point because a closed-browser update over the same directory can keep running a previous script.
+To exercise an unpacked upgrade, extract 0.3.0, 0.4.0, 0.5.0 or 0.6.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. Four launches with the same profile and extension ID cover installation, update and two restarts. The test checks the new worker, shortcut, stored contrast, site pauses, connected speech, session dismissal and persistent dismissal. The 0.6.0 worker has its own entry point because a closed-browser update over the same directory can keep running a previous script.
 
 ## Check performance
 
@@ -65,9 +69,24 @@ BOLDLET_UNIQUE=1 BOLDLET_TOGGLE=1 node tests/performance.mjs
 BOLDLET_UNIQUE=1 BOLDLET_LINKS=1 BOLDLET_DENSE=1 node tests/performance.mjs
 ```
 
-Use `BOLDLET_DIR` to select a build. `BOLDLET_LINKS=1` starts with hints enabled. `BOLDLET_TOGGLE=1` first loads the index midway through the test. Run one browser at a time. Compare several runs of the same fixture on the same machine.
+Use `BOLDLET_DIR` to select a build. `BOLDLET_LINKS=1` starts with hints enabled. `BOLDLET_TOGGLE=1` sets 80% contrast and switches speech on and off directly after the initial emphasis pass. Use it with hints initially off. Run one browser at a time. Compare several runs of the same fixture on the same machine.
 
 Times include the browser and test automation through observation of the final DOM state. Frame gaps and tasks of at least 50 ms are reported separately. Mutation counts cover changes to children and text, excluding style attributes. These observations measure the extension on synthetic text. They cannot predict human reading speed.
+
+### Switching connected speech in 0.7.0
+
+[Raw measurements](performance-0.7.0.csv) cover the unpacked 0.6.0 and 0.7.0 ZIPs on macOS with Chrome for Testing 151.0.7922.34. Each column shows the median of five fresh profiles, alternating which version ran first. Both used 420 paragraphs with `BOLDLET_UNIQUE=1 BOLDLET_TOGGLE=1`, Phrases, Balanced and 80% contrast. Enabling speech includes the first dictionary load.
+
+| Measurement | 0.6.0 on | 0.7.0 on | 0.6.0 off | 0.7.0 off |
+| --- | ---: | ---: | ---: | ---: |
+| Elapsed time (ms) | 117 | 60 | 33 | 28 |
+| Frames missing emphasis | 13 | 0 | 3 | 0 |
+| Child or text changes | 1,680 | 420 | 1,680 | 420 |
+| Maximum gap between frames (ms) | 10 | 10 | 9 | 9 |
+
+At each animation frame the test checks the first and last paragraphs for emphasis. A frame counts once if either paragraph has lost all its marks. This measures DOM continuity at those two positions. It cannot detect every rendering artifact or measure the reader’s perception. All five 0.7.0 runs kept both probes marked. Neither build recorded a 50 ms long task during the switches.
+
+A separate single run with the same text in 14 dense paragraphs also kept both probes marked in 0.7.0. Switching on took 46 ms versus 84 ms in 0.6.0. Switching off took 20 ms versus 18 ms.
 
 ### 0.6.0 compared with 0.5.0
 
@@ -124,7 +143,16 @@ The content script reads `vendor/sounds.json` directly with credentials omitted 
 - For an ordinary HTTP test page, start `python3 -m http.server 8080 --bind 127.0.0.1` from the repository root and open [the comparison fixture](http://127.0.0.1:8080/demo/). The first passage is deliberately excluded from formatting.
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
 
-After changing controls, inspect both locale captures in white, ivory and dark. Chrome’s own installation toolbar has light and dark variants. To capture the dark toolbar, repeat `BOLDLET_DARK_INSTALL=1 BOLDLET_FRESH=1 node --test --test-name-pattern='loads the unpacked extension' tests/browser.spec.js` with each `BOLDLET_LOCALE`. Copy the matching `action-`, `reader-` and `install-` PNGs to [`extension/guide/`](../extension/guide/) using the filenames listed in [the site build](../scripts/site.mjs). The `launcher` images are language-independent. Use one copy per paper without the locale suffix. The `styles-` PNGs and `reading.png` belong in this directory. Rebuild and retest the site and ZIP after replacing screenshots.
+Run `npm run capture:guide` after changing the controls. It uses isolated Chrome profiles and a local article to capture the actual popup, reader, launcher and installation screen at 2× resolution. Review both languages and all papers in `output/guide/`. The three `docked` images are inspection copies. Copy only the guide assets into the extension, then rebuild the site and ZIP.
+
+```sh
+cp output/guide/action*.png output/guide/excerpt*.png output/guide/launcher*.png output/guide/reader*.png output/guide/install*.png extension/guide/
+npm test
+npm run test:site
+npm run package
+```
+
+The installation screenshots ship only in the static site. The browser suite in `output/playwright/` also produces diagnostic screenshots at its own device scale. Keep those separate from the 2× guide assets.
 
 For the README menu screenshots, copy `scope-en-US.png` and `scope-zh-CN.png` from the browser output to `docs/hide-en-US.png` and `docs/hide-zh-CN.png`.
 
