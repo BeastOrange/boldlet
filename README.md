@@ -19,17 +19,26 @@ To update, put the new files in the same folder, click **Reload** on the extensi
 Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much attention, try **Words**. For a cue inside a word, try **Word starts**. The weight setting changes the strength of the marks without picking new words.
 
 - **Show original** changes the [toolbar preview](extension/guide/action-en-US.png). The top switch changes supported pages in all tabs. **Pause here** applies to the current hostname.
-- **Getting started → Compare styles** gives you four different 94-word passages in random order. Rate your comfort and answer two questions per passage. At the end, compare understanding and time before applying a style.
+- **Getting started → Compare styles** pairs four short passages with four styles. Choose **Comfortable**, **Neutral** or **Tiring** after each one. See the same sentence in all four styles alongside your impressions, then choose one to apply.
 - **Open reader → Appearance** lets you set the typeface, size, line height, letter spacing, word spacing and background. Turn off emphasis to keep the layout alone.
 - To practise a word or phrase, select up to five words in the reader, choose **Hide in article** and recall the missing text. **Reveal** shows matching occurrences. **Done** clears the exercise.
 
-![The reader shows an English story beside the appearance controls.](extension/guide/reader-en-US.png)
+### Language and appearance
+
+Use **中文 / EN** to change the interface language. The article stays in English. Choose the sun for light, the moon for dark or the monitor to follow your system. New installations follow the system by default.
+
+Choose white or [ivory](extension/guide/reader-cream-en-US.png) under **Background** to set the light theme. Switching back from dark restores your choice. The theme covers the entire reader and other boldlet screens. Websites keep their own colors.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="extension/guide/reader-night-en-US.png">
+  <img src="extension/guide/reader-en-US.png" alt="An English story in the reader beside the appearance controls.">
+</picture>
 
 ## Scope and privacy
 
 boldlet works on English text in the main document of ordinary HTTP and HTTPS pages in desktop Chromium browsers. It skips forms, editable text, code and navigation. Language detection and phrase boundaries can be wrong, particularly on mixed-language pages or text split across links. The reader extracts text from articles. Browser pages, built-in PDF viewers, images and frames are outside its scope.
 
-Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. Article text, selections and trial results stay in memory. No account, analytics or remote model is involved.
+Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. The separate demo remembers its own language and theme locally. Article text, selections and reading impressions stay in memory. No account, analytics or remote model is involved.
 
 Performance varies by reader and text. A short comparison helps you pick a layout. It cannot show a lasting gain in speed, understanding or recall. See the [evidence and design decisions](docs/research.md) or [run the checks](docs/development.md).
 
