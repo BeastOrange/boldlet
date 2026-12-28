@@ -1,9 +1,9 @@
 // Keep the unpacked folder usable without npm or a build at install time.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as radix from "@radix-ui/colors";
 
 mkdirSync("extension/vendor", { recursive: true });
-const read = name => readFileSync("node_modules/" + name, "utf8").replace(/\r\n/g, "\n").trimEnd();
+const read = name => readFileSync("node_modules/" + name, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
 const save = (name, body) => writeFileSync("extension/vendor/" + name, body + "\n");
 save("readability.js", read("@mozilla/readability/Readability.js"));
 const hyphen = read("hyphen/hyphen.js");
@@ -20,7 +20,9 @@ const colors = ["gray", "grayDark", "sand", "amber", "blue", "red", "orange", "b
 const tokens = colors.flatMap(group => Object.entries(radix[group]).map(([key, value]) =>
   "  --" + key.replace(/[a-z]+/, group).replace(/(\d+)/, "-$1").replace("grayDark", "night") + ": " + value + ";"));
 save("colors.css", ["/* Radix Colors 3.0, opaque sRGB steps */", ":root {", "  --white: #ffffff;", ...tokens, "}"].join("\n"));
+copyFileSync("node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2", "extension/vendor/newsreader.woff2");
 save("NOTICE.txt", [
+  "Newsreader", read("@fontsource-variable/newsreader/LICENSE"),
   "Mozilla Readability 0.6.0", read("@mozilla/readability/LICENSE.md"), read("playwright/LICENSE"),
   "Hyphen 1.14.1 and US English patterns", read("hyphen/LICENSE"),
   "Radix Colors 3.0", read("@radix-ui/colors/LICENSE"),
