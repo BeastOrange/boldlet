@@ -16,6 +16,7 @@
     "vendor": "node scripts/vendor.mjs",
     "icons": "node scripts/icons.mjs",
     "site": "node scripts/site.mjs",
+    "capture:guide": "node scripts/capture.mjs",
     "test:site": "npm run site && node tests/site.mjs"
   },
   "devDependencies": {
