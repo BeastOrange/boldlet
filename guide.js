@@ -8,13 +8,13 @@ const steps = [
     alt: ["Chrome extension settings with Developer mode and Load unpacked", "Chrome 中的开发者模式与加载按钮"] },
   { id: "action", label: ["Emphasis","加粗"],
     title: ["Start with an article","打开一篇英文文章"],
-    body: ["Refresh the article and open boldlet from Chrome’s extensions menu. Choose a lighter or stronger setting. Use the top switch to compare the page with the original.",
-      "刷新文章页，从 Chrome 扩展程序菜单打开 boldlet。选择适合你的加粗密度，用右上角开关对照网页原文。"],
-    alt: ["The boldlet toolbar popup with three emphasis settings and Open reader", "加粗密度、短词开关和打开阅读器按钮"] },
+    body: ["Refresh the article and open boldlet from Chrome’s extensions menu. Choose Phrases, Words or Word starts. Toggle the top switch to compare with the original.",
+      "刷新文章页，从 Chrome 扩展程序菜单打开 boldlet。选择「词组」「整词」或「词首」，用右上角的开关对照原文。"],
+    alt: ["The boldlet toolbar popup with three emphasis settings and Open reader", "加粗位置、加粗程度和打开阅读器按钮"] },
   { id: "reader", label: ["Reader","阅读器"],
     title: ["Set the page to your liking","调整阅读版式"],
-    body: ["Choose Open reader, then Appearance. Set the typeface, size, spacing and background. Turn off emphasis to keep just the layout. Close the reader to return to your article.",
-      "点击「打开阅读器」，再点右上角的「排版」，调整字体、字号、间距和背景。关闭词首加粗即可只保留排版。关闭阅读器可返回原文。"],
+    body: ["Choose Open reader, then Appearance. Set the typeface, size, spacing and background. To practise a word or phrase, select it and choose Hide in article. Reveal it when you’re ready.",
+      "点击「打开阅读器」，再点右上角的「排版」，调整字体、字号、间距和背景。想练习某个词或短语，选中后点「在文中遮住」，回想后再点「显示答案」。"],
     alt: ["The article beside type, spacing and background controls", "独立阅读器的正文与排版面板"] },
 ].slice(installed ? 1 : 0);
 let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
@@ -24,10 +24,13 @@ function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = local(["Getting started", "使用指南"]) + " | boldlet";
   $("#lang").textContent = zh ? "English" : "简体中文";
-  const home = installed ? "reader.html?sample" : "./?lang=" + (zh ? "zh" : "en");
+  const home = installed ? "reader.html?sample" : "./index.html?lang=" + (zh ? "zh" : "en");
   $(".brand").href = home;
   const index = Math.max(0, steps.findIndex(s => "#" + s.id === location.hash));
   const step = steps[index];
+  $("#compare-styles").textContent = local(["Compare styles", "试读对比"]);
+  $("#compare-styles").href = "compare.html?lang=" + (zh ? "zh" : "en");
+  $("#compare-styles").hidden = step.id === "install";
   $("nav").setAttribute("aria-label", local(["Steps", "步骤"]));
   $("nav").replaceChildren(...steps.map((item, i) => {
     const a = document.createElement("a");

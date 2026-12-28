@@ -1,6 +1,5 @@
 .controls { font-weight: 500; font-size: 14px; }
 .controls .segment { margin-top: 10px; }
-.controls .small { margin-top: 6px; font-weight: 400; color: var(--muted); }
 .controls :disabled + span, .controls label:has(:disabled) { cursor: default; color: var(--muted); }
 .controls .font-line { margin-top: 12px; padding-top: 18px; border-top: var(--hair); }
 .controls select { border: .5px solid var(--edge); background: var(--paper); height: 34px; padding-inline: 9px; min-width: 130px; border-radius: 6px; }
@@ -41,3 +40,18 @@
 @media(forced-colors:active) {
   .controls .paper-line input, .controls input[type=range] { appearance: auto; }
 }
+
+/* Temporary practice marks are painted over the same glyphs, without reflow. */
+::highlight(boldlet-hidden) {
+  background-color: var(--rule); color: var(--rule); -webkit-text-stroke-color: var(--rule);
+}
+::highlight(boldlet-shown) {
+  background-color: var(--amber-4); color: var(--gray-12); -webkit-text-stroke-color: var(--gray-12);
+}
+.recall {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 3;
+  background: var(--paper); color: var(--ink); border: var(--hair); border-radius: 12px;
+  display: flex; align-items: center; padding: 5px;
+}
+.recall.above { top: 80px; bottom: auto; }
+.recall button:last-child { min-height: 38px; padding-inline: 16px; }

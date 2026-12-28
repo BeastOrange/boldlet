@@ -8,14 +8,14 @@ globalThis.BoldletType = (() => {
   };
   const defaults = {
     font: "Newsreader", size: 22, line: 1.6, letters: 0, words: 0,
-    paper: "white", emphasis: true, strength: "balanced", shortWords: false,
+    paper: "white", emphasis: true, mode: Boldlet.defaults.mode, strength: Boldlet.defaults.strength,
   };
   const numbers = {
     size: [16, 32, 1, "px"], line: [1.3, 2.1, .05, ""],
     letters: [0, .08, .01, "em"], words: [0, .32, .02, "em"],
   };
   const papers = ["white", "cream", "night"];
-  const strengths = ["light", "balanced", "strong"];
+  const { modes, strengths } = Boldlet;
   function validate(values = {}) {
     const data = { ...defaults };
     if (!values || typeof values !== "object") return data;
@@ -25,9 +25,8 @@ globalThis.BoldletType = (() => {
     if (Object.hasOwn(fonts, values.font)) data.font = values.font;
     if (papers.includes(values.paper)) data.paper = values.paper;
     if (strengths.includes(values.strength)) data.strength = values.strength;
-    for (const key of ["emphasis", "shortWords"]) {
-      if (typeof values[key] === "boolean") data[key] = values[key];
-    }
+    if (modes.includes(values.mode)) data.mode = values.mode;
+    if (typeof values.emphasis === "boolean") data.emphasis = values.emphasis;
     return data;
   }
 
@@ -41,12 +40,12 @@ globalThis.BoldletType = (() => {
   }
 
   const labels = {
-    emphasis: ["Emphasis","词首加粗"], light: ["Light","轻度"], balanced: ["Balanced","适中"],
+    emphasis: ["Emphasis","加粗"], light: ["Light","轻度"], balanced: ["Balanced","适中"],
     strong: ["Strong","较强"], font: ["Typeface","字体"], size: ["Text size","字号"],
     line: ["Line height","行距"], letters: ["Letter spacing","字距"], words: ["Word spacing","词距"],
     paper: ["Background","背景"], white: ["White","白色"], cream: ["Ivory","米色"], night: ["Night","深色"],
-    reset: ["Reset","恢复默认"], system: ["System","系统字体"], density: ["Density","加粗密度"],
-    shortWords: ["Include short words","包含短词"],
+    reset: ["Reset","恢复默认"], system: ["System","系统字体"], weight: ["Weight","加粗程度"],
+    groups: ["Phrases","词组"], wordsMode: ["Words","整词"], starts: ["Word starts","词首"],
   };
 
   function controls(root, { zh, initial, change, reset = defaults }) {
@@ -55,10 +54,12 @@ globalThis.BoldletType = (() => {
     // All markup here is built from the static labels above, never from the article.
     root.innerHTML = `
       <label class="switch between">${t("emphasis")}<input id="emphasis-toggle" type="checkbox" name="emphasis" role="switch"></label>
-      <fieldset aria-label="${t("density")}" class="segment">
+      <fieldset aria-label="${t("emphasis")}" class="segment">
+        ${modes.map(key => `<label><input type="radio" name="mode" value="${key}"><span>${t(key === "words" ? "wordsMode" : key)}</span></label>`).join("")}
+      </fieldset>
+      <fieldset aria-label="${t("weight")}" class="segment">
         ${strengths.map(key => `<label><input type="radio" name="strength" value="${key}"><span>${t(key)}</span></label>`).join("")}
       </fieldset>
-      <label class="switch between small">${t("shortWords")}<input type="checkbox" name="shortWords" role="switch"></label>
       <label class="font-line between">${t("font")}
         <select name="font">${Object.keys(fonts).map(key => `<option value="${key}">${key === "System" ? t("system") : key}</option>`).join("")}</select>
       </label>
@@ -84,7 +85,7 @@ globalThis.BoldletType = (() => {
         if (input.type === "checkbox") input.checked = value;
         else if (input.type === "radio") input.checked = input.value === value;
         else input.value = value;
-        if (key === "shortWords" || key === "strength") input.disabled = !data.emphasis;
+        if (key === "mode" || key === "strength") input.disabled = !data.emphasis;
         if (input.type === "range") {
           const unit = numbers[key][3];
           input.parentElement.querySelector("output").value = Number(value.toFixed(2)) + (unit ? "\u2009" + unit : "");
