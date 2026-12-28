@@ -166,8 +166,9 @@ try {
   await $("#get").click();
   await $("#download").waitFor();
   assert.ok((await $("#download").getAttribute("href")).includes("/boldlet/releases"));
-  for (const screen of ["install","action","reader"]) {
-    await page.waitForFunction(id=>document.querySelector("img")?.src.includes(id+"-zh-CN"),screen);
+  for (const screen of ["install","action","launcher","reader"]) {
+    const filename = screen === "launcher" ? "launcher.png" : screen + "-zh-CN.png";
+    await page.waitForFunction(filename=>document.querySelector("img")?.src.endsWith(filename),filename);
     await $("img").evaluate(img=>img.decode());
     assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth));
     await $("#next").click();

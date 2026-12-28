@@ -22,6 +22,7 @@ files = {
         "install", "install-night", "action", "action-cream", "action-night",
         "reader", "reader-cream", "reader-night",
     ) for locale in ("en-US", "zh-CN")),
+    *(f"guide/launcher{paper}.png" for paper in ("", "-cream", "-night")),
     "ui.css", "display.js", "recall.js", "type.js", "type.css", "reader.html", "view.css", "view.js",
     "vendor/font-select.js", "vendor/colors.css", "vendor/newsreader.woff2", "vendor/NOTICE.txt", "vendor/sounds.json",
     *manifest["icons"].values(),

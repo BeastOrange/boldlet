@@ -19,4 +19,8 @@ img { max-width: 100%; height: auto; border: var(--hair); display: block; }
   header { min-height: 65px; }
   h1 { max-width: 16em; }
 }
-@media (max-width: 420px) { nav a { gap: 5px; } nav { gap: 12px; } }
+@media (max-width: 520px) {
+  nav { gap: 8px; justify-content: space-between; }
+  nav a { font-size: 12px; }
+  nav a span { display: none; }
+}

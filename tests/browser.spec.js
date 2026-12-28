@@ -615,13 +615,18 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   }
   guide.setDefaultTimeout(4000);
   await guide.setViewportSize({width: 1280, height: 820});
-  assert.equal(await guide.locator("nav a").count(),2);
+  assert.equal(await guide.locator("nav a").count(),3);
   await guide.locator("img").evaluate(img => img.decode());
   assert.equal(await guide.locator("img").evaluate(img => img.naturalWidth),352);
   await guide.screenshot({path:output+"/guide.png"});
   const first = await guide.locator("h1").textContent();
   await guide.locator("[data-lang][aria-pressed=false]").click();
   assert.notEqual(await guide.locator("h1").textContent(),first);
+  await guide.locator("#next").click();
+  await guide.waitForURL("**#launcher");
+  await guide.locator("img").evaluate(img => img.decode());
+  assert.equal(await guide.locator("img").evaluate(img => img.naturalWidth),760);
+  assert.match(await guide.locator(".copy p").innerText(),/Option\+R.*Alt\+R/);
   await guide.locator("#next").click();
   await guide.waitForURL("**#reader");
   await guide.locator("img").evaluate(img => img.decode());

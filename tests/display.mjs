@@ -136,6 +136,8 @@ export async function checkDemoDisplay(page, output, wordLines) {
     assert.equal(await $("img").getAttribute("src"), "guide/" + file + ".png");
   };
   await photo("action-night-zh-CN");
+  await $("nav a[href='#launcher']").click();
+  await photo("launcher-night");
   await $("nav a[href='#reader']").click();
   await page.waitForURL("**#reader");
   await photo("reader-night-zh-CN");
@@ -143,6 +145,8 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await photo("reader-cream-zh-CN");
   await $("[data-lang=en]").click();
   await photo("reader-cream-en-US");
+  await $("nav a[href='#launcher']").click();
+  await photo("launcher-cream");
   await $("nav a[href='#install']").click();
   await page.waitForURL("**#install");
   await photo("install-en-US");

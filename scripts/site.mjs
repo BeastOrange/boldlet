@@ -27,6 +27,10 @@ for (const screen of [
     copyFileSync("extension/" + png, dest + "/" + png);
   }
 }
+for (const paper of ["","-cream","-night"]) {
+  const png = "guide/launcher" + paper + ".png";
+  copyFileSync("extension/" + png, dest + "/" + png);
+}
 copyFileSync("LICENSE", dest + "/LICENSE.txt");
 const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");
 writeFileSync(dest + "/NOTICE.txt", licenses.split("Mozilla Readability")[0] +
