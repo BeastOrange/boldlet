@@ -9,7 +9,7 @@ globalThis.BoldletUI = (() => {
   const key = "boldlet.display";
   const themes = ["light", "dark", "system"];
   let state = defaults;
-  let tools, onLanguage, transition;
+  let tools, onLanguage, onPaper, transition;
 
   function validate(input) {
     return {
@@ -39,12 +39,14 @@ globalThis.BoldletUI = (() => {
   }
 
   function paint() {
+    const changed = root.dataset.paper !== paper();
     root.dataset.paper = paper();
     if (!tools) return;
     for (const button of tools.querySelectorAll("[data-theme]")) {
       button.setAttribute("aria-pressed", String(button.dataset.theme === state.theme));
     }
     for (const input of document.querySelectorAll("input[name=paper]")) input.checked = input.value === paper();
+    if (changed) return onPaper?.();
   }
 
   function repaint(animate) {
@@ -129,9 +131,10 @@ globalThis.BoldletUI = (() => {
     system.addEventListener("change", () => { if (state.theme === "system") repaint(true); });
   }
 
-  function mount(render) {
+  function mount(render, paperChanged) {
     tools = document.querySelector(".display-tools");
     onLanguage = render;
+    onPaper = paperChanged;
     tools.innerHTML = `
       <div role="group" class="picker">
         <button type="button" data-lang="zh" lang="zh-CN" aria-label="简体中文" title="简体中文">中文</button>

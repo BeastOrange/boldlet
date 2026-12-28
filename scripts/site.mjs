@@ -13,7 +13,10 @@ for (const file of ["index.html", "site.css", "site.js"]) copyFileSync("web/" + 
 for (const file of ["ui.css","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
-for (const screen of ["install","action","reader"]) {
+for (const screen of [
+  "install", "install-night", "action", "action-cream", "action-night",
+  "reader", "reader-cream", "reader-night",
+]) {
   for (const locale of ["en-US","zh-CN"]) {
     const png = `guide/${screen}-${locale}.png`;
     copyFileSync("extension/" + png, dest + "/" + png);

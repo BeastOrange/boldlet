@@ -107,6 +107,26 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await $("#guide").click();
   await checkPaper(page, "night", "dark");
   assert.equal(await $("html").getAttribute("lang"), "zh-CN");
+  const photo = async file => {
+    await $("img").evaluate(image => image.decode());
+    assert.equal(await $("img").getAttribute("src"), "guide/" + file + ".png");
+  };
+  await photo("action-night-zh-CN");
+  await $("nav a[href='#reader']").click();
+  await page.waitForURL("**#reader");
+  await photo("reader-night-zh-CN");
+  await theme("light");
+  await photo("reader-cream-zh-CN");
+  await $("[data-lang=en]").click();
+  await photo("reader-cream-en-US");
+  await $("nav a[href='#install']").click();
+  await page.waitForURL("**#install");
+  await photo("install-en-US");
+  await theme("dark");
+  await photo("install-night-en-US");
+  await $("#next").click();
+  await page.waitForURL("**#action");
+  await photo("action-night-en-US");
   await $("#compare-styles").click();
   await checkPaper(page, "night", "dark");
   await $(".ratings").waitFor();
@@ -114,7 +134,6 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await checkPaper(page, "cream", "light");
   await $("#back").click();
   await checkPaper(page, "cream", "light");
-  await $("[data-lang=en]").click();
   await $(".reset").click();
   await checkPaper(page, "white", "system");
   await page.setViewportSize({width:1440,height:960});

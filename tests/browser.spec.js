@@ -49,6 +49,7 @@ before(async () => {
   process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
   await mkdir(output, { recursive: true });
   const mac = process.platform === "darwin";
+  const nightInstall = Boolean(process.env.BOLDLET_DARK_INSTALL);
   const chrome = process.env.CHROMIUM_PATH || chromium.executablePath();
   const profile = process.env.BOLDLET_FRESH ? "install-" + Date.now() : "profile";
   browser = await chromium.launchPersistentContext(resolve(output, profile), {
@@ -56,18 +57,23 @@ before(async () => {
     executablePath: mac ? resolve("tests/chromium-macos.sh") : chrome,
     ignoreDefaultArgs: mac ? ["about:blank"] : [],
     env: { ...process.env, BOLDLET_CHROME: chrome, BOLDLET_APPLE_LANGUAGE: locale === "zh-CN" ? "zh-Hans" : "en" },
-    locale, args: ["--lang=" + locale, "--disable-extensions-except=" + extension, "--load-extension=" + extension],
+    locale, args: [...(nightInstall ? ["--force-dark-mode"] : []), "--lang=" + locale, "--disable-extensions-except=" + extension, "--load-extension=" + extension],
   });
   console.log("Testing", browser.browser()?.version(), extension);
   controls = await browser.newPage();
   controls.setDefaultTimeout(5000);
+  await controls.emulateMedia({colorScheme:nightInstall ? "dark" : "light"});
   await controls.goto("chrome://extensions/");
   await controls.setViewportSize({width: 1120, height: 720});
   const dev = controls.locator("extensions-toolbar #devMode");
   if (await dev.getAttribute("aria-pressed") !== "true" &&
       !await controls.locator("extensions-toolbar #loadUnpacked").isVisible()) await dev.click();
   await controls.locator("extensions-toolbar #loadUnpacked").waitFor();
-  await controls.locator("extensions-toolbar").screenshot({ path: output + "/install-" + locale + ".png", animations: "disabled" });
+  await controls.evaluate(() => document.fonts.ready);
+  const suffix = nightInstall ? "-night" : "";
+  await controls.locator("extensions-toolbar").screenshot({
+    path: output + "/install" + suffix + "-" + locale + ".png", animations: "disabled",
+  });
   const id = await controls.locator("extensions-item").filter({ hasText: /boldlet/i }).getAttribute("id");
   origin = "chrome-extension://" + id;
   await controls.goto(origin + "/manifest.json");
@@ -195,7 +201,15 @@ test("open the real popup, compare the sample, then pause and resume this host",
     document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight));
   await popup.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await checkPaper(popup, "night", "system");
-  await popup.screenshot({ path: output + "/dark-" + locale + ".png" });
+  await popup.locator("[data-theme=dark]").click();
+  await checkPaper(popup, "night", "dark");
+  await popup.screenshot({ path: output + "/action-night-" + locale + ".png" });
+  const language = locale === "zh-CN" ? "zh" : "en";
+  await save({displayPrefs:{language, theme:"light", light:"cream"}});
+  await checkPaper(popup, "cream", "light");
+  await popup.screenshot({ path: output + "/action-cream-" + locale + ".png" });
+  await save({displayPrefs:{language, theme:"system", light:"white"}});
+  await checkPaper(popup, "night", "system");
   await popup.locator("[data-lang][aria-pressed=false]").click();
   assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "Preview" : "阅读预览");
   await popup.locator("[data-lang][aria-pressed=false]").click();
@@ -432,6 +446,16 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("#adjust").click();
   await view.evaluate(() => document.fonts.ready);
   await view.screenshot({path: output + "/reader-" + locale + ".png"});
+  await view.emulateMedia({reducedMotion:"reduce"});
+  for (const swatch of ["cream", "night"]) {
+    await view.locator("[name=paper][value=" + swatch + "]").click();
+    await checkPaper(view, swatch, swatch === "night" ? "dark" : "light");
+    await view.screenshot({path: output + "/reader-" + swatch + "-" + locale + ".png"});
+  }
+  await view.locator("[name=paper][value=white]").click();
+  await view.locator("[data-theme=system]").click();
+  await checkPaper(view, "white", "system");
+  await view.emulateMedia({reducedMotion:"no-preference"});
   await view.locator("[name=font]").selectOption("Georgia");
   for (const name of ["size","line","letters","words"]) await view.locator("[name=" + name + "]").press("ArrowRight");
   await view.locator("[value=cream]").click();
@@ -519,7 +543,7 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     assert.equal(await first.locator("select").inputValue(),"Georgia");
     assert.equal(await first.locator("[name=size]").inputValue(),"23");
     assert.equal(await first.locator(".prose").innerText(), text);
-    await first.screenshot({path:output+"/reader-night-" + expected + ".png"});
+    await first.screenshot({path:output+"/reader-sync-" + expected + ".png"});
     await first.locator("[data-theme=system]").click();
     await checkPaper(guide,"night","system");
     await first.emulateMedia({colorScheme:"light"});
