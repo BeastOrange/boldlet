@@ -4,7 +4,22 @@ globalThis.BoldletContrast = (() => {
   const initial = 50;
   const normalize = value => Number.isFinite(value) && value >= 0 && value <= 100
     ? Math.round(value) : initial;
-  const rgb = color => /^rgb\(\d+, \d+, \d+\)$/.test(color) ? color.match(/\d+/g).map(Number) : null;
+  let swatch;
+  function rgb(color) {
+    if (/^rgb\(\d+, \d+, \d+\)$/.test(color)) return color.match(/\d+/g).map(Number);
+    // Modern stylesheets can compute to OKLCH, Lab or Display P3. Ask the
+    // engine for a single solid sRGB swatch, without reading page pixels.
+    if (!/^(?:oklch|oklab|lab|lch|color)\(/.test(color)) return null;
+    try {
+      swatch ??= new OffscreenCanvas(1,1).getContext("2d",{willReadFrequently:true});
+      swatch.globalCompositeOperation = "copy";
+      swatch.fillStyle = "transparent";
+      swatch.fillStyle = color;
+      swatch.fillRect(0,0,1,1);
+      const [r,g,b,a] = swatch.getImageData(0,0,1,1).data;
+      return a === 255 ? [r,g,b] : null;
+    } catch { return null; }
+  }
   const mix = (a,b,t) => a.map((v,i) => Math.round(v + (b[i]-v) * t));
   function luminance(channels) {
     return channels.reduce((total, value, i) => {

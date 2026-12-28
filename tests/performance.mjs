@@ -18,6 +18,7 @@ try {
   await tab.goto("chrome://extensions/");
   const id = await tab.locator("extensions-item").filter({hasText:/boldlet/i}).getAttribute("id");
   await tab.goto("chrome-extension://" + id + "/manifest.json");
+  const contrast = await tab.evaluate(()=>chrome.runtime.getManifest().content_scripts[0].js.includes("contrast.js"));
   const set = prefs => tab.evaluate(prefs => chrome.storage.local.set(prefs), prefs);
   const page = await browser.newPage();
   const dense = process.env.BOLDLET_DENSE === "1";
@@ -93,6 +94,16 @@ try {
     window.initialStroke = window.stroke();
   });
   await measure("weight",()=>set({strength:"strong"}), () => window.stroke() > window.initialStroke);
+  if (contrast) {
+    await measure("contrast",()=>set({contrast:100}), () =>
+      getComputedStyle(document.querySelector("main p:last-child [data-boldlet]")).color === "rgb(100, 100, 100)");
+    assert.equal(times.contrast.mutations,0);
+    assert.equal(await page.evaluate(()=>document.querySelector("main").textContent === window.raw),true);
+    await set({contrast:50});
+    await page.waitForFunction(()=>getComputedStyle(document.querySelector("main p:last-child [data-boldlet]"))
+      .color==="rgb(72, 72, 72)");
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  }
   await measure("words",()=>set({mode:"words"}), () =>
     document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));

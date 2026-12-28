@@ -29,11 +29,13 @@ export async function checkPageInk({browser, controls, save, output, origin}) {
         a {color:rgb(15,70,140)}
         #colored {color:rgb(14,100,172)}
         #photo {background:linear-gradient(white,#eee)}
+        #modern {color:oklch(98% 0.002 240);background:color(srgb .086 .086 .114)}
       </style>
       <article>
         <section><p id="day">${text}</p><div class="night"><p id="night">${text}</p></div></section>
         <p id="link"><a href="#target">${text}</a></p>
         <p id="colored">${text}</p><p id="photo">${text}</p>
+        <p id="modern">${text}</p>
         <p id="mixed">中文内容。${text} Bonjour le monde.</p>
         <p id="foreign" lang="fr">Bonjour le monde.</p><code>${text}</code>
       </article>`);
@@ -63,6 +65,7 @@ export async function checkPageInk({browser, controls, save, output, origin}) {
     await wait("day",light[0]);
     assert.deepEqual(await colors("day"),light);
     assert.deepEqual(await colors("night"),dark);
+    assert.deepEqual(await colors("modern"),dark);
     assert.deepEqual(await colors("link"),Array(2).fill("rgb(15, 70, 140)"));
     assert.deepEqual(await colors("colored"),Array(2).fill("rgb(14, 100, 172)"));
     for (const id of ["mixed","photo"]) assert.deepEqual(await colors(id),original);
@@ -70,6 +73,17 @@ export async function checkPageInk({browser, controls, save, output, origin}) {
     assert.deepEqual(await geometry(),start);
     assert.deepEqual(await tab.evaluate(()=>[mark.isConnected,writes]),[true,0]);
     await tab.locator("section").screenshot({path:output+"/page-high.png"});
+    const thumb = await slider.boundingBox();
+    const y = thumb.y + thumb.height/2;
+    await popup.mouse.move(thumb.x+thumb.width-7,y);
+    await popup.mouse.down();
+    await popup.mouse.move(thumb.x+7,y,{steps:14});
+    await popup.mouse.move(thumb.x+thumb.width-7,y,{steps:18});
+    await popup.mouse.up();
+    await wait("day",light[0]);
+    assert.equal(await slider.inputValue(),"100");
+    assert.equal(await controls.evaluate(async()=>(await chrome.storage.local.get("contrast")).contrast),100);
+    assert.deepEqual(await tab.evaluate(()=>[mark.isConnected,writes]),[true,0]);
     await popup.close();
     await tab.locator("#day").evaluate(p=>p.classList.add("night"));
     await wait("day",dark[0]);

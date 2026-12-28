@@ -6,7 +6,7 @@ globalThis.createBoldletPageInk = initial => {
   const forced = matchMedia("(forced-colors: active), (prefers-contrast: more)");
   const system = matchMedia("(prefers-color-scheme: dark)");
   const ramps = new Map();
-  const pages = new Set();
+  const groups = new Set();
   let value = BoldletContrast.normalize(initial);
   let frame;
 
@@ -37,7 +37,7 @@ globalThis.createBoldletPageInk = initial => {
     };
   }
 
-  const styles = new Map();
+  let styles = new WeakMap();
   function paint(group) {
     const {ramp, left, right} = group;
     let css = original;
@@ -56,22 +56,23 @@ globalThis.createBoldletPageInk = initial => {
   function refresh() {
     frame = 0;
     const read = sample();
-    for (const group of pages) {
+    for (const group of groups) {
       const parent = group.anchor.parentElement;
       group.ramp = !group.mixed && parent && read(parent);
     }
-    for (const group of pages) paint(group);
+    for (const group of groups) paint(group);
   }
   function schedule() {
-    if (!frame && pages.size) frame = requestAnimationFrame(refresh);
+    if (!frame && groups.size) frame = requestAnimationFrame(refresh);
   }
   function onLoad(event) {
     if (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet") schedule();
   }
   function afterTransition(event) {
-    if (["color","background-color"].includes(event.propertyName) && event.target.querySelector("[data-boldlet]")) schedule();
+    if (["color","background-color"].includes(event.propertyName) && event.target.querySelector?.("[data-boldlet]")) schedule();
   }
   const themes = new MutationObserver(records => {
+    if (!groups.size || frame) return;
     for (const {target} of records) {
       if (target === document.head || document.head?.contains(target) ||
           (!target.hasAttribute("data-boldlet") && target.childElementCount && target.querySelector("[data-boldlet]"))) {
@@ -92,14 +93,14 @@ globalThis.createBoldletPageInk = initial => {
 
   return {
     sample,
-    add(group) { pages.add(group); paint(group); },
-    remove(group) { pages.delete(group); },
+    add(group) { groups.add(group); paint(group); },
+    remove(group) { groups.delete(group); },
     set(next) {
       const level = BoldletContrast.normalize(next);
       if (value === level) return;
       value = level;
-      styles.clear();
-      for (const group of pages) paint(group);
+      styles = new WeakMap();
+      for (const group of groups) paint(group);
     },
     destroy() {
       themes.disconnect();
@@ -107,7 +108,7 @@ globalThis.createBoldletPageInk = initial => {
       document.removeEventListener("transitionend",afterTransition,true);
       for (const media of [forced,system]) media.removeEventListener("change",schedule);
       cancelAnimationFrame(frame);
-      pages.clear();
+      groups.clear();
     },
   };
 };
