@@ -46,7 +46,7 @@ Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much 
 - In `support to`, try holding the two /t/ sounds together and releasing once.
 - In `last night`, listen for a speaker who leaves out the /t/ in fast speech.
 
-When you switch the cues on, existing emphasis stays in place while the pronunciation dictionary loads. The reader can also show these cues with emphasis turned off. The spelling and copied text stay intact. As you read, boldlet uses a local US English pronunciation dictionary to compare adjacent words, including new text that loads as you scroll. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
+The lines extend from the left and retract from the right. With reduced motion on, they appear and disappear immediately. Existing emphasis stays in place as the dictionary loads. The reader can also show these cues with emphasis turned off. The spelling and copied text stay intact. As you read, boldlet uses a local US English pronunciation dictionary to compare adjacent words, including new text that loads as you scroll. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
 
 ### Language and appearance
 

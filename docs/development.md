@@ -75,18 +75,22 @@ Times include the browser and test automation through observation of the final D
 
 ### Switching connected speech in 0.7.0
 
-[Raw measurements](performance-0.7.0.csv) cover the unpacked 0.6.0 and 0.7.0 ZIPs on macOS with Chrome for Testing 151.0.7922.34. Each column shows the median of five fresh profiles, alternating which version ran first. Both used 420 paragraphs with `BOLDLET_UNIQUE=1 BOLDLET_TOGGLE=1`, Phrases, Balanced and 80% contrast. Enabling speech includes the first dictionary load.
+The blue pen uses two CSS background transitions. Its left end stays fixed. The right end travels out or back over 220 ms with ease-out timing. A second click during retraction reverses the same transitions. A one-time visibility check skips offscreen paragraphs, then checks individual marks. A batch can animate up to 48 visible joins. A hidden tab or a preference for reduced motion skips both directions. No scroll listener, animation loop or per-frame measurement is required by the extension.
 
-| Measurement | 0.6.0 on | 0.7.0 on | 0.6.0 off | 0.7.0 off |
-| --- | ---: | ---: | ---: | ---: |
-| Elapsed time (ms) | 117 | 60 | 33 | 28 |
-| Frames missing emphasis | 13 | 0 | 3 | 0 |
-| Child or text changes | 1,680 | 420 | 1,680 | 420 |
-| Maximum gap between frames (ms) | 10 | 10 | 9 | 9 |
+[Raw measurements](performance-0.7.0.csv) cover 30 fresh profiles with Chrome for Testing 151.0.7922.34 on macOS. Each row below is the median of five runs with the unpacked ZIP, rotating the order of the three configurations. Both builds used Phrases, Balanced and 80% contrast. Use `BOLDLET_UNIQUE=1 BOLDLET_TOGGLE=1` and optionally `BOLDLET_REDUCE=1` or `BOLDLET_DENSE=1`.
 
-At each animation frame the test checks the first and last paragraphs for emphasis. A frame counts once if either paragraph has lost all its marks. This measures DOM continuity at those two positions. It cannot detect every rendering artifact or measure the reader’s perception. All five 0.7.0 runs kept both probes marked. Neither build recorded a 50 ms long task during the switches.
+| 420 paragraphs | First pen motion (ms) | DOM ready (ms) | Frames missing emphasis | Largest frame gap (ms) | Child or text changes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.6.0 on | — | 84 | 9 | 10 | 1,680 |
+| 0.7.0 on | 24 | 52 | 0 | 10 | 420 |
+| 0.7.0 on, reduced motion | — | 37 | 0 | 10 | 420 |
+| 0.6.0 off | — | 31 | 3 | 9 | 1,680 |
+| 0.7.0 off | 20 | 255 | 0 | 10 | 420 |
+| 0.7.0 off, reduced motion | — | 23 | 0 | 10 | 420 |
 
-A separate single run with the same text in 14 dense paragraphs also kept both probes marked in 0.7.0. Switching on took 46 ms versus 84 ms in 0.6.0. Switching off took 20 ms versus 18 ms.
+The first motion column measures the first `transitionrun` event in the article after the settings change begins. Enabling includes the first dictionary read. DOM readiness on activation measures when the last paragraph has its marks, which can happen while visible marks are still drawing. On deactivation it includes the 220 ms retraction before markup is removed. The frame probe continues for 270 ms after activation to cover the complete animation.
+
+At each animation frame the test checks the first and last paragraphs. A frame counts once if either has lost all its emphasis marks. The 14-paragraph variant packs the same sentences into longer blocks. In that variant, 0.7.0 began drawing after 26 ms and retracting after 20 ms. All 20 runs of 0.7.0 across both layouts and motion settings had zero missing-emphasis frames, zero observed layout shift and no task of 50 ms or more during either switch. Sampling two positions on a synthetic page cannot rule out every rendering issue on real sites.
 
 ### 0.6.0 compared with 0.5.0
 

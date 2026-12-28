@@ -25,6 +25,8 @@ try {
   const unique = process.env.BOLDLET_UNIQUE === "1";
   const links = process.env.BOLDLET_LINKS === "1";
   const toggle = process.env.BOLDLET_TOGGLE === "1";
+  const reduced = process.env.BOLDLET_REDUCE === "1";
+  await page.emulateMedia({reducedMotion:reduced ? "reduce" : "no-preference"});
   // Hold both builds at the same settings. The first toggle runs directly
   // after initial emphasis so no earlier mode change warms up the dictionary.
   const initialContrast = toggle ? 80 : 50;
@@ -40,6 +42,13 @@ try {
     new PerformanceObserver(items => observed.push(...items.getEntries().map(e=>e.duration)))
       .observe({entryTypes:["longtask"]});
     const main = document.querySelector("main");
+    new PerformanceObserver(items => {
+      for (const entry of items.getEntries()) if (entry.startTime >= window.began) window.shift += entry.value;
+    }).observe({entryTypes:["layout-shift"]});
+    main.addEventListener("transitionrun", event => {
+      if (event.propertyName !== "background-position-x" || !event.target.hasAttribute("data-boldlet-sound")) return;
+      if (!window.strokes++) window.firstStroke = Math.round(performance.now() - window.began);
+    });
     new MutationObserver(records => {
       window.mutations += records.length;
     }).observe(main,{childList:true, subtree:true, characterData:true});
@@ -48,6 +57,8 @@ try {
       observed.length = 0;
       const probes = watchInk ? [main.firstElementChild,main.lastElementChild] : [];
       window.blankFrames = 0;
+      window.strokes = window.shift = 0;
+      window.firstStroke = null;
       let last = window.began = performance.now();
       window.gap = 0;
       requestAnimationFrame(function frame() {
@@ -64,13 +75,17 @@ try {
     await page.evaluate(watch => window.start(watch), name.startsWith("speech"));
     await operation();
     await page.waitForFunction(ready, null, {timeout:45000});
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async includeMotion => {
       const elapsed = performance.now()-window.began;
+      // Include the entire pen stroke in frame, gap and long-task observations.
+      // Keep the time to the last DOM update as a separate measurement.
+      if (includeMotion) await new Promise(resolve=>setTimeout(resolve,270));
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       cancelAnimationFrame(window.tick);
       return {ms:Math.round(elapsed), maxFrameMs:Math.round(window.gap), longTasks:observed.length,
-        longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations, blankFrames:window.blankFrames};
-    });
+        longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations, blankFrames:window.blankFrames,
+        firstStroke:window.firstStroke, strokes:window.strokes, shift:window.shift};
+    }, name==="speechOn");
     times[name] = result;
   }
   const count = dense ? 14 : 420;
@@ -134,5 +149,5 @@ try {
     () => document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   await measure("disable",()=>set({enabled:false}), () => !document.querySelector("main [data-boldlet]"));
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
-  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,unique,dense,count,initialContrast,times}));
+  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,unique,dense,count,initialContrast,reduced,times}));
 } finally { await browser.close(); }
