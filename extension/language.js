@@ -1,0 +1,64 @@
+globalThis.BoldletLanguage = (() => {
+  const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+  // Chrome often reports an unrelated language with isReliable=false on a
+  // short line. Use English function words and the nearest lang as context.
+  const cues = new Set((
+    "the this that these those and with from for into through over under about between " +
+    "are is was were has have had will would should could can be been being if but not " +
+    "what when where which why who how there here their they them he she his her our your " +
+    "we you its it's don't doesn't of to by as or at than then each every more some " +
+    "only out new first one other reading read book books words english world hello"
+  ).split(" "));
+  const foreign = new Set((
+    "bonjour bonsoir monde merci avec dans une des les ceci est vous pour sur pas aux " +
+    "hola mundo buenos como gracias que los las una del para por con esta este esto " +
+    "der die das und ein eine ist nicht ich sie auf sich wir von zu guten tag hallo " +
+    "ciao mondo gli della sono questa obrigado uma não com dos het een van dit " +
+    "el la le il un en es et y"
+  ).split(" "));
+
+  function languageOf(element) {
+    const language = element.closest("[lang]")?.getAttribute("lang").trim();
+    if (!language || /^(und|mul)$/i.test(language)) return "unknown";
+    return /^en(?:-|$)/i.test(language) ? "en" : "other";
+  }
+
+  async function isEnglish(text, hint, detect) {
+    if (hint === "other") return false;
+    // Do not pass other scripts, numbers or punctuation to the classifier.
+    const words = text.toLowerCase().match(/\p{Script=Latin}[\p{Script=Latin}\p{M}'’]*/gu);
+    if (!words?.length) return false;
+    let positive = 0;
+    let negative = 0;
+    for (const word of words) {
+      if (cues.has(word)) positive++;
+      if (foreign.has(word)) negative++;
+    }
+    if (negative && negative >= positive) return false;
+    if (!negative && positive >= 2) return true;
+    if (words.length === 1) return positive > 0 || hint === "en";
+    let result;
+    try {
+      result = await detect(words.join(" ").slice(0, 1000));
+    } catch {
+      // Some Chromium derivatives lack the detector. Keep uncertain text plain.
+    }
+    const en = result?.languages.find(({ language }) => language === "en");
+    if (result?.isReliable) return en?.percentage >= 80;
+    if (en?.percentage >= 80 && (words.length >= 3 || hint === "en" || positive)) return true;
+    return !negative && (positive > 0 || (hint === "en" && words.length <= 3));
+  }
+
+  async function ranges(text, hint, options, detect) {
+    if (hint === "other" || !/[a-z]/i.test(text)) return [];
+    const result = [];
+    for (const { segment, index } of sentences.segment(text)) {
+      const starts = Boldlet.prefixes(segment, options);
+      if (!starts.length || !await isEnglish(segment, hint, detect)) continue;
+      for (const [start, end] of starts) result.push([start + index, end + index]);
+    }
+    return result;
+  }
+
+  return Object.freeze({ languageOf, ranges });
+})();
