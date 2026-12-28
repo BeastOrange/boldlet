@@ -1,4 +1,4 @@
-import { checkDemoDisplay } from "./display.mjs";
+import { checkDemoDisplay, checkPaper } from "./display.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -110,6 +110,25 @@ try {
   }
   await $(".prose span").first().waitFor();
   await compareStyles(page, out, {zh:true});
+  // Keep the stand-alone site useful even without persistent storage or animation support.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {get() { throw new DOMException("Blocked", "SecurityError"); }});
+    Object.defineProperty(document, "startViewTransition", {value:undefined});
+  });
+  await page.emulateMedia({colorScheme:"dark",reducedMotion:"no-preference"});
+  await page.goto(url + "?lang=zh");
+  await checkPaper(page, "night", "system");
+  await $("#customize").click();
+  await $("[name=paper][value=cream]").focus();
+  await page.keyboard.press("Space");
+  await checkPaper(page, "cream", "light");
+  await $("[data-lang=en]").click();
+  await $("#guide").click();
+  await checkPaper(page, "cream", "light");
+  assert.equal(await $("html").getAttribute("lang"),"en");
+  await $("[data-theme=dark]").click();
+  await $("#compare-styles").click();
+  await checkPaper(page, "night", "dark");
   assert.deepEqual(issues,[]);
   console.log("Verified", url, "3 articles, 3 modes at 3 weights, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and six widths.");
 } finally { await browser.close(); }
