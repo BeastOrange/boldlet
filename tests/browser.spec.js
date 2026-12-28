@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+
+const extension = resolve(process.env.BOLDLET_DIR || "extension");
+const output = resolve("output/playwright");
+let browser;
+let controls;
+let page;
+let origin;
+const original = "The ability to communicate complex ideas clearly and effectively is one of the most valuable skills in professional life.";
+const html = `<!doctype html><html lang="en"><head><title>Fixture</title></head><body>
+  <article>
+    <p id="example">${original}</p>
+    <p id="inline">We can <a href="#target">read</a> the <em>same book</em> every day.</p>
+    <p id="mixed">你好，世界！ The sky is blue. Bonjour le monde. Hola mundo!</p>
+    <p id="other" lang="de">This sentence has an explicit non-English language tag.</p>
+    <p id="foreign">La lectura permite conocer otras culturas y descubrir nuevos lugares.</p>
+    <div lang="zh-CN">中文。<p id="english" lang="en-US">Hello world!</p></div>
+    <div id="excluded">
+      <input value="This is an input"><textarea>Read the book</textarea>
+      <div contenteditable="true"><p>Read the book</p></div>
+      <button>Read the book</button><div role="textbox">Read the book</div>
+      <pre>Read the book</pre><code>Read the book</code>
+      <nav>Read the book</nav><div hidden>Read the book</div>
+      <svg><text>Read the book</text></svg>
+    </div>
+    <p id="url">The link is https://example.org/reading and my email is hello@example.org.</p>
+    <div id="dynamic"></div>
+    <p data-boldlet="site">We do not own this element.</p>
+  </article>
+  <script>
+    window.originalArticle = document.querySelector("article").innerHTML;
+    window.originalText = document.querySelector("#example").firstChild;
+    document.querySelector("a").addEventListener("click", e => { e.preventDefault(); window.clicked = true; });
+  </script>
+</body></html>`;
+
+before(async () => {
+  await mkdir(output, { recursive: true });
+  browser = await chromium.launchPersistentContext(resolve(output, "profile"), {
+    channel: "chromium", headless: true, executablePath: process.env.CHROMIUM_PATH,
+    args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension],
+  });
+  console.log("Testing", browser.browser()?.version(), extension);
+  controls = browser.pages()[0];
+  controls.setDefaultTimeout(5000);
+  await controls.goto("chrome://extensions/");
+  const id = await controls.locator("extensions-item").filter({ hasText: "Boldlet" }).getAttribute("id");
+  origin = "chrome-extension://" + id;
+  await controls.goto(origin + "/manifest.json");
+  await controls.evaluate(() => chrome.storage.local.clear());
+  page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  await page.route("**/*", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://reading.test/story");
+});
+
+after(async () => { await browser?.close(); });
+const marks = selector => page.locator(selector + " [data-boldlet='']");
+const prefixes = selector => marks(selector).locator("> span").allTextContents();
+const save = values => controls.evaluate(values => chrome.storage.local.set(values), values);
+
+test("loads the unpacked extension and renders the example with real bold text", async () => {
+  await marks("#example").waitFor();
+  assert.equal(await page.locator("#example").innerText(), original);
+  assert.deepEqual((await prefixes("#example")).slice(0, 5), ["The", "abi", "to", "commu", "com"]);
+  assert.equal(await marks("#example").locator("span").first().evaluate(n => getComputedStyle(n).fontWeight), "700");
+  assert.equal(await page.locator("#example").evaluate(p => {
+    const selection = getSelection();
+    selection.selectAllChildren(p);
+    const copy = selection.toString();
+    selection.removeAllRanges();
+    return copy;
+  }), original);
+});
+
+test("leaves controls, code, hidden and foreign passages alone", async () => {
+  await marks("#english").waitFor();
+  assert.deepEqual(await prefixes("#mixed"), ["The", "sky", "is", "bl"]);
+  for (const selector of ["#excluded", "#other", "#foreign"]) assert.equal(await marks(selector).count(), 0);
+  assert.ok(!(await prefixes("#url")).some(s => s.includes("http") || s === "exa" || s === "hel"));
+  await page.locator("#inline a").click();
+  assert.ok(await page.evaluate(() => window.clicked));
+});
+
+test("responds to appended content, framework edits and changing language or editability", async () => {
+  const dynamic = page.locator("#dynamic");
+  await dynamic.evaluate(el => { el.textContent = "The first book."; window.node = el.firstChild; });
+  await marks("#dynamic").waitFor();
+  await page.evaluate(() => { window.node.data = "The new text is here."; });
+  await page.waitForFunction(() => document.querySelector("#dynamic [data-boldlet]")?.textContent === "The new text is here.");
+  assert.equal(await dynamic.innerText(), "The new text is here.");
+  for (const [key, value] of [["lang", "de"], ["contenteditable", "true"], ["hidden", ""]]) {
+    await dynamic.evaluate((el, [k, v]) => el.setAttribute(k, v), [key, value]);
+    await marks("#dynamic").waitFor({ state: "detached" });
+    assert.equal(await dynamic.textContent(), "The new text is here.");
+    await dynamic.evaluate((el, k) => el.removeAttribute(k), key);
+    await marks("#dynamic").waitFor();
+  }
+  await page.evaluate(() => window.node.remove());
+  assert.equal(await dynamic.textContent(), "");
+});
+
+test("settings update the open document, and disabling restores the original nodes and markup", async () => {
+  await save({ portion: 70, shortWords: false });
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.textContent === "abil");
+  await save({ enabled: false });
+  await marks("#example").waitFor({ state: "detached" });
+  assert.ok(await page.evaluate(() => window.originalText === document.querySelector("#example").firstChild));
+  assert.equal(await page.locator("article").innerHTML(), await page.evaluate(() => window.originalArticle));
+  await save({ enabled: true, portion: 50, shortWords: true });
+  await marks("#example").waitFor();
+});
