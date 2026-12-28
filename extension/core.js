@@ -13,7 +13,7 @@ globalThis.Boldlet = (() => {
 
   const { prefixes } = BoldletEmphasis;
 
-  function fragment(text, ranges) {
+  function fragment(text, ranges, weight = 700) {
     const result = document.createDocumentFragment();
     let offset = 0;
     for (const [start, end] of ranges) {
@@ -21,7 +21,7 @@ globalThis.Boldlet = (() => {
       const prefix = document.createElement("span");
       // Preserve the surrounding type, links and line height, even on sites
       // with their own rules targeting spans. No extra semantic emphasis.
-      prefix.style.cssText = "all: unset !important; font-weight: 700 !important";
+      prefix.style.cssText = "all: unset !important; font-weight: " + weight + " !important";
       prefix.textContent = text.slice(start, end);
       result.append(prefix);
       offset = end;
@@ -30,5 +30,6 @@ globalThis.Boldlet = (() => {
     return result;
   }
 
-  return Object.freeze({ defaults, settings, prefixes, fragment });
+  const weight = strength => ({ light: 540, balanced: 600, strong: 700 })[strength] || 600;
+  return Object.freeze({ defaults, settings, prefixes, fragment, weight });
 })();

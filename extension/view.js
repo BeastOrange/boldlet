@@ -55,7 +55,7 @@
         const ranges = data.emphasis ? await BoldletLanguage.ranges(
           text, lang, data, line => chrome.i18n.detectLanguage(line)
         ) : [];
-        if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges));
+        if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges, Boldlet.weight(data.strength)));
       }));
       if (revision !== current) return;
       if (i + 32 < entries.length) await new Promise(resolve => setTimeout(resolve, 0));

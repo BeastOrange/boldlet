@@ -7,7 +7,7 @@ header .row { gap: 24px; }
 #adjust[aria-expanded=true] { color: var(--inverse); background: var(--selected); }
 #exit { min-height: 38px; }
 main { padding: clamp(38px, 7vw, 94px) clamp(21px, 5vw, 80px) 18vh; }
-article { margin-inline: auto; font: 400 var(--size,22px)/1.3 var(--face,var(--book)); width: min(100%, 60ch, 38em); }
+article { margin-inline: auto; font: 400 var(--size,22px)/1.3 var(--face,var(--book)); width: min(100%, 55ch, 32em); }
 h1 { font: 600 clamp(32px,4vw,54px)/1.12 var(--face,var(--book)); letter-spacing: -.026em; margin: 18px 0 .85em; text-wrap: balance; overflow-wrap: anywhere; }
 #source, #status { font: 400 14px/1.5 var(--ui); color: var(--caption); }
 #status { max-width: 38em; margin-inline: auto; text-align: center; }

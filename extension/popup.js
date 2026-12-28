@@ -23,7 +23,7 @@ function render() {
   pause.textContent = message(paused ? "resume" : "pause");
   reader.disabled = !tabId;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : Boldlet.prefixes(text, options)));
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : Boldlet.prefixes(text, options), Boldlet.weight(options.strength)));
 }
 
 async function save(key, value) {

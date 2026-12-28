@@ -43,7 +43,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     const wrapper = document.createElement("span");
     wrapper.setAttribute(marker, "");
     wrapper.style.cssText = "all: unset !important";
-    wrapper.append(Boldlet.fragment(text, ranges));
+    wrapper.append(Boldlet.fragment(text, ranges, Boldlet.weight(settings.strength)));
     return wrapper;
   }
 

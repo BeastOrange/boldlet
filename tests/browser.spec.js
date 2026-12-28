@@ -56,6 +56,12 @@ before(async () => {
   controls = browser.pages()[0];
   controls.setDefaultTimeout(5000);
   await controls.goto("chrome://extensions/");
+  await controls.setViewportSize({width: 1120, height: 720});
+  const dev = controls.locator("extensions-toolbar #devMode");
+  if (await dev.getAttribute("aria-pressed") !== "true" &&
+      !await controls.locator("extensions-toolbar #loadUnpacked").isVisible()) await dev.click();
+  await controls.locator("extensions-toolbar #loadUnpacked").waitFor();
+  await controls.locator("extensions-toolbar").screenshot({ path: output + "/install-" + locale + ".png", animations: "disabled" });
   const id = await controls.locator("extensions-item").filter({ hasText: /boldlet/i }).getAttribute("id");
   origin = "chrome-extension://" + id;
   await controls.goto(origin + "/manifest.json");
@@ -75,7 +81,7 @@ test("loads the unpacked extension and renders the example with real bold text",
   await marks("#example").waitFor();
   assert.equal(await page.locator("#example").innerText(), original);
   assert.deepEqual((await prefixes("#example")).slice(0, 5), ["abil", "com", "clear", "effec", "valu"]);
-  assert.equal(await marks("#example").locator("span").first().evaluate(n => getComputedStyle(n).fontWeight), "700");
+  assert.equal(await marks("#example").locator("span").first().evaluate(n => getComputedStyle(n).fontWeight), "600");
   assert.equal(await page.locator("#example").evaluate(p => {
     const selection = getSelection();
     selection.selectAllChildren(p);
@@ -278,7 +284,7 @@ test("aggressive site span styling does not override the text layout or bold wei
     const prefix = getComputedStyle(p.querySelector("[data-boldlet] span"));
     return [prefix.fontFamily, prefix.color, prefix.lineHeight === getComputedStyle(p).lineHeight, prefix.fontWeight];
   });
-  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "700"]);
+  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "600"]);
 });
 
 test("normalizing adjacent text nodes must not erase a paragraph", async () => {
