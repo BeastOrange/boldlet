@@ -12,6 +12,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
   const waiting = new Set();
   const parts = new WeakMap();
   const internalWrites = new WeakSet();
+  const ink = createBoldletPageInk(settings.contrast);
   let running = true;
   let busy = false;
   let timer;
@@ -44,43 +45,45 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
   function span(text, ranges, links) {
     const wrapper = document.createElement("span");
     wrapper.setAttribute(marker, "");
-    wrapper.style.cssText = "all: unset !important";
     wrapper.append(Boldlet.fragment(text, ranges, settings.strength, links, settings.zh));
     return wrapper;
   }
 
-  function wrap(anchor, ranges, links) {
-    // Retain one unmarked run in the site's own Text node, even if the
-    // emphasis and a pronunciation mark overlap at a word boundary.
+  function wrap(anchor, ranges, links, ramp, mixed) {
+    // Keep a nonempty gap in the site's original Text node. Prefer trailing
+    // punctuation or a space so the last ordinary words also get the tone.
     const text = anchor.data;
-    let start = 0, end = text.length;
-    let left, right;
-    if (!links.length) {
-      if (ranges.at(-1)[1] === end) end = ranges.pop()[0];
-      start = ranges.at(-1)?.[1] ?? 0;
-      if (start === end) return;
-      left = start ? span(text.slice(0, start), ranges) : null;
-      right = end < text.length ? span(text.slice(end), [[0, text.length - end]]) : null;
+    let start = 0, end = 0;
+    const last = Math.max(ranges.at(-1)?.[1] ?? 0, links.at(-1)?.[1] ?? 0);
+    if (last < text.length && /[\s.,!?;:…’”)]/.test(text.at(-1))) {
+      start = text.length-1;
+      end = text.length;
     } else {
       let covered = 0;
-      end = 0;
-      for (const [a,b] of [...ranges, ...links].sort((a,b) => a[0]-b[0])) {
-        if (a > covered) { start = covered; end = a; }
+      let space = -1;
+      const ordered = links.length ? [...ranges, ...links].sort((a,b) => a[0]-b[0]) : ranges;
+      for (const [a,b] of [...ordered,[text.length,text.length]]) {
+        if (a > covered) {
+          start = covered; end = a;
+          const gap = text.slice(start,end).search(/\s/);
+          if (gap >= 0) space = start + gap;
+        }
         covered = Math.max(covered, b);
       }
-      if (covered < text.length) { start = covered; end = text.length; }
-      if (!end) return ranges.length ? wrap(anchor, [], links) : undefined;
-      const before = mark => mark[1] <= start;
-      const after = marks => marks.filter(([a]) => a >= end).map(([a,b,code]) => [a-end,b-end,code]);
-      left = start ? span(text.slice(0,start),ranges.filter(before),links.filter(before)) : null;
-      right = end < text.length ? span(text.slice(end),after(ranges),after(links)) : null;
+      if (!end) return links.length && ranges.length ? wrap(anchor, [], links, ramp, mixed) : undefined;
+      if (space >= 0) { start = space; end = space+1; }
     }
+    const before = marks => end === text.length ? marks : marks.filter(mark => mark[1] <= start);
+    const after = marks => marks.filter(([a]) => a >= end).map(([a,b,code]) => [a-end,b-end,code]);
+    const left = start ? span(text.slice(0,start),before(ranges),before(links)) : null;
+    const right = end < text.length ? span(text.slice(end),after(ranges),after(links)) : null;
     // Reuse the text already accepted by the English filter. Isolated
     // labels and short UI strings should never summon a floating button.
     const prose = onArticle && text.length >= 32 &&
       !!anchor.parentElement.closest("p,article,main,blockquote,[role=main]");
     if (prose) passages++;
-    const group = { anchor, left, right, run: text.slice(start, end), prose };
+    const group = { anchor, left, right, run: text.slice(start, end), prose, ramp, mixed };
+    ink.add(group);
     for (const part of [anchor, left, right]) if (part) parts.set(part, group);
     internalWrites.add(anchor);
     anchor.data = group.run;
@@ -92,6 +95,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
     const group = parts.get(part);
     if (!group) return; // Never touch a page's own similarly named element.
     const { anchor, left, right, run } = group;
+    ink.remove(group);
     if (group.prose) passages--;
     for (const node of [anchor, left, right]) if (node) parts.delete(node);
     if (keepText) {
@@ -125,17 +129,23 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
     const results = await Promise.all(batch.map(async (node) => {
       const text = node.data;
       const hint = BoldletLanguage.languageOf(node.parentElement);
-      const {ranges, links} = await BoldletLanguage.analyze(text, hint, settings, detectLanguage, cache, current);
-      return { node, text, hint, ranges, links };
+      const {ranges, links, mixed} = await BoldletLanguage.analyze(text, hint, settings, detectLanguage, cache, current);
+      return {node, text, hint, ranges, links, mixed: mixed || !ranges.length || /(?!\p{Script=Latin})\p{L}/u.test(text)};
     }));
     if (!running) return;
     // Read styles together, before inserting anything. Splitting an anonymous
     // flex or grid item would change the page's layout.
-    const ready = results.filter(({ node, text, hint, ranges, links }) =>
-      (ranges.length || links.length) && node.data === text && eligible(node) &&
-      hint === BoldletLanguage.languageOf(node.parentElement) &&
-      !/flex|grid/.test(getComputedStyle(node.parentElement).display));
-    for (const { node, ranges, links } of ready) wrap(node, ranges, links);
+    const sample = ink.sample();
+    const ready = results.filter(item => {
+      const {node, text, hint, ranges, links} = item;
+      if ((!ranges.length && !links.length) || node.data !== text || !eligible(node) ||
+          hint !== BoldletLanguage.languageOf(node.parentElement)) return false;
+      const style = getComputedStyle(node.parentElement);
+      if (/flex|grid/.test(style.display)) return false;
+      if (!item.mixed) item.ramp = sample(node.parentElement,style);
+      return true;
+    });
+    for (const {node,ranges,links,ramp,mixed} of ready) wrap(node, ranges, links, ramp, mixed);
     busy = false;
     schedule();
   }
@@ -197,11 +207,14 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
   collect(document.body);
   schedule();
 
-  return function stop() {
+  function stop() {
     running = false;
+    ink.destroy();
     clearTimeout(timer);
     observer.disconnect();
     waiting.clear();
     restore(document);
-  };
+  }
+  stop.contrast = ink.set;
+  return stop;
 };

@@ -29,6 +29,7 @@
         "speech.js",
         "core.js",
         "contrast.js",
+        "page-ink.js",
         "language.js",
         "vendor/readability.js",
         "article.js",

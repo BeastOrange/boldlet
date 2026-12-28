@@ -15,9 +15,10 @@
 
   async function refresh() {
     const request = ++revision;
-    const values = await chrome.storage.local.get([...keys, "displayPrefs", "showLauncher"]);
+    const values = await chrome.storage.local.get([...keys, "displayPrefs", "showLauncher", "contrast"]);
     if (request !== revision) return;
     const options = Boldlet.settings(values);
+    options.contrast = BoldletContrast.normalize(values.contrast);
     const zh = language(values.displayPrefs);
     launcher.update(values.showLauncher, values.displayPrefs, zh);
     if (options.enabled && !values[pauseKey]) manual = false;
@@ -30,6 +31,7 @@
       return;
     }
     if (active?.mode === options.mode && active.linking === options.linking) {
+      if (active.contrast !== options.contrast) stop.contrast(active.contrast = options.contrast);
       if (active.linking && active.zh !== zh) Boldlet.relabel(document, active.zh = zh);
       if (active.strength !== options.strength) {
         active.strength = options.strength;
@@ -44,8 +46,13 @@
   }
 
   chrome.storage.local.onChanged.addListener(changes => {
+    if (changes.contrast && active) {
+      active.contrast = BoldletContrast.normalize(changes.contrast.newValue);
+      stop.contrast(active.contrast);
+    }
     if ("enabled" in changes || pauseKey in changes) manual = false;
-    if (changes.displayPrefs || changes.showLauncher || keys.some(key => key in changes)) refresh();
+    if (changes.displayPrefs || changes.showLauncher || keys.some(key => key in changes) ||
+        (changes.contrast && !active)) refresh();
   });
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;

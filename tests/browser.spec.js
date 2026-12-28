@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import { checkFontMenu, chooseFont } from "./font.mjs";
 import { checkContrast, checkInk, checkPaper } from "./display.mjs";
 import { checkLauncher } from "./launcher.mjs";
+import { checkPageInk } from "./page-ink.mjs";
 import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
@@ -704,6 +705,10 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     await guide.close();
     await controls.evaluate(() => chrome.storage.local.clear());
   }
+});
+
+test("change contrast across ordinary light and dark web text without replacing nodes", async () => {
+  await checkPageInk({browser,controls,save,output,origin});
 });
 
 test("open settings from English prose and drag, hide or restore the floating button", async () => {

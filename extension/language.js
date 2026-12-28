@@ -60,6 +60,7 @@ globalThis.BoldletLanguage = (() => {
 
   async function analyze(text, hint, options, detect, cache, current) {
     const ranges = [], links = [];
+    let mixed = false;
     if (hint !== "other" && /[a-z]/i.test(text)) {
       let nextBreak = batchChars;
       for (const { segment, index } of sentences.segment(text)) {
@@ -91,14 +92,17 @@ globalThis.BoldletLanguage = (() => {
         entry[field] ??= isEnglish(segment, hint, detect, joins.length > 0);
         const english = await entry[field];
         if (current && !current()) break;
-        if (!english) continue;
+        if (!english) {
+          if (/\p{L}/u.test(segment)) mixed = true;
+          continue;
+        }
         if (options.emphasis !== false) {
           for (const [a,b] of BoldletEmphasis.sentence(segment, options, entry)) ranges.push([a+index, b+index]);
         }
         for (const [a,b,sound] of joins) links.push([a+index, b+index, sound]);
       }
     }
-    return { ranges, links };
+    return mixed ? { ranges, links, mixed } : { ranges, links };
   }
 
   async function ranges(text, hint, options, detect) {
