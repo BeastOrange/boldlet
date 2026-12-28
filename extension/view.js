@@ -40,7 +40,10 @@
     if (!open) adjust.focus();
   }
   adjust.onclick = () => panel(controls.hidden);
-  document.onkeydown = event => { if (event.key === "Escape" && !controls.hidden) panel(false); };
+  document.onkeydown = event => {
+    if (event.key === "Escape" && !event.defaultPrevented && !controls.hidden &&
+        !$(".font-menu[data-open]") && !$(".font-trigger[aria-expanded=true]")) panel(false);
+  };
 
   async function sample() {
     const [first] = await (await fetch(chrome.runtime.getURL("passages.json"))).json();

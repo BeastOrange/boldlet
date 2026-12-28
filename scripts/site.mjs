@@ -15,7 +15,7 @@ mkdirSync(dest + "/guide", { recursive: true });
 const mark = octicons["mark-github"].toSVG({width:20, height:20});
 writeFileSync(dest + "/index.html", readFileSync("web/index.html", "utf8").replace("<!-- github-mark -->", mark));
 for (const file of ["site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
-for (const file of ["ui.css","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+for (const file of ["ui.css","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/font-select.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of [

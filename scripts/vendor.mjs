@@ -1,5 +1,6 @@
 // Keep the unpacked folder usable without npm or a build at install time.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { build } from "esbuild";
 import * as radix from "@radix-ui/colors";
 
 mkdirSync("extension/vendor", { recursive: true });
@@ -31,6 +32,19 @@ const tokens = colors.flatMap(group => Object.entries(radix[group]).map(([key, v
   "  --" + key.replace(/[a-z]+/, group).replace(/(\d+)/, "-$1").replace("grayDark", "night") + ": " + value + ";"));
 save("colors.css", ["/* Radix Colors 3.0, opaque sRGB steps */", ":root {", "  --white: #ffffff;", ...tokens, "}"].join("\n"));
 copyFileSync("node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2", "extension/vendor/newsreader.woff2");
+// Bundle only the typeface menu. No React code runs inside a host website.
+const widget = await build({
+  entryPoints: ["scripts/font-select.jsx"], outfile: "extension/vendor/font-select.js",
+  bundle: true, format: "iife", target: "chrome112", jsx: "automatic", minify: true,
+  define: { "process.env.NODE_ENV": '"production"' }, legalComments: "none", metafile: true,
+});
+const libraries = new Set(Object.keys(widget.metafile.inputs).flatMap(file => {
+  const name = file.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)\//)?.[1];
+  return name ? [name] : [];
+}));
+const widgetLicenses = [...libraries].sort().flatMap(name => [
+  name + " " + JSON.parse(read(name + "/package.json")).version, read(name + "/LICENSE"),
+]);
 save("NOTICE.txt", [
   "Newsreader", read("@fontsource-variable/newsreader/LICENSE"),
   "Mozilla Readability 0.6.0", read("@mozilla/readability/LICENSE.md"), read("playwright/LICENSE"),
@@ -38,6 +52,7 @@ save("NOTICE.txt", [
   "Compromise Two 14.22.0", read("compromise/LICENSE"),
   "efrt", read("efrt/LICENSE"), "suffix-thumb", read("suffix-thumb/LICENSE"),
   "Radix Colors 3.0", read("@radix-ui/colors/LICENSE"),
+  ...widgetLicenses,
   "cmu-pronouncing-dictionary 3.0.0", read("cmu-pronouncing-dictionary/license"),
   "Carnegie Mellon Pronouncing Dictionary", readFileSync("scripts/CMUDICT-LICENSE.txt", "utf8").trimEnd(),
 ].join("\n\n"));

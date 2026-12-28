@@ -48,9 +48,11 @@ globalThis.BoldletType = (() => {
     groups: ["Phrases","词组"], wordsMode: ["Words","整词"], starts: ["Word starts","词首"],
   };
 
+  const menus = new WeakMap();
   function controls(root, { zh, initial, change, reset = defaults }) {
     const t = key => labels[key][zh ? 1 : 0];
     let data = validate(initial);
+    menus.get(root)?.dispose();
     // All markup here is built from the static labels above, never from the article.
     root.innerHTML = `
       <label class="switch between">${t("emphasis")}<input id="emphasis-toggle" type="checkbox" name="emphasis" role="switch"></label>
@@ -61,9 +63,7 @@ globalThis.BoldletType = (() => {
         ${strengths.map(key => `<label><input type="radio" name="strength" value="${key}"><span>${t(key)}</span></label>`).join("")}
       </fieldset>
       <label class="switch between speech-line">${t("linking")}<input type="checkbox" name="linking" role="switch"></label>
-      <label class="font-line between">${t("font")}
-        <select name="font">${Object.keys(fonts).map(key => `<option value="${key}">${key === "System" ? t("system") : key}</option>`).join("")}</select>
-      </label>
+      <div class="font-line between"></div>
       <div class="ranges">
         ${Object.entries(numbers).map(([key, [min,max,step]]) => `
           <div class="scale">
@@ -79,7 +79,11 @@ globalThis.BoldletType = (() => {
       </div>
       <button type="button" class="reset">${t("reset")}</button>`;
 
+    const menu = BoldletFontSelect(root.querySelector(".font-line"), fonts, t("font"), t("system"),
+      font => set({ font }, "font"));
+    menus.set(root, menu);
     function sync() {
+      menu.sync(data.font);
       for (const input of root.querySelectorAll("[name]")) {
         const key = input.name;
         const value = key === "paper" ? BoldletUI.paper : data[key];
@@ -104,7 +108,7 @@ globalThis.BoldletType = (() => {
       if (target.name === "paper") BoldletUI.setPaper(target.value);
     };
     root.oninput = ({ target }) => {
-      if (target.name === "paper") return;
+      if (!target.name || target.name === "paper") return;
       const value = target.type === "checkbox" ? target.checked :
         target.type === "range" ? target.valueAsNumber : target.value;
       set({ [target.name]: value }, target.name);

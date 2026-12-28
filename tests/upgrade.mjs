@@ -68,7 +68,7 @@ for (const stage of ["install","upgrade","restart"]) {
     await tab.locator("#adjust").click();
     assert.equal(await tab.locator("html").getAttribute("lang"),"zh-CN");
     assert.equal(await tab.locator("html").getAttribute("data-paper"),"cream");
-    assert.equal(await tab.locator("[name=font]").inputValue(),"Georgia");
+    assert.equal(await tab.locator(".font-trigger").innerText(),"Georgia");
     assert.equal(await tab.locator("[name=size]").inputValue(),"25");
     assert.equal(await tab.locator("[name=mode]:checked").inputValue(),"starts");
     const speech = tab.locator("[name=linking]");

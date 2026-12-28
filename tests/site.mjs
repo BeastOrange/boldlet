@@ -1,3 +1,4 @@
+import { chooseFont, checkFontMenu } from "./font.mjs";
 import { checkDemoDisplay, checkPaper } from "./display.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
@@ -33,6 +34,8 @@ try {
   const $ = selector => page.locator(selector);
   await $("#emphasis-toggle").waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.evaluate(()=>document.fonts.check("400 23px Newsreader")),true);
+  await checkFontMenu(page,"white","system");
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
   const repository = "https://github.com/BeastOrange/boldlet";
   const github = page.getByRole("link", {name:"GitHub", exact:true});
@@ -92,6 +95,7 @@ try {
       assert.match(await tt.getAttribute("title"), /release once/);
       for (const paper of ["cream","night","white"]) {
         await $("[name=paper][value="+paper+"]").check();
+        await checkFontMenu(page,paper,paper === "night" ? "dark" : "light");
         assert.ok(await marks.evaluateAll(els => els.every(el =>
           getComputedStyle(el).backgroundImage.includes("rgb(10, 132, 255)"))));
       }
@@ -129,11 +133,19 @@ try {
     await $("#emphasis-toggle").click();
     await $("#next").click();
   }
-  await $("[name=font]").selectOption("Verdana");
+  await $(".font-trigger").press("Enter");
+  const activeFont = $(".font-option[data-highlighted]:focus");
+  await activeFont.filter({hasText:"Newsreader"}).waitFor();
+  await page.keyboard.press("ArrowDown");
+  await activeFont.filter({hasText:"Georgia"}).waitFor();
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(()=>document.querySelector(".font-trigger").innerText === "Georgia");
+  await chooseFont(page, "Verdana");
   for(const name of ["size","line","letters","words"]) await $("[name="+name+"]").press("End");
   await $("[value=night]").click();
   await $("[data-lang=zh]").click();
   assert.equal(await $("html").getAttribute("lang"),"zh-CN");
+  assert.equal(await $(".font-trigger").innerText(),"Verdana");
   assert.equal(await $("html").getAttribute("data-paper"),"night");
   assert.equal(await $(".prose").evaluate(n=>getComputedStyle(n).fontSize),"32px");
   for(const width of [1440,1024,941,820,781,768,601,560,390,320]) {
@@ -142,7 +154,9 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   await $("#customize").click();
+  await checkFontMenu(page,"night","dark");
   await $(".reset").click();
+  await page.waitForFunction(()=>document.querySelector(".font-trigger").innerText === "Newsreader");
   await $("#customize").click();
   await page.screenshot({path:out+"/site-mobile.png"});
   await $("[data-modal=why]").click();

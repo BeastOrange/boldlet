@@ -3,7 +3,30 @@
 .controls :disabled + span, .controls label:has(:disabled) { cursor: default; color: var(--muted); }
 .controls .speech-line { margin-top: 12px; }
 .controls .font-line { margin-top: 12px; padding-top: 18px; border-top: var(--hair); }
-.controls select { border: .5px solid var(--edge); background: var(--paper); height: 34px; padding-inline: 9px; min-width: 130px; border-radius: 6px; }
+.font-trigger, .font-option {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 36px; padding-inline: 12px; background: var(--paper);
+  color: var(--ink); border: .5px solid var(--edge); border-radius: 7px;
+}
+.font-trigger { width: 154px; }
+.font-trigger:hover:enabled, .font-trigger[aria-expanded=true] { color: var(--ink); border-color: var(--muted); }
+.font-icon { display: grid; place-items: center; flex: none; }
+.font-icon svg {
+  width: 16px; height: 16px; stroke: currentColor; stroke-width: 1.8;
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.font-position { z-index: 10; }
+.font-menu {
+  width: var(--anchor-width); background: var(--paper); color: var(--ink);
+  border: .5px solid var(--swatch-edge); border-radius: 8px; padding: 3px;
+}
+.font-list { max-height: calc(var(--available-height) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+.font-option { padding-inline: 8px; border-radius: 4px; border-color: transparent; user-select: none; cursor: pointer; }
+.font-option[data-highlighted] { border-color: var(--swatch-edge); }
+.font-option:focus-visible { outline-offset: -2px; }
+@media(forced-colors:active) {
+  .font-option[data-highlighted] { border-color: Highlight; }
+}
 .controls .ranges { margin-block: 19px 8px; display: grid; gap: 8px; }
 .controls output { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
 .controls input[type=range] { appearance: none; display: block; width: 100%; height: 30px; background: transparent; }
