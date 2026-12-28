@@ -535,6 +535,13 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     await guide.goto(origin + "/guide.html#reader");
     await checkPaper(first, "cream", "light");
     await checkPaper(guide, "cream", "light");
+    // Saving only typography must not discard the pre-theme reader's background.
+    await first.locator("[name=line]").press("ArrowRight");
+    await first.waitForFunction(async () => (await chrome.storage.local.get("readerPrefs")).readerPrefs.line === 1.65);
+    await first.reload();
+    await first.locator(".prose span").first().waitFor();
+    assert.equal(await first.locator("html").getAttribute("data-paper"), "cream");
+    await first.locator("#adjust").click();
     const text = await first.locator(".prose").innerText();
     await guide.locator("[data-theme=dark]").click();
     await checkPaper(first, "night", "dark");
@@ -578,6 +585,7 @@ test("compare four unseen passages without changing settings until an explicit c
     await save({ "paused:elsewhere.test":true, readerPrefs:{font:"Verdana",paper:"cream"} });
     await tab.setViewportSize({width:1060,height:880});
     await tab.goto(origin + "/guide.html");
+    await checkPaper(tab, "cream", "light");
     await compareStyles(tab,output,{installed:true, zh:locale === "zh-CN", apply:locale === "zh-CN" ? "plain" : "words"});
   } finally {
     await controls.evaluate(() => chrome.storage.local.clear());

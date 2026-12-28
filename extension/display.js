@@ -107,6 +107,8 @@ globalThis.BoldletUI = (() => {
       const legacy = saved === "night" ? {theme:"dark"} :
         ["white", "cream"].includes(saved) ? {theme:"light", light:saved} : defaults;
       state = validate(displayPrefs ?? legacy);
+      // Migrate before any typography-only edit can replace the old reader record.
+      if (!displayPrefs && legacy !== defaults) await chrome.storage.local.set({ displayPrefs: state });
       chrome.storage.local.onChanged.addListener(changes => {
         if (changes.displayPrefs) update(changes.displayPrefs.newValue);
       });

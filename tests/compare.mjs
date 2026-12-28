@@ -13,6 +13,7 @@ export async function compareStyles(page, output, { installed, zh = false, apply
   const seen = [];
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   const state = () => page.evaluate(() => chrome.storage.local.get(null));
+  await $("#compare-styles[href]").waitFor();
   const before = installed ? await state() : null;
   const suffix = installed ? "installed" : "site";
   await $("#compare-styles").click();
