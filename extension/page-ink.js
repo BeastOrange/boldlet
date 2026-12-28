@@ -68,6 +68,9 @@ globalThis.createBoldletPageInk = initial => {
   function onLoad(event) {
     if (event.target instanceof HTMLLinkElement && event.target.rel === "stylesheet") schedule();
   }
+  function afterTransition(event) {
+    if (["color","background-color"].includes(event.propertyName) && event.target.querySelector("[data-boldlet]")) schedule();
+  }
   const themes = new MutationObserver(records => {
     for (const {target} of records) {
       if (target === document.head || document.head?.contains(target) ||
@@ -77,9 +80,14 @@ globalThis.createBoldletPageInk = initial => {
       }
     }
   });
-  themes.observe(document.documentElement, {subtree:true,attributeFilter:["class","style","data-theme","data-color-mode"]});
+  // Sites use custom root attributes for their palettes. Accept any root
+  // switch without observing every data attribute inside a busy application.
+  const common = ["class","style","data-theme","data-mode","data-color-mode","data-paper","theme","dark","color-scheme"];
+  themes.observe(document.documentElement,{attributes:true});
+  themes.observe(document.body,{subtree:true,attributeFilter:common});
   if (document.head) themes.observe(document.head,{subtree:true,childList:true});
   document.addEventListener("load",onLoad,true);
+  document.addEventListener("transitionend",afterTransition,true);
   for (const media of [forced,system]) media.addEventListener("change",schedule);
 
   return {
@@ -96,6 +104,7 @@ globalThis.createBoldletPageInk = initial => {
     destroy() {
       themes.disconnect();
       document.removeEventListener("load",onLoad,true);
+      document.removeEventListener("transitionend",afterTransition,true);
       for (const media of [forced,system]) media.removeEventListener("change",schedule);
       cancelAnimationFrame(frame);
       pages.clear();
