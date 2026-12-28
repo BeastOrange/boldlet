@@ -39,9 +39,11 @@ const html = `<!doctype html><html lang="en"><head><title>Fixture</title></head>
 </body></html>`;
 
 before(async () => {
+  // Chromium exposes toolbar popups as "other" rather than ordinary tabs.
+  process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
   await mkdir(output, { recursive: true });
   browser = await chromium.launchPersistentContext(resolve(output, "profile"), {
-    channel: "chromium", headless: true, executablePath: process.env.CHROMIUM_PATH,
+    channel: "chromium", headless: true, viewport: null, executablePath: process.env.CHROMIUM_PATH,
     args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension],
   });
   console.log("Testing", browser.browser()?.version(), extension);
@@ -152,4 +154,40 @@ test("long articles yield between batches and stop without late writes", async (
   await dynamic.evaluate(el => { el.textContent = ""; });
   await save({ enabled: true, portion: 50 });
   await marks("#example").waitFor();
+});
+
+test("open the real popup, compare the sample, then pause and resume this host", async () => {
+  const launched = browser.waitForEvent("page", { timeout: 4000 });
+  await page.bringToFront();
+  await controls.evaluate(() => chrome.action.openPopup());
+  const popup = await launched;
+  popup.setDefaultTimeout(4000);
+  await popup.waitForLoadState("domcontentloaded");
+  assert.equal(popup.url(), origin + "/popup.html");
+  await popup.locator("#enabled:enabled").waitFor();
+  await popup.waitForFunction(() => document.body.classList.contains("ready"));
+  await popup.screenshot({ path: output + "/action.png" });
+  assert.ok(await popup.evaluate(() => innerWidth === 360 &&
+    document.documentElement.scrollWidth === innerWidth && document.documentElement.scrollHeight === innerHeight));
+  await popup.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await popup.screenshot({ path: output + "/dark.png" });
+  assert.equal(await popup.locator("#site").textContent(), "reading.test");
+  assert.ok(await popup.locator("#example span").count() > 5);
+  await popup.locator("#compare").click();
+  assert.equal(await popup.locator("#example span").count(), 0);
+  await popup.locator("#portion").press("End");
+  assert.equal(await popup.locator("#amount").textContent(), "70%");
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span:nth-of-type(2)")?.textContent === "abil");
+  await popup.locator("#shortWords").click();
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.textContent === "abil");
+  await popup.locator("#enabled").click();
+  await marks("#example").waitFor({ state: "detached" });
+  assert.ok(await popup.locator("#pause").isDisabled());
+  await popup.locator("#enabled").click();
+  await marks("#example").waitFor();
+  await popup.locator("#pause").click();
+  await marks("#example").waitFor({ state: "detached" });
+  await popup.locator("#pause").click();
+  await marks("#example").waitFor();
+  await popup.close();
 });
