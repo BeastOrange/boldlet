@@ -34,6 +34,20 @@ try {
   await $("#emphasis-toggle").waitFor();
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
+  const repository = "https://github.com/BeastOrange/boldlet";
+  const github = page.getByRole("link", {name:"GitHub", exact:true});
+  await page.context().route(repository, route => route.fulfill({body:"Repository",contentType:"text/html"}));
+  async function visitRepository() {
+    assert.equal(await github.getAttribute("href"), repository);
+    assert.ok(await github.locator(".octicon-mark-github").isVisible());
+    const destination = page.waitForEvent("popup",{timeout:4000});
+    await github.click();
+    const tab = await destination;
+    await tab.waitForURL(repository,{timeout:4000});
+    assert.equal(await tab.evaluate(()=>window.opener),null);
+    await tab.close();
+  }
+  await visitRepository();
   await checkRecall(page,out);
   // Check the rendered line of each word, including spans split inside words.
   const wordLines = () => $(".prose").evaluate(root => {
@@ -52,7 +66,7 @@ try {
     return tops;
   });
   await checkDemoDisplay(page, out, wordLines);
-  for (const width of [1440,1024,820,768,390,320]) {
+  for (const width of [1440,1024,941,820,781,768,601,560,390,320]) {
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth),"English overflow at "+width);
   }
@@ -122,7 +136,7 @@ try {
   assert.equal(await $("html").getAttribute("lang"),"zh-CN");
   assert.equal(await $("html").getAttribute("data-paper"),"night");
   assert.equal(await $(".prose").evaluate(n=>getComputedStyle(n).fontSize),"32px");
-  for(const width of [1440,1024,820,768,390,320]) {
+  for(const width of [1440,1024,941,820,781,768,601,560,390,320]) {
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth),"overflow at "+width);
   }
@@ -134,6 +148,7 @@ try {
   await $("[data-modal=why]").click();
   await $("dialog[open]").waitFor();
   await page.keyboard.press("Escape");
+  await visitRepository();
   await $("#get").click();
   await $("#download").waitFor();
   assert.ok((await $("#download").getAttribute("href")).includes("/boldlet/releases"));
@@ -165,5 +180,5 @@ try {
   await $("#compare-styles").click();
   await checkPaper(page, "night", "dark");
   assert.deepEqual(issues,[]);
-  console.log("Verified", url, "3 articles, 3 modes at 3 weights, opt-in speech marks with and without emphasis, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and six widths.");
+  console.log("Verified", url, "3 articles, 3 modes at 3 weights, opt-in speech marks with and without emphasis, line breaks, themes, motion, recall, plain text, typography, languages, guide, comparison and ten widths.");
 } finally { await browser.close(); }

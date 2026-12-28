@@ -5,6 +5,8 @@ header > div { height: 90px; border-bottom: var(--hair); }
 .identity span { color: var(--muted); padding-inline-start: 24px; border-inline-start: var(--hair); }
 nav.row { gap: clamp(16px, 2vw, 30px); }
 nav a { text-decoration: none; font-weight: 500; min-height: 42px; display: flex; align-items: center; }
+#github { justify-content: center; width: 36px; margin-inline: -5px; }
+#github svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .brand { font-size: 30px; }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; padding-block: clamp(28px,5.5vh,65px); }
 .page { padding: 0 clamp(42px,6.6vw,110px) 30px clamp(20px,3vw,52px); }
@@ -40,7 +42,7 @@ dialog a { margin-top: 16px; display: inline-block; }
   .page { padding-inline: 0 36px; }
   aside { padding-left: 28px; }
 }
-@media(max-width: 860px) {
+@media(max-width: 940px) {
   .identity span { display: none; }
 }
 @media(max-width: 780px) {
@@ -58,7 +60,7 @@ dialog a { margin-top: 16px; display: inline-block; }
   .folio { margin-bottom: 24px; }
   footer .row { gap: 14px; }
 }
-@media(max-width: 560px) {
+@media(max-width: 600px) {
   header > .between { position: relative; height: 108px; align-items: flex-start; padding-top: 13px; }
   .identity { min-height: 42px; }
   .display-tools { position: absolute; top: 63px; inset-inline: 0; justify-content: space-between; }
@@ -67,4 +69,5 @@ dialog a { margin-top: 16px; display: inline-block; }
   nav.row { gap: 10px; }
   #get svg { display: none; }
   .brand { font-size: 26px; }
+  #github { margin-inline: 0; }
 }

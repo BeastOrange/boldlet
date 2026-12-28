@@ -1,6 +1,7 @@
 // Publish only static examples and presentation controls. No content scripts,
 // browser permissions, private repository history or extension archive.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import octicons from "@primer/octicons";
 import "../extension/vendor/english.js";
 import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
@@ -11,7 +12,9 @@ import "../extension/trials.js";
 const dest = "dist/site";
 mkdirSync(dest + "/vendor", { recursive: true });
 mkdirSync(dest + "/guide", { recursive: true });
-for (const file of ["index.html", "site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
+const mark = octicons["mark-github"].toSVG({width:20, height:20});
+writeFileSync(dest + "/index.html", readFileSync("web/index.html", "utf8").replace("<!-- github-mark -->", mark));
+for (const file of ["site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
 for (const file of ["ui.css","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
@@ -27,7 +30,8 @@ for (const screen of [
 copyFileSync("LICENSE", dest + "/LICENSE.txt");
 const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");
 writeFileSync(dest + "/NOTICE.txt", licenses.split("Mozilla Readability")[0] +
-  "Radix Colors 3.0" + licenses.split("Radix Colors 3.0")[1]);
+  "Radix Colors 3.0" + licenses.split("Radix Colors 3.0")[1] +
+  "\nOcticons\n\n" + readFileSync("node_modules/@primer/octicons/LICENSE", "utf8"));
 const samples = JSON.parse(readFileSync("extension/passages.json", "utf8"));
 for (const sample of samples) {
   // Precompute just the sample passages with the live extension engine.
