@@ -1,0 +1,85 @@
+// Run against an unpacked build in an isolated profile. The fixture is local and synthetic.
+import { chromium } from "playwright";
+import { resolve } from "node:path";
+import assert from "node:assert/strict";
+
+const root = resolve(process.env.BOLDLET_DIR || "extension");
+const chrome = process.env.CHROMIUM_PATH || chromium.executablePath();
+const mac = process.platform === "darwin";
+const browser = await chromium.launchPersistentContext(resolve("output/playwright/perf-" + Date.now()), {
+  channel:"chromium", headless:true, viewport:{width:1200,height:860},
+  executablePath: mac ? resolve("tests/chromium-macos.sh") : chrome,
+  ignoreDefaultArgs: mac ? ["about:blank"] : [],
+  env: {...process.env, BOLDLET_CHROME:chrome, BOLDLET_APPLE_LANGUAGE:"en"},
+  args:["--disable-extensions-except=" + root,"--load-extension=" + root],
+});
+try {
+  const tab = await browser.newPage();
+  await tab.goto("chrome://extensions/");
+  const id = await tab.locator("extensions-item").filter({hasText:/boldlet/i}).getAttribute("id");
+  await tab.goto("chrome-extension://" + id + "/manifest.json");
+  const set = prefs => tab.evaluate(prefs => chrome.storage.local.set(prefs), prefs);
+  const page = await browser.newPage();
+  const links = process.env.BOLDLET_LINKS === "1";
+  await set({enabled:true, mode:"groups", strength:"balanced", linking:links});
+  await page.route("**/*", route => route.fulfill({contentType:"text/html",body:
+    '<!doctype html><html lang="en"><style>body{font:18px/1.55 Georgia;max-width:660px;margin:auto}</style>' +
+    '<article><p id="ready">The last ferry left the busy harbour on Friday.</p><main></main></article></html>'}));
+  await page.goto("https://reading.test/performance");
+  await page.bringToFront();
+  await page.locator("#ready [data-boldlet]").first().waitFor();
+  await page.evaluate(() => {
+    window.observed = [];
+    new PerformanceObserver(items => observed.push(...items.getEntries().map(e=>e.duration)))
+      .observe({entryTypes:["longtask"]});
+    const main = document.querySelector("main");
+    new MutationObserver(records => {
+      window.mutations += records.length;
+    }).observe(main,{childList:true, subtree:true, characterData:true});
+    window.start = () => {
+      window.mutations = 0;
+      observed.length = 0;
+      window.began = performance.now();
+    };
+  });
+  const times = {};
+  async function measure(name, operation, ready) {
+    await page.evaluate(() => window.start());
+    await operation();
+    await page.waitForFunction(ready, null, {timeout:45000});
+    const result = await page.evaluate(async () => {
+      const elapsed = performance.now()-window.began;
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      return {ms:Math.round(elapsed), longTasks:observed.length, longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations};
+    });
+    times[name] = result;
+  }
+  const count = 420;
+  const populate = (repeat, count) => page.evaluate(({repeat, count}) => {
+    const main = document.querySelector("main");
+    const content = document.createDocumentFragment();
+    for (let i=0; i<count; i++) {
+      const p = document.createElement("p");
+      p.textContent = "The small village sent support to the next town on day " + (repeat?1:i+1) +
+        ". The first boat carried warm food and dry clothes for the families. Last night the crew crossed the river to help out.";
+      content.append(p);
+    }
+    main.replaceChildren(content);
+    window.raw = main.textContent;
+  },{repeat,count});
+  await measure("article",()=>populate(false,count),
+    () => document.querySelector("main p:last-child [data-boldlet]"));
+  assert.equal(await page.locator("main p").count(),count);
+  assert.equal(await page.locator("main p:has([data-boldlet])").count(),count);
+  if (links) assert.ok(await page.locator("main [data-boldlet-sound]").count() >= count);
+  await measure("weight",()=>set({strength:"strong"}), () =>
+    document.querySelector("main p:last-child [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.032em");
+  await measure("words",()=>set({mode:"words"}), () =>
+    document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
+  assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
+  await measure("replace",()=>populate(true,200),
+    () => document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
+  await measure("disable",()=>set({enabled:false}), () => !document.querySelector("main [data-boldlet]"));
+  assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
+  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,count,times}));
+} finally { await browser.close(); }
