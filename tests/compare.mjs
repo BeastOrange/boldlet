@@ -17,8 +17,12 @@ export async function compareStyles(page, output, { installed, zh = false, apply
   const suffix = installed ? "installed" : "site";
   await $("#compare-styles").click();
   await page.waitForURL("**/compare.html*");
+  await $("article.prose").waitFor();
   assert.equal(await $("html").getAttribute("lang"), zh ? "zh-CN" : "en");
-  await $("#content button").click();
+  const feelings = zh ? ["舒适", "一般", "费力"] : ["Comfortable", "Neutral", "Tiring"];
+  const choices = $(".ratings button");
+  const switchLanguage = () => $("[data-lang][aria-pressed=false]").click();
+  assert.equal(await $("#previous").isVisible(), false);
   const label = zh ? {groups:"词组", words:"整词", starts:"词首", plain:"原文"} :
     {groups:"Phrases", words:"Words", starts:"Word starts", plain:"Original"};
   for (let i = 0; i < 4; i++) {
@@ -39,34 +43,45 @@ export async function compareStyles(page, output, { installed, zh = false, apply
     modes.add(mode);
     seen.push(mode);
     if (i === 0) await page.screenshot({path:output + "/trial-" + suffix + ".png", fullPage:true});
-    await $("#content > button").click();
-    assert.equal(await $("article").count(), 0);
-    await $("form button").click();
-    assert.ok(await $("form").isVisible(), "no advance without answers");
-    await $("[name=comfort]").nth(i%3).check();
-    for (const [j,question] of story.questions.entries()) {
-      const value = question[1 + (j===1 && i%2)];
-      await page.getByRole("radio", {name:value,exact:true}).check();
+    assert.deepEqual(Object.keys(story).sort(), ["paragraphs","title"]);
+    assert.deepEqual(await choices.allTextContents(), feelings);
+    assert.equal(await $("form, input, details").count(), 0);
+    if (i === 1) {
+      await switchLanguage();
+      assert.equal(await $("h1").textContent(),title);
+      assert.equal(await choices.first().textContent(),zh ? "Comfortable" : "舒适");
+      assert.deepEqual(await $(".prose span").allTextContents(), actual);
+      await switchLanguage();
+      await $("#previous").click();
+      assert.equal(await choices.first().getAttribute("aria-pressed"),"true");
+      await choices.last().click();
+      assert.equal(await $("h1").textContent(),title);
     }
-    if (i === 0) await page.screenshot({path:output + "/quiz-" + suffix + ".png", fullPage:true});
-    assert.equal(await overflow(), false);
-    await $("form button").click();
+    await choices.nth(i % 3).click();
   }
   assert.equal(await overflow(), false);
   const rows = $(".results section");
   assert.equal(await rows.count(), 4);
   for (const [i,mode] of seen.entries()) {
     assert.equal(await rows.nth(i).locator("h2").textContent(), label[mode]);
-    const score = await rows.nth(i).locator(".summary").textContent();
-    assert.ok(score.includes(zh ? "答对 " + (2 - i%2) : (2 - i%2) + " of 2 correct"), score);
+    assert.equal(await rows.nth(i).locator(".summary").textContent(), feelings[i === 0 ? 2 : i % 3]);
     assert.equal(await rows.nth(i).locator(".prose span").count() === 0, mode === "plain");
   }
-  assert.equal(await $("details").count(), 2);
-  await $("details summary").first().click();
-  assert.ok(await $("details strong").first().isVisible());
-  await $("details summary").first().click();
+  assert.equal(await $("form, input, details").count(), 0);
+  assert.equal(new Set(await $(".results .prose").allTextContents()).size, 1);
+  assert.doesNotMatch(await $("#content").textContent(), /答对|错题|\d+\s*秒|correct|question|\d+\s*s\b/i);
+  await switchLanguage();
+  assert.equal(await rows.count(), 4);
+  await switchLanguage();
+  assert.deepEqual(await $(".results .summary").allTextContents(),[feelings[2],feelings[1],feelings[2],feelings[0]]);
   await page.screenshot({path:output + "/result-" + suffix + ".png", fullPage:true});
-  if (installed) assert.deepEqual(await state(), before, "viewing results does not save them");
+  if (installed) {
+    const { displayPrefs: now, ...current } = await state();
+    const { displayPrefs: then, ...initial } = before;
+    assert.deepEqual(current, initial, "viewing results does not save them");
+    if (then) assert.deepEqual(now, then, "switching back leaves the display choices unchanged");
+    else assert.equal(now.language, zh ? "zh" : "en");
+  }
   await rows.nth(seen.indexOf(apply)).locator("button").click();
   if (installed) {
     await $("#content a").waitFor();

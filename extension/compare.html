@@ -2,6 +2,7 @@
 <html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
+  <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare reading styles | boldlet</title>
   <link rel="stylesheet" href="ui.css">
@@ -13,11 +14,19 @@
 </head>
 <body>
   <header class="between">
-    <a class="brand" href="guide.html"><b>bold</b>let</a>
-    <a id="back" href="guide.html"></a>
+    <a data-local class="brand" href="guide.html"><b>bold</b>let</a>
+    <div class="row">
+      <a data-local id="back" href="guide.html"></a>
+      <div class="display-tools"></div>
+    </div>
   </header>
   <main>
-    <p id="step"></p>
+    <div class="between progress">
+      <p id="step"></p>
+      <button id="previous" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+    </div>
     <h1 tabindex="-1"></h1>
     <div id="content"></div>
   </main>
