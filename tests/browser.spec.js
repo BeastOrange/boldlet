@@ -99,7 +99,8 @@ test("responds to appended content, framework edits and changing language or edi
   await dynamic.evaluate(el => { el.textContent = "The first book."; window.node = el.firstChild; });
   await marks("#dynamic").waitFor();
   await page.evaluate(() => { window.node.data = "The new text is here."; });
-  await page.waitForFunction(() => document.querySelector("#dynamic [data-boldlet]")?.textContent === "The new text is here.");
+  await page.waitForFunction(() => document.querySelector("#dynamic [data-boldlet]") &&
+    document.querySelector("#dynamic").textContent === "The new text is here.");
   assert.equal(await dynamic.innerText(), "The new text is here.");
   for (const [key, value] of [["lang", "de"], ["contenteditable", "true"], ["hidden", ""]]) {
     await dynamic.evaluate((el, [k, v]) => el.setAttribute(k, v), [key, value]);
@@ -240,4 +241,86 @@ test("tell English prose from other languages with no tag and on a mixed English
   } finally {
     await sample.close();
   }
+});
+
+test("site pauses persist on reload, stay local to the exact hostname and work across tabs", async () => {
+  const other = await browser.newPage();
+  try {
+    await other.route("**/*", route => route.fulfill({ contentType: "text/html", body: html }));
+    await other.goto("https://news.reading.test/story");
+    const active = other.locator("#example [data-boldlet]");
+    await active.waitFor({ timeout: 3500 });
+    await save({ "paused:reading.test": true });
+    await marks("#example").waitFor({ state: "detached" });
+    assert.equal(await active.count(), 1);
+    await page.reload();
+    await save({ portion: 65 });
+    await other.waitForFunction(() => document.querySelector("#example [data-boldlet] span:nth-of-type(2)")?.textContent === "abil", null, { timeout: 3500 });
+    assert.equal(await marks("#example").count(), 0);
+    await save({ enabled: false });
+    await active.waitFor({ state: "detached", timeout: 3500 });
+    await save({ enabled: true, portion: 50 });
+    await active.waitFor({ timeout: 3500 });
+    assert.equal(await marks("#example").count(), 0);
+    await controls.evaluate(() => chrome.storage.local.remove("paused:reading.test"));
+    await marks("#example").waitFor();
+  } finally {
+    await other.close();
+  }
+});
+
+test("aggressive site span styling does not override the text layout or bold weight", async () => {
+  await page.addStyleTag({ content: `
+    #example { line-height: 1.7; font-family: Georgia; color: rgb(13, 42, 52); }
+    #example span { display: none !important; font: normal 8px monospace !important; color:red; }
+  ` });
+  assert.equal(await page.locator("#example").innerText(), original);
+  const styles = await page.locator("#example").evaluate(p => {
+    const prefix = getComputedStyle(p.querySelector("[data-boldlet] span"));
+    return [prefix.fontFamily, prefix.color, prefix.lineHeight === getComputedStyle(p).lineHeight, prefix.fontWeight];
+  });
+  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "700"]);
+});
+
+test("normalizing adjacent text nodes must not erase a paragraph", async () => {
+  await page.locator("#example").evaluate(p => p.normalize());
+  assert.equal(await page.locator("#example").textContent(), original);
+  await save({ enabled: false });
+  await marks("#english").waitFor({ state: "detached" });
+  assert.equal(await page.locator("#example").textContent(), original);
+  await save({ enabled: true });
+});
+
+test("keep the last short word and a streamed continuation intact through restoration", async () => {
+  const dynamic = page.locator("#dynamic");
+  const text = "The story continues";
+  await dynamic.evaluate((el, text) => { el.textContent = text; window.line = el.firstChild; }, text);
+  await marks("#dynamic").first().waitFor();
+  await page.evaluate(() => window.line.appendData(" as we go"));
+  await marks("#dynamic").first().waitFor();
+  assert.equal(await dynamic.textContent(), text + " as we go");
+  assert.deepEqual((await prefixes("#dynamic")).slice(-3), ["as", "we", "go"]);
+  await page.evaluate(() => window.line.appendData(" on."));
+  await marks("#dynamic").first().waitFor();
+  assert.equal(await dynamic.textContent(), text + " as we go on.");
+  await save({ enabled: false });
+  await marks("#dynamic").first().waitFor({ state: "detached" });
+  assert.equal(await dynamic.textContent(), text + " as we go on.");
+  assert.ok(await dynamic.evaluate(el => el.childNodes.length === 1 && el.firstChild === window.line));
+  await dynamic.evaluate(el => { el.textContent = ""; });
+  await save({ enabled: true });
+});
+
+test("avoid splitting direct grid and flex children into additional layout items", async () => {
+  await page.locator("#dynamic").evaluate(el => {
+    el.replaceChildren();
+    for (const display of ["flex", "grid", "inline-flex", "inline-grid", "block"]) {
+      const p = document.createElement("p");
+      p.style.display = display;
+      p.textContent = "The book is here.";
+      el.append(p);
+    }
+  });
+  await page.locator("#dynamic p:last-child [data-boldlet]").waitFor();
+  assert.equal(await marks("#dynamic").count(), 1);
 });

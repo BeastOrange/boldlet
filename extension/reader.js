@@ -9,16 +9,15 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     "[hidden]", "[inert]", "[aria-hidden=true]", "[translate=no]", "[data-boldlet]",
   ].join(",");
   const waiting = new Set();
-  const byAnchor = new WeakMap();
-  const byWrapper = new WeakMap();
-  const clearing = new WeakSet();
+  const parts = new WeakMap();
+  const internalWrites = new WeakSet();
   let running = true;
   let busy = false;
   let timer;
 
   function eligible(node) {
     const parent = node.parentElement;
-    return node.isConnected && parent instanceof HTMLElement && !parent.isContentEditable &&
+    return !parts.has(node) && node.isConnected && parent instanceof HTMLElement && !parent.isContentEditable &&
       document.designMode !== "on" && !parent.closest(skip);
   }
 
@@ -40,31 +39,50 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     while (walker.nextNode()) waiting.add(walker.currentNode);
   }
 
-  function wrap(anchor, ranges) {
+  function span(text, ranges) {
     const wrapper = document.createElement("span");
     wrapper.setAttribute(marker, "");
     wrapper.style.cssText = "all: unset !important";
-    wrapper.append(Boldlet.fragment(anchor.data, ranges));
-    // Keep the page's Text node in place. Frameworks can still update or
-    // remove that exact node while emphasis is active.
-    byAnchor.set(anchor, wrapper);
-    byWrapper.set(wrapper, anchor);
-    clearing.add(anchor);
-    anchor.data = "";
-    anchor.after(wrapper);
+    wrapper.append(Boldlet.fragment(text, ranges));
+    return wrapper;
   }
 
-  function unwrap(wrapper, keepText = true) {
-    const anchor = byWrapper.get(wrapper);
-    if (!anchor) return; // Never touch a page's own similarly named element.
-    byWrapper.delete(wrapper);
-    byAnchor.delete(anchor);
-    if (keepText && !anchor.data) anchor.data = wrapper.textContent;
-    wrapper.remove();
+  function wrap(anchor, ranges) {
+    // Leave a nonempty, unbolded run in the site's own Text node. This keeps
+    // framework references valid even if the site calls Node.normalize().
+    const text = anchor.data;
+    let end = text.length;
+    if (ranges.at(-1)[1] === end) end = ranges.pop()[0];
+    const start = ranges.at(-1)?.[1] ?? 0;
+    if (start === end) return; // An isolated, entirely bold short token.
+    const left = start ? span(text.slice(0, start), ranges) : null;
+    const right = end < text.length ? span(text.slice(end), [[0, text.length - end]]) : null;
+    const group = { anchor, left, right, run: text.slice(start, end) };
+    for (const part of [anchor, left, right]) if (part) parts.set(part, group);
+    internalWrites.add(anchor);
+    anchor.data = group.run;
+    if (left) anchor.before(left);
+    if (right) anchor.after(right);
+  }
+
+  function unwrap(part, keepText = true) {
+    const group = parts.get(part);
+    if (!group) return; // Never touch a page's own similarly named element.
+    const { anchor, left, right, run } = group;
+    for (const node of [anchor, left, right]) if (node) parts.delete(node);
+    if (keepText) {
+      // appendData() targets the original Text object. Its continuation belongs
+      // after the last formatted word, even when that word was bold in full.
+      const extra = anchor.data.startsWith(run) ? anchor.data.slice(run.length) : "";
+      const middle = extra ? run : anchor.data;
+      anchor.data = (left?.textContent ?? "") + middle + (right?.textContent ?? "") + extra;
+    }
+    left?.remove();
+    right?.remove();
   }
 
   function restore(root) {
-    if (byWrapper.has(root)) unwrap(root);
+    if (parts.has(root)) unwrap(root);
     for (const wrapper of root.querySelectorAll?.("[data-boldlet]") ?? []) unwrap(wrapper);
   }
 
@@ -76,13 +94,20 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
       if (node.data && eligible(node)) batch.push(node);
       if (batch.length === 48) break;
     }
-    await Promise.all(batch.map(async (node) => {
+    const results = await Promise.all(batch.map(async (node) => {
       const text = node.data;
       const hint = BoldletLanguage.languageOf(node.parentElement);
       const ranges = await BoldletLanguage.ranges(text, hint, settings, detectLanguage);
-      if (running && ranges.length && node.data === text && eligible(node) &&
-          hint === BoldletLanguage.languageOf(node.parentElement)) wrap(node, ranges);
+      return { node, text, hint, ranges };
     }));
+    if (!running) return;
+    // Read styles together, before inserting anything. Splitting an anonymous
+    // flex or grid item would change the page's layout.
+    const ready = results.filter(({ node, text, hint, ranges }) =>
+      ranges.length && node.data === text && eligible(node) &&
+      hint === BoldletLanguage.languageOf(node.parentElement) &&
+      !/flex|grid/.test(getComputedStyle(node.parentElement).display));
+    for (const { node, ranges } of ready) wrap(node, ranges);
     busy = false;
     schedule();
   }
@@ -104,24 +129,24 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
       }
       const element = target.nodeType === Node.TEXT_NODE ? target.parentElement : target;
       const owner = element?.closest("[data-boldlet]");
-      if (owner && byWrapper.has(owner)) {
+      if (owner && parts.has(owner)) {
         // A site edited the visible copy. Preserve its latest text.
         unwrap(owner);
         continue;
       }
       if (record.type === "characterData") {
-        if (clearing.delete(target)) continue; // Our own write, even if the page edited it again.
-        if (byAnchor.has(target)) unwrap(byAnchor.get(target), false);
+        if (internalWrites.delete(target)) continue;
+        const group = parts.get(target);
+        if (group) unwrap(target, target.data.length > group.run.length && target.data.startsWith(group.run));
         collect(target);
         continue;
       }
       for (const node of record.removedNodes) {
-        if (byAnchor.has(node)) unwrap(byAnchor.get(node));
-        else if (byWrapper.has(node)) unwrap(node, false);
+        if (parts.has(node)) unwrap(node, node.nodeType === Node.TEXT_NODE);
         else if (node.nodeType === Node.ELEMENT_NODE) restore(node);
       }
       for (const node of record.addedNodes) {
-        if (!byWrapper.has(node)) collect(node);
+        if (!parts.has(node)) collect(node);
       }
     }
     schedule();
