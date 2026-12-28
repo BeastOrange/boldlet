@@ -26,22 +26,55 @@ If Chrome for Testing is already installed, set `CHROMIUM_PATH` to its executabl
 | --- | --- |
 | [`language.js`](../extension/language.js) | Respect language tags and check individual sentences before tagging English. |
 | [`emphasis.js`](../extension/emphasis.js) | Map English grammar or spelling hints to ordered UTF-16 offsets in the original text. |
-| [`core.js`](../extension/core.js) | Validate global settings and paint ranges using the existing letter outlines. |
+| [`speech.js`](../extension/speech.js) and [`speech-data.mjs`](../scripts/speech-data.mjs) | Match word-edge sounds and map them to letters. Build the local index from CMUdict. |
+| [`core.js`](../extension/core.js) | Validate global settings and combine ink and blue cues without changing the article text. |
 | [`reader.js`](../extension/reader.js) | Observe page changes in batches, preserve text-node references and reverse the page edits. |
 | [`article.js`](../extension/article.js) and [`view.js`](../extension/view.js) | Extract a text-only article on demand, then render it in a separate extension tab. |
 | [`type.js`](../extension/type.js) and [`recall.js`](../extension/recall.js) | Share typography controls and temporary highlights with the demo. |
 | [`display.js`](../extension/display.js) | Resolve language, light paper and system appearance. Synchronize boldlet pages and honor reduced motion. |
 | [`compare.js`](../extension/compare.js) | Shuffle four styles and passages independently, keep comfort choices in the tab and show one sentence in all four styles. |
 
-Global controls use `enabled`, `mode` and `strength`. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
+Global controls use `enabled`, `mode`, `strength` and `linking`. Connected speech starts off and the reader shares the toolbar’s `linking` value. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
 
 `displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
 
+## Check performance
+
+The [Chrome fixture](../tests/performance.mjs) inserts 420 paragraphs in a local test page, changes weight and mode, replaces the article with 200 paragraphs, then disables formatting. `BOLDLET_UNIQUE=1` varies the numbers in each sentence to exercise the parser instead of matching the same few cached strings. `BOLDLET_DENSE=1` packs the first article into 14 long paragraphs.
+
+```sh
+BOLDLET_UNIQUE=1 node tests/performance.mjs
+BOLDLET_UNIQUE=1 BOLDLET_LINKS=1 node tests/performance.mjs
+BOLDLET_UNIQUE=1 BOLDLET_TOGGLE=1 node tests/performance.mjs
+BOLDLET_UNIQUE=1 BOLDLET_LINKS=1 BOLDLET_DENSE=1 node tests/performance.mjs
+```
+
+Use `BOLDLET_DIR` to select a build. `BOLDLET_LINKS=1` starts with hints enabled. `BOLDLET_TOGGLE=1` first loads the index midway through the test. Run one browser at a time. Compare several runs of the same fixture on the same machine.
+
+Times include the browser and test automation through observation of the final DOM state. Frame gaps and tasks of at least 50 ms are reported separately. Mutation counts cover changes to children and text, excluding style attributes. These observations measure the extension on synthetic text. They cannot predict human reading speed.
+
+### Reference run
+
+Five runs per configuration, alternating fresh Chrome for Testing 161.0.8219.4 profiles on macOS with the unpacked release ZIPs and `BOLDLET_UNIQUE=1`. The table shows medians in milliseconds. A short paragraph initialized the extension before timing the 420-paragraph insertion. With hints already on, this also warmed the pronunciation index.
+
+| Operation | 0.3.0 | 0.4.0 hints off | 0.4.0 hints on |
+| --- | ---: | ---: | ---: |
+| Insert 420 paragraphs | 252 | 109 | 128 |
+| Balanced to Strong | 243 | 4 | 15 |
+| Phrases to Words | 233 | 21 | 34 |
+| Replace with 200 paragraphs | 100 | 19 | 20 |
+
+The 0.4.0 hints-off run included a separate on/off cycle after the change to Words and before replacement. Enabling hints for the first time took 51 ms and switching them off took 20 ms. The weight change caused 1,680 child or text mutations in 0.3.0 and zero in both 0.4.0 configurations. The observer recorded no tasks of at least 50 ms during these runs. Total elapsed time can span several frames.
+
+Three more runs with both `BOLDLET_DENSE=1` and `BOLDLET_LINKS=1` gave a median of 117 ms for the 14 dense paragraphs. The largest observed frame gap during insertion was 23 ms.
+
+The content script requests only bundled data, without including a URL or article text. It drops the dictionary on disable or pause. Each document caches up to 2,048 sentences of at most 512 UTF-16 code units in memory. The cache stores offsets for both phrase and word modes. Weight changes reuse the existing nodes. Parsing yields between batches of 12 nodes or about 4,096 code units and also between sentences inside large nodes.
+
 ## Rebuild and verify
 
-- `npm run vendor` copies the project license and regenerates the local tagger, spelling patterns, article extractor, typeface, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
+- `npm run vendor` copies the project license and regenerates the local tagger, pronunciation index, spelling patterns, article extractor, typeface, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
 - `npm run icons` typesets the wordmark in the bundled Newsreader font. The small square toolbar icons use the full seven letters.
-- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The demo ships the built-in stories and their precomputed ranges. It has no extension permissions.
+- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The demo ships the built-in stories with precomputed emphasis and speech ranges. The demo requires no extension permissions and omits the full dictionary.
 - `npm run test:site` rebuilds the site and checks a simulated HTTPS deployment under a subdirectory. To check direct disk access as well, run `SITE_URL="file://$PWD/dist/site/index.html" npm run test:site` in a path without spaces.
 - For an ordinary HTTP test page, start `python3 -m http.server 8080 --bind 127.0.0.1` from the repository root and open [the comparison fixture](http://127.0.0.1:8080/demo/). The first passage is deliberately excluded from formatting.
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
