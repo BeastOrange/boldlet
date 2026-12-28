@@ -45,6 +45,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await page.emulateMedia({colorScheme:"light", reducedMotion:"reduce"});
   await checkPaper(page, "white", "system");
   await $("[data-lang=zh]").click();
+  assert.equal(await $("#category").textContent(), "小说");
   const initial = await geometry();
   await page.emulateMedia({colorScheme:"dark"});
   await checkPaper(page, "night", "system");
@@ -108,6 +109,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await checkPaper(page, "night", "dark");
   assert.equal(await $("html").getAttribute("lang"), "zh-CN");
   const photo = async file => {
+    await page.locator(`img[src="guide/${file}.png"]`).waitFor();
     await $("img").evaluate(image => image.decode());
     assert.equal(await $("img").getAttribute("src"), "guide/" + file + ".png");
   };

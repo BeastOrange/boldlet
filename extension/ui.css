@@ -111,7 +111,7 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 .display-tools, .picker { display: flex; align-items: center; flex: none; gap: 10px; }
 .picker { gap: 1px; padding: 2px; border-radius: 7px; background: var(--wash); }
 .picker button {
-  color: var(--muted); font-size: 12px; line-height: 1; font-weight: 550;
+  color: var(--muted); line-height: 1; font-weight: 500;
   height: 28px; min-width: 30px; border: .5px solid transparent; border-radius: 5px;
 }
 .picker [data-lang] { min-width: 39px; }

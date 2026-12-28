@@ -25,7 +25,10 @@
     $("#exit").textContent = t("Close reader","关闭阅读器");
     $("#adjust span").textContent = t("Appearance", "排版");
     controls.setAttribute("aria-label", t("Appearance", "排版"));
-    if (isSample) $("#source").textContent = t("Sample article", "示例文章");
+    if (isSample) {
+      $("#source").lang = document.documentElement.lang;
+      $("#source").textContent = t("Sample article", "示例文章");
+    }
     if (options) showControls(options.get());
     recall?.localize();
   });
@@ -65,7 +68,7 @@
     prose.append(node);
     return { node, ...block };
   });
-  recall = BoldletRecall(prose, () => zh);
+  recall = BoldletRecall(prose, () => zh, $("header .row"));
   progress.hidden = true;
   article.hidden = false;
 

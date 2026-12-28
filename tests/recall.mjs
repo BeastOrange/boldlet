@@ -25,6 +25,23 @@ export async function checkRecall(page, output, {installed = false} = {}) {
   assert.equal(await $(".prose").innerText(),original);
   assert.deepEqual(await $(".prose").boundingBox(),size);
   await page.screenshot({path:output + (installed ? "/hidden-reader.png" : "/hidden-site.png")});
+  const label = await hide.textContent();
+  const other = $("[data-lang][aria-pressed=false]");
+  await other.click();
+  assert.notEqual(await hide.textContent(),label);
+  assert.equal(await page.evaluate(() => CSS.highlights.get("boldlet-hidden")?.size),1);
+  await other.click();
+  assert.equal(await hide.textContent(),label);
+  if (installed) {
+    const viewport = page.viewportSize();
+    for (const width of [920, 1060]) {
+      await page.setViewportSize({width, height:800});
+      const recall = await $(".recall").boundingBox();
+      const pickers = await $(".display-tools").boundingBox();
+      assert.ok(recall.x + recall.width <= pickers.x, "recall overlaps the header at " + width);
+    }
+    await page.setViewportSize(viewport);
+  }
   await hide.click();
   assert.equal(await page.evaluate(() => CSS.highlights.get("boldlet-shown")?.size),1);
   await hide.click();

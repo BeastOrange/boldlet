@@ -40,9 +40,12 @@ dialog a { margin-top: 16px; display: inline-block; }
   .page { padding-inline: 0 36px; }
   aside { padding-left: 28px; }
 }
+@media(max-width: 860px) {
+  .identity span { display: none; }
+}
 @media(max-width: 780px) {
   header > div { height: 70px; }
-  .identity span, #platform { display: none; }
+  #platform { display: none; }
   nav.row { gap: 14px; }
   #get { padding-inline: 11px; gap: 4px; min-height: 36px; }
   main { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 0 28px; }
@@ -56,7 +59,7 @@ dialog a { margin-top: 16px; display: inline-block; }
   footer .row { gap: 14px; }
 }
 @media(max-width: 560px) {
-  header > div { position: relative; height: 108px; align-items: flex-start !important; padding-top: 13px; }
+  header > .between { position: relative; height: 108px; align-items: flex-start; padding-top: 13px; }
   .identity { min-height: 42px; }
   .display-tools { position: absolute; top: 63px; inset-inline: 0; justify-content: space-between; }
 }

@@ -27,6 +27,9 @@ body:has(aside:not([hidden])) main { margin-right: 334px; }
 @media(max-width: 450px) {
   #adjust span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
-@media(min-width: 1060px) {
-  .recall, .recall.above { top: 8px; bottom: auto; border: 0; }
+@media(min-width: 920px) {
+  .recall { position: static; transform: none; border: 0; }
+}
+@media(max-width: 690px) {
+  .recall.above { top: 120px; }
 }

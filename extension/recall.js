@@ -1,6 +1,6 @@
 // Optional recall exercise confined to the article. Native highlights keep
 // selection, copy, spacing and the text itself intact, even across accent spans.
-globalThis.BoldletRecall = (prose, chinese) => {
+globalThis.BoldletRecall = (prose, chinese, beforeNode) => {
   if (!CSS.highlights || !globalThis.Highlight) return;
   const t = (en, zh) => chinese() ? zh : en;
   const bar = document.createElement("div");
@@ -11,7 +11,8 @@ globalThis.BoldletRecall = (prose, chinese) => {
   action.type = done.type = "button";
   action.className = "btn primary";
   bar.append(action, done);
-  document.body.append(bar);
+  if (beforeNode) beforeNode.before(bar);
+  else document.body.append(bar);
   const word = "[a-z]+(?:['’-][a-z]+)*";
   const pattern = new RegExp("^" + word + "(?:\\s+" + word + "){0,4}$", "i");
   const edge = /[\p{L}\p{M}\p{N}_'’-]/u;

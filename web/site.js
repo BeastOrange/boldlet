@@ -13,12 +13,13 @@ const labels = {
   ],
   study: ["Read the study on second-language reading", "查看二语阅读研究"],
   privacyBody: [
-    "This page runs on three built-in passages. It uses no analytics. The extension formats articles on your device and saves preferences and paused hostnames in Chrome. It sends no article text to a server.",
-    "本页只使用三篇内置短文，没有访问统计。扩展在本机处理文章，只在 Chrome 中保存偏好和暂停的主机名，不上传文章内容。"
+    "The demo remembers your language and theme on this device. Reading impressions stay in this tab. The extension works locally and saves settings and paused sites in Chrome. No article text is uploaded.",
+    "演示页在本机记住语言和外观，试读感受仅保留在当前标签页。扩展在 Chrome 中保存偏好和暂停的网站，文章只在本机处理。"
   ],
 };
 const copy = key => labels[key][zh ? 1 : 0];
 const page = $(".page");
+const categories = { Fiction:"小说", Essay:"随笔", "Field notes":"观察笔记" };
 const recall = BoldletRecall($(".prose"), () => zh);
 const settings = { ...BoldletType.defaults, size: 23 };
 const trialMode = params.get("style");
@@ -26,12 +27,16 @@ if (Boldlet.modes.includes(trialMode)) settings.mode = trialMode;
 else if (trialMode === "plain") settings.emphasis = false;
 let current = 0;
 let panel;
+function category() {
+  const name = samples[current].category;
+  $("#category").textContent = zh ? categories[name] || name : name;
+}
 function render(data) {
   BoldletType.apply(page, data);
   const story = samples[current];
   $("h1").textContent = story.title;
   $("#number").textContent = "0" + (current + 1) + " / 0" + samples.length;
-  $("#category").textContent = story.category;
+  category();
   $(".prose").replaceChildren(...story.paragraphs.map(({text,variants}) => {
     const p = document.createElement("p");
     p.append(Boldlet.fragment(text, data.emphasis ? variants[data.mode] : [], data.strength));
@@ -42,6 +47,7 @@ function render(data) {
 function localize(chinese) {
   zh = chinese;
   recall?.localize();
+  category();
   document.title = "boldlet | " + copy("intro");
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";
   for (const node of document.querySelectorAll("[data-text]")) node.textContent = copy(node.dataset.text);

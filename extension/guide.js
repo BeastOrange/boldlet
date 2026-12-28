@@ -14,7 +14,7 @@ const steps = [
   { id: "reader", label: ["Reader","阅读器"],
     title: ["Set the page to your liking","调整阅读版式"],
     body: ["Choose Open reader, then Appearance to adjust the type, spacing and background. The sun and moon switch between light and dark. The monitor follows your system.",
-      "点击「打开阅读器」，在「排版」中调整字体、字号、间距和背景。太阳和月亮用来切换明暗，显示器图标让外观跟随系统。"],
+      "点击「打开阅读器」，在「排版」中调整字体、字号、间距和背景。点太阳或月亮切换明暗，点显示器图标跟随系统。"],
     alt: ["The article beside type, spacing and background controls", "独立阅读器的正文与排版面板"] },
 ].slice(installed ? 1 : 0);
 let zh, current;

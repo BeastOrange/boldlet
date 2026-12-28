@@ -25,8 +25,8 @@ h2 { font-size: 14px; font-weight: 600; }
   header { position: relative; min-height: 108px; padding-bottom: 44px; }
   .display-tools { position: absolute; bottom: 11px; inset-inline: 0; justify-content: space-between; }
   .comfort { display: block; }
-  .ratings { margin-top: 12px; }
-  .ratings button { flex: 1; min-width: 0; padding-inline: 4px; }
+  .ratings { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); }
+  .ratings button { min-width: 0; padding-inline: 10px; }
   .results section { grid-template-columns: minmax(0,1fr) auto; gap: 12px 8px; }
   .results .prose { grid-column: 1 / -1; }
   .results .btn { grid-area: 1 / 2; padding-inline: 9px; }
