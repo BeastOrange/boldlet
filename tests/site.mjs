@@ -1,3 +1,4 @@
+import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -80,6 +81,7 @@ try {
     await $("#next").click();
   }
   await $(".prose span").first().waitFor();
+  await compareStyles(page, out, {zh:true});
   assert.deepEqual(issues,[]);
   console.log("Verified", url, "3 articles, 3 modes at 3 weights, plain text, typography, languages, guide and six widths.");
 } finally { await browser.close(); }

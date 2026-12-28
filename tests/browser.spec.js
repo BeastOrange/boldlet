@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
+import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
 
 const extension = resolve(process.env.BOLDLET_DIR || "extension");
@@ -461,4 +462,18 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   await guide.locator(".prose span").first().waitFor();
   assert.equal(await guide.locator("h1").textContent(),"The last ferry");
   await guide.close();
+});
+
+test("compare four unseen passages without changing settings until an explicit choice", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(5000);
+  try {
+    await save({ "paused:elsewhere.test":true, readerPrefs:{font:"Verdana",paper:"cream"} });
+    await tab.setViewportSize({width:1060,height:880});
+    await tab.goto(origin + "/guide.html");
+    await compareStyles(tab,output,{installed:true, zh:locale === "zh-CN", apply:locale === "zh-CN" ? "plain" : "words"});
+  } finally {
+    await controls.evaluate(() => chrome.storage.local.clear());
+    await tab.close();
+  }
 });

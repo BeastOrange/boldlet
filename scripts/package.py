@@ -14,6 +14,7 @@ if (source / "LICENSE.txt").read_bytes() != (root / "LICENSE").read_bytes():
 files = {
     "manifest.json", "LICENSE.txt",
     manifest["action"]["default_popup"],
+    "compare.html", "compare.js", "compare.css", "trials.js",
     "popup.css",
     "popup.js",
     "welcome.js", "passages.json", "guide.html", "guide.css", "guide.js",

@@ -28,6 +28,9 @@ function render() {
   $(".brand").href = home;
   const index = Math.max(0, steps.findIndex(s => "#" + s.id === location.hash));
   const step = steps[index];
+  $("#compare-styles").textContent = local(["Compare styles", "试读对比"]);
+  $("#compare-styles").href = "compare.html?lang=" + (zh ? "zh" : "en");
+  $("#compare-styles").hidden = step.id === "install";
   $("nav").setAttribute("aria-label", local(["Steps", "步骤"]));
   $("nav").replaceChildren(...steps.map((item, i) => {
     const a = document.createElement("a");

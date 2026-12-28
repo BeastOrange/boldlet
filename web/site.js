@@ -3,7 +3,7 @@ const params = new URLSearchParams(location.search);
 let zh = params.get("lang") === "zh" || (!params.has("lang") && navigator.language.startsWith("zh"));
 const labels = {
   intro: ["English reading for Chrome", "Chrome 英文阅读扩展"],
-  guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
+  compare: ["Compare styles","试读对比"], guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
   prev: ["Previous passage","上一篇"], next: ["Next passage","下一篇"],
   panel: ["Reading settings","阅读设置"], close: ["Close","关闭"],
   why: ["How emphasis works","加粗原理"], license: ["License","许可"], credits: ["Credits","致谢"], privacy: ["Privacy","隐私"],
@@ -20,6 +20,9 @@ const labels = {
 const copy = key => labels[key][zh ? 1 : 0];
 const page = $(".page");
 const settings = { ...BoldletType.defaults, size: 23 };
+const trialMode = params.get("style");
+if (Boldlet.modes.includes(trialMode)) settings.mode = trialMode;
+else if (trialMode === "plain") settings.emphasis = false;
 let current = 0;
 let panel;
 function render(data) {
@@ -40,6 +43,7 @@ function localize() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = "boldlet | " + copy("intro");
   $(".brand").href = "./index.html?lang=" + language;
+  $("#compare-styles").href = "compare.html?lang=" + language;
   $("#guide").href = "guide.html?lang=" + language + "#action";
   $("#get").href = "guide.html?lang=" + language;
   $("#platform").textContent = zh ? "到 Chrome" : " in Chrome";

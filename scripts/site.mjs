@@ -5,11 +5,12 @@ import "../extension/vendor/english.js";
 import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
+import "../extension/trials.js";
 const dest = "dist/site";
 mkdirSync(dest + "/vendor", { recursive: true });
 mkdirSync(dest + "/guide", { recursive: true });
 for (const file of ["index.html", "site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
-for (const file of ["ui.css","core.js","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+for (const file of ["ui.css","core.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of ["install","action","reader"]) {
@@ -32,4 +33,11 @@ for (const sample of samples) {
   });
 }
 writeFileSync(dest + "/samples.js", "const samples = " + JSON.stringify(samples) + ";\n");
+for (const story of BoldletTrials) {
+  story.variants = {};
+  for (const mode of Boldlet.modes) {
+    story.variants[mode] = story.paragraphs.map(text => BoldletEmphasis.ranges(text, {mode}));
+  }
+}
+writeFileSync(dest + "/trials.js", "globalThis.BoldletTrials = " + JSON.stringify(BoldletTrials) + ";\n");
 writeFileSync(dest + "/.nojekyll", "");
