@@ -20,6 +20,8 @@ try {
   await tab.goto("chrome-extension://" + id + "/manifest.json");
   const set = prefs => tab.evaluate(prefs => chrome.storage.local.set(prefs), prefs);
   const page = await browser.newPage();
+  const dense = process.env.BOLDLET_DENSE === "1";
+  const unique = process.env.BOLDLET_UNIQUE === "1";
   const links = process.env.BOLDLET_LINKS === "1";
   await set({enabled:true, mode:"groups", strength:"balanced", linking:links});
   await page.route("**/*", route => route.fulfill({contentType:"text/html",body:
@@ -39,7 +41,14 @@ try {
     window.start = () => {
       window.mutations = 0;
       observed.length = 0;
-      window.began = performance.now();
+      let last = window.began = performance.now();
+      window.gap = 0;
+      requestAnimationFrame(function frame() {
+        const now = performance.now();
+        window.gap = Math.max(window.gap, now - last);
+        last = now;
+        window.tick = requestAnimationFrame(frame);
+      });
     };
   });
   const times = {};
@@ -50,23 +59,29 @@ try {
     const result = await page.evaluate(async () => {
       const elapsed = performance.now()-window.began;
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-      return {ms:Math.round(elapsed), longTasks:observed.length, longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations};
+      cancelAnimationFrame(window.tick);
+      return {ms:Math.round(elapsed), maxFrameMs:Math.round(window.gap), longTasks:observed.length, longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations};
     });
     times[name] = result;
   }
-  const count = 420;
-  const populate = (repeat, count) => page.evaluate(({repeat, count}) => {
+  const count = dense ? 14 : 420;
+  const populate = (repeat, count) => page.evaluate(({repeat, count, unique, dense}) => {
     const main = document.querySelector("main");
     const content = document.createDocumentFragment();
+    const lines = dense && !repeat ? 30 : 1;
     for (let i=0; i<count; i++) {
       const p = document.createElement("p");
-      p.textContent = "The small village sent support to the next town on day " + (repeat?1:i+1) +
-        ". The first boat carried warm food and dry clothes for the families. Last night the crew crossed the river to help out.";
+      p.textContent = Array.from({length:lines}, (_, j) => {
+        const number = repeat ? 1 : i * lines + j + 1;
+        return "The small village sent support to the next town on day " + number + ". " +
+          (unique ? "Boat " + number : "The first boat") + " carried warm food and dry clothes for the families. " +
+          "Last night the crew crossed the river to help " + (unique ? "family " + number : "out") + ".";
+      }).join(" ");
       content.append(p);
     }
     main.replaceChildren(content);
     window.raw = main.textContent;
-  },{repeat,count});
+  },{repeat,count,unique,dense});
   await measure("article",()=>populate(false,count),
     () => document.querySelector("main p:last-child [data-boldlet]"));
   assert.equal(await page.locator("main p").count(),count);
@@ -81,5 +96,5 @@ try {
     () => document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   await measure("disable",()=>set({enabled:false}), () => !document.querySelector("main [data-boldlet]"));
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
-  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,count,times}));
+  console.log(JSON.stringify({chrome:browser.browser().version(),root,links,unique,dense,count,times}));
 } finally { await browser.close(); }
