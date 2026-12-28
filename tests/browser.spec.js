@@ -114,3 +114,42 @@ test("settings update the open document, and disabling restores the original nod
   await save({ enabled: true, portion: 50, shortWords: true });
   await marks("#example").waitFor();
 });
+
+test("a site can clear its own original text node or replace a whole paragraph", async () => {
+  const dynamic = page.locator("#dynamic");
+  await dynamic.evaluate(el => { el.textContent = "The book is here."; window.original = el.firstChild; });
+  await marks("#dynamic").waitFor();
+  await page.evaluate(() => { window.original.data = ""; });
+  assert.equal(await dynamic.textContent(), "");
+  await dynamic.evaluate(el => { el.textContent = "A book is here."; });
+  await marks("#dynamic").waitFor();
+  await dynamic.evaluate(el => { el.textContent = "The second book is here."; });
+  await marks("#dynamic").waitFor();
+  assert.equal(await dynamic.textContent(), "The second book is here.");
+  await dynamic.evaluate(el => { el.textContent = ""; });
+});
+
+test("long articles yield between batches and stop without late writes", async () => {
+  const dynamic = page.locator("#dynamic");
+  const text = await dynamic.evaluate((el, paragraph) => {
+    const article = document.createElement("article");
+    for (let i = 0; i < 500; i++) {
+      const p = document.createElement("p");
+      p.textContent = paragraph;
+      article.append(p);
+    }
+    el.replaceChildren(article);
+    return article.textContent;
+  }, original);
+  await marks("#dynamic").nth(499).waitFor({ state: "attached" });
+  assert.equal(await marks("#dynamic").count(), 500);
+  assert.equal(await dynamic.textContent(), text);
+  await save({ portion: 65 });
+  await save({ enabled: false });
+  await page.waitForFunction(() => !document.querySelector("#example [data-boldlet]"));
+  assert.equal(await marks("#dynamic").count(), 0);
+  assert.equal(await dynamic.textContent(), text);
+  await dynamic.evaluate(el => { el.textContent = ""; });
+  await save({ enabled: true, portion: 50 });
+  await marks("#example").waitFor();
+});

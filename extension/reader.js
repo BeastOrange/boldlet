@@ -11,6 +11,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
   const waiting = new Set();
   const byAnchor = new WeakMap();
   const byWrapper = new WeakMap();
+  const clearing = new WeakSet();
   let running = true;
   let busy = false;
   let timer;
@@ -48,6 +49,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     // remove that exact node while emphasis is active.
     byAnchor.set(anchor, wrapper);
     byWrapper.set(wrapper, anchor);
+    clearing.add(anchor);
     anchor.data = "";
     anchor.after(wrapper);
   }
@@ -100,15 +102,16 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
         collect(target);
         continue;
       }
-      const owner = (target.parentElement && target.nodeType === Node.TEXT_NODE
-        ? target.parentElement : target).closest?.("[data-boldlet]");
+      const element = target.nodeType === Node.TEXT_NODE ? target.parentElement : target;
+      const owner = element?.closest("[data-boldlet]");
       if (owner && byWrapper.has(owner)) {
         // A site edited the visible copy. Preserve its latest text.
         unwrap(owner);
         continue;
       }
       if (record.type === "characterData") {
-        if (target.data && byAnchor.has(target)) unwrap(byAnchor.get(target), false);
+        if (clearing.delete(target)) continue; // Our own write, even if the page edited it again.
+        if (byAnchor.has(target)) unwrap(byAnchor.get(target), false);
         collect(target);
         continue;
       }
