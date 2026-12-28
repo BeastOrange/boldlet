@@ -79,7 +79,14 @@ globalThis.BoldletLanguage = (() => {
             cache.set(key, entry);
           }
         }
-        const joins = options.linking ? (entry.joins ??= BoldletSpeech.ranges(segment)) : [];
+        // Do not allocate a dictionary in an empty tab or for isolated UI
+        // labels. Previously analysed sentences can reuse offsets alone.
+        if (options.linking && !entry.joins && /[a-z][ \t\u00a0]+[a-z]/i.test(segment)) {
+          if (!BoldletSpeech.ready) await BoldletSpeech.load();
+          if (current && !current()) break;
+          if (BoldletSpeech.ready) entry.joins = BoldletSpeech.ranges(segment);
+        }
+        const joins = options.linking && entry.joins ? entry.joins : [];
         const field = joins.length ? "withJoin" : "english";
         entry[field] ??= isEnglish(segment, hint, detect, joins.length > 0);
         const english = await entry[field];

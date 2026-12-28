@@ -18,6 +18,7 @@
       stop?.();
       stop = active = undefined;
       cache.clear();
+      BoldletSpeech.release();
       return;
     }
     if (active?.mode === options.mode && active.linking === options.linking) {
@@ -27,8 +28,7 @@
       }
       return;
     }
-    if (options.linking) await BoldletSpeech.load();
-    if (request !== revision) return;
+    if (!options.linking) BoldletSpeech.release();
     stop?.();
     active = {...options, zh:language(values.displayPrefs)};
     stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache);

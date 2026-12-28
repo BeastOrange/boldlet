@@ -19,14 +19,27 @@ globalThis.BoldletSpeech = (() => {
   const tokens = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"“”]+|[\p{L}\p{M}\p{N}_@#$]+(?:[.’'+-][\p{L}\p{M}\p{N}_@#$]+)*/giu;
   let buckets, pending;
   function init(data) { buckets = data; }
+  function release() { buckets = pending = undefined; }
+
+  // Content scripts request bundled data only. No words or URLs leave the tab.
+  async function read() {
+    if (location.protocol === "chrome-extension:") return (await fetch("vendor/sounds.json")).json();
+    return chrome.runtime.sendMessage({ type:"boldlet:sounds" });
+  }
+
   function load() {
-    if (buckets) return Promise.resolve();
-    // Content scripts request bundled data only. No words or URLs leave the tab.
+    if (buckets) return Promise.resolve(true);
     if (!pending) {
-      const read = location.protocol === "chrome-extension:" ?
-        fetch("vendor/sounds.json").then(response => response.json()) :
-        chrome.runtime.sendMessage({ type:"boldlet:sounds" });
-      pending = read.then(init).catch(() => {}).finally(() => { pending = null; });
+      // Pausing a site or turning hints off can race a cold service worker.
+      // A late response must not repopulate a disabled tab.
+      const request = read().then(data => {
+        if (!data || pending !== request) return false;
+        init(data);
+        return true;
+      }, () => false).finally(() => {
+        if (pending === request) pending = undefined;
+      });
+      pending = request;
     }
     return pending;
   }
@@ -66,5 +79,5 @@ globalThis.BoldletSpeech = (() => {
     }
     return marks;
   }
-  return Object.freeze({init, load, ranges});
+  return Object.freeze({init, load, release, get ready() { return !!buckets; }, ranges});
 })();

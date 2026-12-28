@@ -77,8 +77,7 @@
   let revision = 0, activeStrength;
   async function emphasize(data) {
     const current = ++revision;
-    if (data.linking) await BoldletSpeech.load();
-    if (current !== revision) return;
+    if (!data.linking) BoldletSpeech.release();
     const isCurrent = () => current === revision;
     let i = 0;
     while (i < entries.length) {

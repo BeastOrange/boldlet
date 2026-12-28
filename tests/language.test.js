@@ -88,3 +88,43 @@ test("cancel an obsolete language check without caching the rest of its article"
 test("fail closed on ambiguous unmarked text if the detector is unavailable", async () => {
   assert.deepEqual(await selected("Sans aucun doute.", "unknown", () => { throw Error(); }), []);
 });
+
+test("load pronunciation data once for eligible text, discard late loads and reuse only offsets", async t => {
+  const data = JSON.parse(readFileSync("extension/vendor/sounds.json", "utf8"));
+  const requests = [];
+  globalThis.location = {protocol:"https:"};
+  globalThis.chrome = { runtime:{ sendMessage(message) {
+    assert.deepEqual(message,{type:"boldlet:sounds"});
+    return new Promise(resolve => requests.push(resolve));
+  } } };
+  t.after(() => {
+    BoldletSpeech.init(data);
+    delete globalThis.location;
+    delete globalThis.chrome;
+  });
+  BoldletSpeech.release();
+  const cache = new Map();
+  const analyze = (s, hint="en", linking=true) => BoldletLanguage.analyze(s,hint,{linking},classify("en"),cache);
+  await analyze("support to","other");
+  await analyze("support to","en",false);
+  await analyze("他在读一本书。");
+  await analyze("Navigation");
+  await analyze("support, to");
+  assert.equal(requests.length,0);
+  const old = analyze("support to");
+  const joined = analyze("black cat");
+  assert.equal(requests.length,1);
+  BoldletSpeech.release();
+  requests[0](data);
+  assert.deepEqual((await old).links,[]);
+  assert.deepEqual((await joined).links,[]);
+  assert.equal(BoldletSpeech.ready,false);
+  const retry = analyze("support to");
+  assert.equal(requests.length,2);
+  requests[1](data);
+  assert.deepEqual((await retry).links, [[6,9,"t"]]);
+  BoldletSpeech.release();
+  assert.deepEqual((await analyze("support to")).links,[[6,9,"t"]]);
+  assert.equal(BoldletSpeech.ready,false);
+  assert.equal(requests.length,2);
+});

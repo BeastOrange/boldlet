@@ -92,6 +92,16 @@ try {
   await measure("words",()=>set({mode:"words"}), () =>
     document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
+  if (process.env.BOLDLET_TOGGLE === "1") {
+    assert.ok(!links, "Start with speech off to time initial loading");
+    await measure("speechOn",()=>set({linking:true}), () =>
+      document.querySelector("main p:last-child [data-boldlet-sound]")?.textContent === "t t");
+    assert.ok(await page.locator("main [data-boldlet-sound]").count() >= count);
+    await measure("speechOff",()=>set({linking:false}), () =>
+      !document.querySelector("main [data-boldlet-sound]") &&
+      document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
+    assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));
+  }
   await measure("replace",()=>populate(true,200),
     () => document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   await measure("disable",()=>set({enabled:false}), () => !document.querySelector("main [data-boldlet]"));
