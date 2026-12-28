@@ -29,7 +29,7 @@ h1 {
 aside { border-left: var(--hair); padding: 0 0 0 44px; }
 #customize { display: none; }
 .controls .ranges { gap: 12px; }
-footer { min-height: 78px; border-top: var(--hair); color: var(--muted); }
+footer { flex-wrap: wrap; padding-block: 12px; min-height: 78px; border-top: var(--hair); color: var(--muted); }
 footer .row { gap: 28px; }
 footer button, footer a { font-weight: 400; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
 dialog { color: var(--ink); border: var(--hair); margin: auto; padding: 28px 32px 34px; width: min(94vw, 520px); }

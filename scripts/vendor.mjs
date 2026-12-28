@@ -3,6 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import * as radix from "@radix-ui/colors";
 
 mkdirSync("extension/vendor", { recursive: true });
+copyFileSync("LICENSE", "extension/LICENSE.txt");
 const read = name => readFileSync("node_modules/" + name, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
 const save = (name, body) => writeFileSync("extension/vendor/" + name, body + "\n");
 save("readability.js", read("@mozilla/readability/Readability.js"));

@@ -36,3 +36,14 @@ test("each icon is a PNG matching its declared pixel dimensions", () => {
     assert.equal(bytes.readUInt32BE(20), Number(size));
   }
 });
+
+test("ship the named MITNC-1.0 template with only the project credit changed", async () => {
+  // https://github.com/the-shop/mitnc/blob/8dea197056e82416279401cd7223d6ff8ad0f198/versions/MITNC-1.0/LICENSE
+  const { createHash } = await import("node:crypto");
+  const license = readFileSync("LICENSE", "utf8");
+  assert.equal(read("LICENSE.txt"), license);
+  assert.match(license, /^Copyright \(c\) 2026 BeastOrange$/m);
+  const original = license.replace("Copyright (c) 2026 BeastOrange", "Copyright (c) 2026 The Shop");
+  assert.equal(createHash("sha256").update(original).digest("hex"),
+    "2090f6c6012b88de074e5c60de0a0fcd54bccae4b6250be747ebe0e90c9dfb71");
+});

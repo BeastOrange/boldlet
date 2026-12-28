@@ -9,8 +9,10 @@ root = Path(__file__).resolve().parent.parent
 source = root / "extension"
 manifest = json.loads((source / "manifest.json").read_text(encoding="utf-8"))
 version = manifest["version"]
+if (source / "LICENSE.txt").read_bytes() != (root / "LICENSE").read_bytes():
+    raise ValueError("Run npm run vendor to sync the project license")
 files = {
-    "manifest.json",
+    "manifest.json", "LICENSE.txt",
     manifest["action"]["default_popup"],
     "popup.css",
     "popup.js",

@@ -18,6 +18,7 @@ for (const screen of ["install","action","reader"]) {
     copyFileSync("extension/" + png, dest + "/" + png);
   }
 }
+copyFileSync("LICENSE", dest + "/LICENSE.txt");
 const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");
 writeFileSync(dest + "/NOTICE.txt", licenses.split("Mozilla Readability")[0] +
   "Radix Colors 3.0" + licenses.split("Radix Colors 3.0")[1]);

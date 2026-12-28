@@ -6,7 +6,7 @@ const labels = {
   guide: ["Guide", "指南"], install: ["Install", "安装"], appearance: ["Appearance", "排版"],
   prev: ["Previous passage","上一篇"], next: ["Next passage","下一篇"],
   panel: ["Reading settings","阅读设置"], close: ["Close","关闭"],
-  why: ["How emphasis works","加粗原理"], credits: ["Credits","开源许可"], privacy: ["Privacy","隐私"],
+  why: ["How emphasis works","加粗原理"], license: ["License","许可"], credits: ["Credits","致谢"], privacy: ["Privacy","隐私"],
   whyBody: [
     "Phrases keeps related words together. Words emphasizes one word in each group. Word starts uses spelling patterns. Compare with plain text to find what feels comfortable. Research on reading speed is mixed.",
     "「词组」一起加粗相邻的搭配，「整词」只加粗其中的中心词，「词首」根据拼写选择加粗位置。可以随时关闭加粗，对照原文。研究尚未发现稳定的提速效果。"
