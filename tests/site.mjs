@@ -32,10 +32,32 @@ try {
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
   await checkRecall(page,out);
+  // Check the rendered line of each word, including spans split inside words.
+  const wordLines = () => $(".prose").evaluate(root => {
+    const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const tops = [];
+    const range = new Range();
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (let i=0; i<node.length; i++) {
+        if (!/[A-Za-z]/.test(node.data[i])) continue;
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        tops.push(Math.round(range.getBoundingClientRect().top - root.getBoundingClientRect().top));
+      }
+    }
+    return tops;
+  });
+  for (const width of [1440,1024,820,768,390,320]) {
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.body.scrollWidth <= innerWidth),"English overflow at "+width);
+  }
+  await page.setViewportSize({width:1440,height:960});
   const samples = JSON.parse(await readFile("extension/passages.json"));
   for (let i=0;i<samples.length;i++) {
     const story = samples[i];
     assert.equal(await $("h1").textContent(), story.title);
+    const baseline = await wordLines();
     for (const mode of Boldlet.modes) {
       await $("[value="+mode+"]").click();
       const expected = story.paragraphs.slice(0,3).flatMap(p=>BoldletEmphasis.ranges(p,{mode}).map(([a,b]) => p.slice(a,b)));
@@ -46,9 +68,11 @@ try {
         assert.deepEqual(await $(".prose span").allTextContents(), expected);
         weights.push(await $(".prose span").first().evaluate(n=>parseFloat(getComputedStyle(n).webkitTextStrokeWidth)));
       }
+      assert.deepEqual(await wordLines(),baseline,"Line breaks changed in " + mode);
       assert.ok(weights[0] > 0 && weights[0] < weights[1] && weights[1] < weights[2]);
     }
     await $("#emphasis-toggle").click();
+    assert.deepEqual(await wordLines(),baseline,"Line breaks changed in plain text");
     assert.equal(await $(".prose span").count(), 0);
     assert.deepEqual(await $(".prose p").allTextContents(), story.paragraphs.slice(0,3));
     await $("#emphasis-toggle").click();
@@ -85,5 +109,5 @@ try {
   await $(".prose span").first().waitFor();
   await compareStyles(page, out, {zh:true});
   assert.deepEqual(issues,[]);
-  console.log("Verified", url, "3 articles, 3 modes at 3 weights, plain text, typography, languages, guide and six widths.");
+  console.log("Verified", url, "3 articles, 3 modes at 3 weights, line breaks, recall, plain text, typography, languages, guide, comparison and six widths.");
 } finally { await browser.close(); }
