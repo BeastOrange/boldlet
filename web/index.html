@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>boldlet | English reading for Chrome</title>
+  <meta name="description" content="Try adaptive word emphasis on English passages. Change the typeface, size, spacing and background with a live preview of the boldlet reader.">
+  <link rel="icon" href="icon.png">
+  <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="samples.js"></script>
+  <script defer src="type.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap between">
+      <div class="identity row">
+        <a class="brand" href="./" aria-label="boldlet"><b>bold</b>let</a>
+        <span data-text="intro">English reading for Chrome</span>
+      </div>
+      <nav class="row">
+        <a id="guide" href="guide.html#action" data-text="guide">Guide</a>
+        <button type="button" id="lang">简体中文</button>
+        <a class="btn primary" id="get" href="guide.html">
+          <span><span data-text="install">Install</span><span id="platform"> in Chrome</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="page" data-paper="white" lang="en">
+      <div class="book">
+        <div class="folio between">
+          <div class="row"><span id="number">01 / 03</span><span id="category">Fiction</span></div>
+          <div class="arrows row">
+            <button type="button" id="prev" aria-label="Previous passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" id="next" aria-label="Next passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <h1 aria-live="polite">The last ferry</h1>
+        <div class="prose"></div>
+      </div>
+    </section>
+    <aside aria-label="Reading settings">
+      <button type="button" id="customize" aria-expanded="false" aria-controls="adjustments">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>
+        <span data-text="appearance">Appearance</span>
+      </button>
+      <div class="controls" id="adjustments"></div>
+    </aside>
+  </main>
+  <footer class="wrap between">
+    <button data-text="why" data-modal="why">How emphasis works</button>
+    <div class="row">
+      <button data-text="privacy" data-modal="privacy">Privacy</button>
+      <a href="NOTICE.txt" data-text="credits">Credits</a>
+    </div>
+  </footer>
+  <dialog aria-labelledby="dialog-title">
+    <div class="between"><h2 id="dialog-title"></h2><button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
+    <p></p><a id="study" href="https://pubmed.ncbi.nlm.nih.gov/42685589/" target="_blank" rel="noopener" data-text="study"></a>
+  </dialog>
+</body>
+</html>

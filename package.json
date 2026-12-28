@@ -12,7 +12,9 @@
     "test:browser": "node --test tests/browser.spec.js",
     "package": "python3 scripts/package.py",
     "vendor": "node scripts/vendor.mjs",
-    "icons": "node scripts/icons.mjs"
+    "icons": "node scripts/icons.mjs",
+    "site": "node scripts/site.mjs",
+    "test:site": "npm run site && node tests/site.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/newsreader": "6.0.1",

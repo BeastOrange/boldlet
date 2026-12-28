@@ -1,0 +1,40 @@
+// Publish only static examples and presentation controls. No content scripts,
+// browser permissions, private repository history or extension archive.
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import "../extension/vendor/english.js";
+import "../extension/emphasis.js";
+import "../extension/core.js";
+const dest = "dist/site";
+mkdirSync(dest + "/vendor", { recursive: true });
+mkdirSync(dest + "/guide", { recursive: true });
+for (const file of ["index.html", "site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
+for (const file of ["ui.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+  copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
+}
+for (const screen of ["install","action","reader"]) {
+  for (const locale of ["en-US","zh-CN"]) {
+    const png = `guide/${screen}-${locale}.png`;
+    copyFileSync("extension/" + png, dest + "/" + png);
+  }
+}
+const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");
+writeFileSync(dest + "/NOTICE.txt", licenses.split("Mozilla Readability")[0] +
+  "Radix Colors 3.0" + licenses.split("Radix Colors 3.0")[1]);
+const samples = JSON.parse(readFileSync("extension/passages.json", "utf8"));
+for (const sample of samples) {
+  // Same cuts as the live extension. Only the three sample passages are public.
+  sample.paragraphs = sample.paragraphs.slice(0,3).map(text => {
+    const variants = {};
+    for (const strength of ["light", "balanced", "strong"]) {
+      for (const shortWords of [true,false]) {
+        variants[strength + shortWords] = {
+          weight: Boldlet.weight(strength),
+          ranges: Boldlet.prefixes(text, { strength, shortWords }),
+        };
+      }
+    }
+    return { text, variants };
+  });
+}
+writeFileSync(dest + "/samples.js", "const samples = " + JSON.stringify(samples) + ";\n");
+writeFileSync(dest + "/.nojekyll", "");
