@@ -4,11 +4,11 @@
 
 **boldlet** is a Chrome extension for reading English. Emphasize phrases, whole words or word starts on the page. Open the reader to adjust the type or practise recalling a phrase in context. Everything runs on your device.
 
-[Download boldlet 0.2.0](https://github.com/BeastOrange/boldlet/releases/download/v0.2.0/boldlet-0.2.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
+[Download boldlet 0.3.0](https://github.com/BeastOrange/boldlet/releases/download/v0.3.0/boldlet-0.3.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
 
 ## Install in Chrome
 
-1. Unzip **boldlet-0.2.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
+1. Unzip **boldlet-0.3.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
 2. Open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**. Select the folder that contains `manifest.json`. [View the Chrome controls](extension/guide/install-en-US.png).
 3. Refresh an English article. Open **boldlet** from the Extensions menu. The first installation also opens a guide with a sample article.
 

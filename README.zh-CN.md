@@ -4,11 +4,11 @@
 
 **boldlet** 是一款用于英文阅读的 Chrome 扩展。在网页上选择加粗词组、整词或词首，也可以打开独立阅读器，调整版式，或在上下文中练习回想单词。所有处理都在本机完成。
 
-[下载扩展 0.2.0](https://github.com/BeastOrange/boldlet/releases/download/v0.2.0/boldlet-0.2.0.zip) / [离线演示](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [研究笔记](docs/research.zh-CN.md)
+[下载扩展 0.3.0](https://github.com/BeastOrange/boldlet/releases/download/v0.3.0/boldlet-0.3.0.zip) / [离线演示](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [研究笔记](docs/research.zh-CN.md)
 
 ## 安装到 Chrome
 
-1. 将 **boldlet-0.2.0.zip** 解压到一个准备长期保留的目录。若已克隆仓库，可直接使用 [`extension/`](extension/)。
+1. 将 **boldlet-0.3.0.zip** 解压到一个准备长期保留的目录。若已克隆仓库，可直接使用 [`extension/`](extension/)。
 2. 打开 `chrome://extensions`，开启「开发者模式」，点击「加载未打包的扩展程序」，选择直接包含 `manifest.json` 的文件夹。[查看 Chrome 操作截图](extension/guide/install-zh-CN.png)。
 3. 刷新英文文章，从扩展程序菜单打开 **boldlet**。首次安装还会打开使用指南，里面有一篇可以直接试读的文章。
 
