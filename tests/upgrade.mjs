@@ -21,17 +21,24 @@ const prefs = {
   readerPrefs:{emphasis:true,font:"Georgia",size:25,line:1.7,letters:.02,words:.06,mode:"starts",strength:"light"},
 };
 
-async function article(browser, host) {
+async function article(browser, host, reads) {
   const page = await browser.newPage();
-  await page.route("**/*",route => route.fulfill({
+  // Mock article traffic only. A catch-all would replace the extension's
+  // own pronunciation index with the fixture HTML.
+  await page.route(/^https?:\/\//,route => route.fulfill({
     contentType:"text/html",
     body:'<!doctype html><html lang="en"><p>The small village sent support to a town.</p></html>',
   }));
+  await page.route(/^chrome-extension:\/\//,route => {
+    const request = route.request();
+    reads.push({url:new URL(request.url()),referer:request.headers().referer});
+    return route.continue();
+  });
   await page.goto("https://" + host + ".test/");
   return page;
 }
 
-let id;
+let id, previousIndexHost;
 for (const stage of ["install","upgrade","restart"]) {
   if (stage !== "restart") cpSync(stage === "install" ? from : target, root, {recursive:true});
   const browser = await chromium.launchPersistentContext(run + "/profile",{
@@ -66,11 +73,13 @@ for (const stage of ["install","upgrade","restart"]) {
     assert.equal(await tab.locator("[name=mode]:checked").inputValue(),"starts");
     const speech = tab.locator("[name=linking]");
     assert.equal(await speech.isChecked(),again);
-    const paused = await article(browser,"paused");
-    const active = await article(browser,"normal");
+    const reads = [], pausedReads = [];
+    const paused = await article(browser,"paused",pausedReads);
+    const active = await article(browser,"normal",reads);
     await active.locator("[data-boldlet-ink]").first().waitFor();
     if (!again) {
       assert.equal(await active.locator("[data-boldlet-sound]").count(),0);
+      assert.equal(reads.length,0);
       await speech.check();
     }
     const join = active.locator("[data-boldlet-sound]").first();
@@ -78,6 +87,15 @@ for (const stage of ["install","upgrade","restart"]) {
     assert.equal(await join.textContent(),"t t");
     assert.match(await join.getAttribute("title"),/一次/);
     assert.equal(await paused.locator("[data-boldlet]").count(),0);
+    assert.equal(pausedReads.length,0);
+    assert.equal(reads.length,1);
+    const {url, referer} = reads[0];
+    assert.equal(url.pathname,"/vendor/sounds.json");
+    assert.equal(url.search,"");
+    assert.equal(referer,undefined);
+    assert.notEqual(url.host,id);
+    assert.notEqual(url.host,previousIndexHost);
+    previousIndexHost = url.host;
     await tab.locator("[data-boldlet-sound]").first().waitFor();
     assert.deepEqual(await read(),{...prefs,linking:true});
     console.log(browser.browser().version(),stage,next.version,"preferences, site pauses and speech verified");

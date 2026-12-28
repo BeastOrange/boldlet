@@ -93,10 +93,13 @@ test("load pronunciation data once for eligible text, discard late loads and reu
   const data = JSON.parse(readFileSync("extension/vendor/sounds.json", "utf8"));
   const requests = [];
   globalThis.location = {protocol:"https:"};
-  globalThis.chrome = { runtime:{ sendMessage(message) {
-    assert.deepEqual(message,{type:"boldlet:sounds"});
-    return new Promise(resolve => requests.push(resolve));
-  } } };
+  const base = "chrome-extension://test/";
+  globalThis.chrome = { runtime:{ getURL: path => base + path } };
+  t.mock.method(globalThis, "fetch", (url, options) => {
+    assert.equal(url, base + "vendor/sounds.json");
+    assert.deepEqual(options,{ credentials:"omit",referrerPolicy:"no-referrer" });
+    return new Promise(resolve => requests.push(value => resolve({ok:true,json:() => value})));
+  });
   t.after(() => {
     BoldletSpeech.init(data);
     delete globalThis.location;

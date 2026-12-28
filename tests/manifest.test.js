@@ -14,6 +14,9 @@ test("ship only the declared top-level HTTP(S) reader and local settings permiss
   const [script] = manifest.content_scripts;
   assert.deepEqual(script.matches, ["http://*/*", "https://*/*"]);
   assert.ok(!script.all_frames);
+  assert.deepEqual(manifest.web_accessible_resources, [{
+    matches:script.matches, resources:["vendor/sounds.json"], use_dynamic_url:true,
+  }]);
   for (const name of [...script.js, manifest.action.default_popup, manifest.background.service_worker]) assert.ok(read(name));
 });
 

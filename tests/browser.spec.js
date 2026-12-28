@@ -80,7 +80,7 @@ before(async () => {
   await controls.evaluate(() => chrome.storage.local.clear());
   page = await browser.newPage();
   page.setDefaultTimeout(5000);
-  await page.route("**/*", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.route(/^https?:\/\//, route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("https://reading.test/story");
 });
 
@@ -310,8 +310,8 @@ test("stand-alone sound pairs work on English pages with a restrictive style pol
   tab.setDefaultTimeout(4500);
   try {
     await save({linking:true});
-    await tab.route("**/*", route => route.fulfill({
-      headers:{"Content-Security-Policy":"style-src 'none'"},
+    await tab.route(/^https?:\/\//, route => route.fulfill({
+      headers:{"Content-Security-Policy":"style-src 'none'; connect-src 'none'"},
       contentType:"text/html",
       body:'<!doctype html><html lang="en"><article><p>support to</p><p>black cat</p>' +
         '<p>that thing</p><p lang="de">black cat</p><p>The small village sent support to a town.</p></article></html>',
@@ -362,7 +362,7 @@ test("tell English prose from other languages with no tag and on a mixed English
       lines.map(text => `<p data-expected="${lang}">${text}</p>`)).join("");
     // Keep the sentinel in a later batch than the last classification.
     const end = "<div>The book is here.</div>".repeat(50) + "<div id=end>The book is here.</div>";
-    await sample.route("**/*", route => route.fulfill({
+    await sample.route(/^https?:\/\//, route => route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html lang="${new URL(route.request().url()).searchParams.get("lang")}"><meta charset=utf-8>${body}${end}`,
     }));
@@ -382,7 +382,7 @@ test("tell English prose from other languages with no tag and on a mixed English
 test("site pauses persist on reload, stay local to the exact hostname and work across tabs", async () => {
   const other = await browser.newPage();
   try {
-    await other.route("**/*", route => route.fulfill({ contentType: "text/html", body: html }));
+    await other.route(/^https?:\/\//, route => route.fulfill({ contentType: "text/html", body: html }));
     await other.goto("https://news.reading.test/story");
     const active = other.locator("#example [data-boldlet]");
     await active.waitFor({ timeout: 3500 });
@@ -521,7 +521,7 @@ test("open an English article from the toolbar, customize the reader and return 
     <body><nav>Do not include this</nav><article><h1>${story.title}</h1>
     ${story.paragraphs.map(p => "<p>" + p + "</p>").join("")}
     <form><p>Private field</p></form></article></body></html>`;
-  await tab.route("**/*", route => route.fulfill({ contentType:"text/html", body:markup }));
+  await tab.route(/^https?:\/\//, route => route.fulfill({ contentType:"text/html", body:markup }));
   await tab.goto("https://reading.test/ferry");
   await tab.locator("article [data-boldlet]").first().waitFor({ timeout:5000 });
   await tab.bringToFront();

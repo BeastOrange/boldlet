@@ -47,7 +47,7 @@ Choose white or [ivory](extension/guide/reader-cream-en-US.png) under **Backgrou
 
 boldlet works on English text in the main document of ordinary HTTP and HTTPS pages in desktop Chromium browsers. It skips forms, editable text, code and navigation. Language detection and phrase boundaries can be wrong, particularly on mixed-language pages or text split across links. The reader extracts text from articles. Browser pages, built-in PDF viewers, images and frames are outside its scope.
 
-Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. The separate demo remembers its own language and theme locally. Article text, selections and reading impressions stay in memory. No account, analytics or remote model is involved.
+Chrome grants access to matching pages so boldlet can format existing and newly added text. Only settings and paused hostnames are saved in local extension storage. The separate demo remembers its own language and theme locally. Article text, selections and reading impressions stay in memory. No account, analytics or remote model is involved. The only [web-accessible file](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources) is a generic pronunciation index with a session-specific address. It contains no user data.
 
 Performance varies by reader and text. A short comparison helps you pick a layout. It cannot show a lasting gain in speed, understanding or recall. See the [evidence and design decisions](docs/research.md) or [run the checks](docs/development.md).
 

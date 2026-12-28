@@ -24,7 +24,7 @@ try {
   const unique = process.env.BOLDLET_UNIQUE === "1";
   const links = process.env.BOLDLET_LINKS === "1";
   await set({enabled:true, mode:"groups", strength:"balanced", linking:links});
-  await page.route("**/*", route => route.fulfill({contentType:"text/html",body:
+  await page.route(/^https?:\/\//, route => route.fulfill({contentType:"text/html",body:
     '<!doctype html><html lang="en"><style>body{font:18px/1.55 Georgia;max-width:660px;margin:auto}</style>' +
     '<article><p id="ready">The last ferry left the busy harbour on Friday.</p><main></main></article></html>'}));
   await page.goto("https://reading.test/performance");

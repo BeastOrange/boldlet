@@ -21,16 +21,20 @@ globalThis.BoldletSpeech = (() => {
   function init(data) { buckets = data; }
   function release() { buckets = pending = undefined; }
 
-  // Content scripts request bundled data only. No words or URLs leave the tab.
+  // Read only bundled word edges. A background worker may still be starting
+  // after an update. The URL contains no words, settings or article address.
   async function read() {
-    if (location.protocol === "chrome-extension:") return (await fetch("vendor/sounds.json")).json();
-    return chrome.runtime.sendMessage({ type:"boldlet:sounds" });
+    const asset = "vendor/sounds.json";
+    const url = location.protocol === "chrome-extension:" ? asset : chrome.runtime.getURL(asset);
+    const response = await fetch(url, { credentials:"omit", referrerPolicy:"no-referrer" });
+    if (!response.ok) return null;
+    return response.json();
   }
 
   function load() {
     if (buckets) return Promise.resolve(true);
     if (!pending) {
-      // Pausing a site or turning hints off can race a cold service worker.
+      // Pausing a site or turning hints off can race a pending read.
       // A late response must not repopulate a disabled tab.
       const request = read().then(data => {
         if (!data || pending !== request) return false;
