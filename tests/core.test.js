@@ -79,3 +79,9 @@ test("avoid stray adverbs, crossing a comma or cutting a compound after a determ
   assert.ok(!marked("She took the boxes that nobody had collected back to the post office.").includes("collected back"));
   assert.ok(!marked("They waited in front of the post office.").includes("front of the post"));
 });
+
+test("keep the familiar stem when inflection doubles the final consonant", () => {
+  assert.deepEqual(starts("slipped running stopped planning skipping swimming forgetting"),
+    ["slip","run","stop","plan","skip","swim","forget"]);
+  assert.deepEqual(starts("passing called buzzing"), ["pass","call","buzz"]);
+});

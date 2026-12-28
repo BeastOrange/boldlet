@@ -25,6 +25,10 @@ globalThis.BoldletEmphasis = (() => {
   function cue(word) {
     const n = word.length;
     if (n <= 4) return n;
+    // A short stressed vowel often doubles the final consonant before -ed
+    // and -ing. Do not strip lexical doubles such as pass, call or buzz.
+    const doubled = /^(.+[aeiou]([bdgmnprt]))\2(?:ed|ing)$/.exec(word);
+    if (doubled) return doubled[1].length;
     const blocked = new Set();
     for (const group of word.matchAll(clusters)) {
       for (let j = 1; j < group[0].length; j++) blocked.add(group.index + j);
