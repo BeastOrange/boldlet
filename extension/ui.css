@@ -6,6 +6,7 @@
   src: url("./vendor/newsreader.woff2") format("woff2");
 }
 :root {
+  --night-paper: #16161d;
   --paper: var(--white);
   --ink: var(--gray-12);
   --reading-ink: var(--night-7);
@@ -42,7 +43,7 @@
 }
 :root[data-paper=night] {
   color-scheme: dark;
-  --paper: var(--night-2);
+  --paper: var(--night-paper);
   --ink: var(--night-12);
   --reading-ink: var(--gray-7);
   --emphasis-ink: var(--white);

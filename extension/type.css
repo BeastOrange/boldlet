@@ -44,7 +44,7 @@
 .controls .paper-line input { width: 29px; height: 29px; border-radius: 50%; border: .5px solid var(--swatch-edge); appearance: none; }
 .controls [value=white] { background: var(--white); }
 .controls [value=cream] { background: var(--amber-2); }
-.controls [value=night] { background: var(--night-2); }
+.controls [value=night] { background: var(--night-paper); }
 .controls .paper-line input:checked { outline: .5px solid var(--ink); outline-offset: 2px; }
 .controls .paper-line input:focus-visible { outline: 2px solid var(--blue-8); outline-offset: 3px; }
 .controls .reset { min-height: 34px; font-weight: 400; color: var(--muted); margin-top: 8px; text-decoration: underline; text-underline-offset: .25em; }

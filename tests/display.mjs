@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 const backgrounds = {
-  white: "rgb(255, 255, 255)", cream: "rgb(254, 251, 233)", night: "rgb(25, 25, 25)",
+  white: "rgb(255, 255, 255)", cream: "rgb(254, 251, 233)", night: "rgb(22, 22, 29)",
 };
 
 // Follow transparent ancestors, including the chrome around the article.
@@ -24,6 +24,7 @@ export async function checkPaper(page, name, mode) {
       languages: all("[data-lang][aria-pressed=true]").length,
       papers: all("[name=paper]:checked").map(input => input.value),
       hasPaper: Boolean(document.querySelector("[name=paper]")),
+      nightSwatch: all("[name=paper][value=night]").map(color),
       ink: getComputedStyle(document.body).color,
     };
   });
@@ -34,6 +35,7 @@ export async function checkPaper(page, name, mode) {
   assert.equal(info.active, 1);
   assert.equal(info.languages, 1);
   if (info.hasPaper) assert.deepEqual(info.papers, [name]);
+  if (info.hasPaper) assert.deepEqual(info.nightSwatch, [backgrounds.night]);
 }
 
 // Measure the actual rendered palette instead of relying on variable names.

@@ -6,11 +6,11 @@ globalThis.createBoldletLauncher = () => {
   let theme, light;
   let side = "right", height = 68;
   const system = matchMedia("(prefers-color-scheme: dark)");
-  // Same opaque Radix steps as the toolbar. Keep page CSS outside the shadow.
+  // Match the toolbar, including its custom night paper.
   const colors = {
     white: ["#ffffff", "#202020", "#bbbbbb"],
     cream: ["#fefbe9", "#21201c", "#bcbbb5"],
-    night: ["#191919", "#eeeeee", "#606060"],
+    night: ["#16161d", "#eeeeee", "#606060"],
   };
 
   function paint() {
