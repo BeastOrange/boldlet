@@ -426,9 +426,10 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("[name=font]").selectOption("Georgia");
   for (const name of ["size","line","letters","words"]) await view.locator("[name=" + name + "]").press("ArrowRight");
   await view.locator("[value=cream]").click();
+  await view.locator("html[data-paper=cream]").waitFor();
   const style = await view.locator(".prose").evaluate(p => {
     const css = getComputedStyle(p);
-    return [css.fontFamily, css.fontSize, css.lineHeight, css.letterSpacing, css.wordSpacing, document.body.dataset.paper];
+    return [css.fontFamily, css.fontSize, css.lineHeight, css.letterSpacing, css.wordSpacing, document.documentElement.dataset.paper];
   });
   assert.ok(style[0].startsWith("Georgia"));
   assert.deepEqual(style.slice(1), ["23px", "37.95px", "0.23px", "0.46px", "cream"]);
@@ -437,7 +438,7 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.locator("[value=night]").click();
   await view.reload();
   await view.locator("article").waitFor();
-  assert.equal(await view.locator("body").getAttribute("data-paper"), "night");
+  assert.equal(await view.locator("html").getAttribute("data-paper"), "night");
   assert.equal(await view.locator(".prose span").count(), 0);
   await view.locator("#adjust").click();
   await view.locator(".reset").click();
@@ -467,7 +468,7 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   assert.equal(await guide.locator("img").evaluate(img => img.naturalWidth),352);
   await guide.screenshot({path:output+"/guide.png"});
   const first = await guide.locator("h1").textContent();
-  await guide.locator("#lang").click();
+  await guide.locator("[data-lang][aria-pressed=false]").click();
   assert.notEqual(await guide.locator("h1").textContent(),first);
   await guide.locator("#next").click();
   await guide.waitForURL("**#reader");
@@ -476,6 +477,7 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   await guide.locator("#next").click();
   await guide.locator(".prose span").first().waitFor();
   assert.equal(await guide.locator("h1").textContent(),"The last ferry");
+  await guide.locator("[data-lang][aria-pressed=false]").click();
   await guide.close();
 });
 

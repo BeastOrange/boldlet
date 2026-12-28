@@ -2,6 +2,7 @@
 <html lang="en" translate="no">
 <head>
   <meta charset="utf-8">
+  <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started | boldlet</title>
   <link rel="stylesheet" href="ui.css">
@@ -10,8 +11,8 @@
 </head>
 <body>
   <header class="between">
-    <a class="brand" href="./"><b>bold</b>let</a>
-    <button id="lang" type="button"></button>
+    <a data-local class="brand" href="./"><b>bold</b>let</a>
+    <div class="display-tools"></div>
   </header>
   <main>
     <nav aria-label="Steps"></nav>
@@ -22,7 +23,7 @@
         <a id="download" href="https://github.com/BeastOrange/boldlet/releases/latest" target="_blank" rel="noopener" hidden></a>
         <div class="row actions">
           <a id="next" class="btn primary"></a>
-          <a id="compare-styles"></a>
+          <a data-local id="compare-styles"></a>
         </div>
       </div>
       <figure><img alt=""></figure>

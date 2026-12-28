@@ -17,19 +17,15 @@ const steps = [
       "点击「打开阅读器」，再点右上角的「排版」，调整字体、字号、间距和背景。想练习某个词或短语，选中后点「在文中遮住」，回想后再点「显示答案」。"],
     alt: ["The article beside type, spacing and background controls", "独立阅读器的正文与排版面板"] },
 ].slice(installed ? 1 : 0);
-let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
-  (!location.search && (installed ? chrome.i18n.getUILanguage() : navigator.language).startsWith("zh"));
+let zh;
 const local = pair => pair[zh ? 1 : 0];
 function render() {
-  document.documentElement.lang = zh ? "zh-CN" : "en";
   document.title = local(["Getting started", "使用指南"]) + " | boldlet";
-  $("#lang").textContent = zh ? "English" : "简体中文";
-  const home = installed ? "reader.html?sample" : "./index.html?lang=" + (zh ? "zh" : "en");
+  const home = installed ? "reader.html?sample" : BoldletUI.localLink("./index.html");
   $(".brand").href = home;
   const index = Math.max(0, steps.findIndex(s => "#" + s.id === location.hash));
   const step = steps[index];
   $("#compare-styles").textContent = local(["Compare styles", "试读对比"]);
-  $("#compare-styles").href = "compare.html?lang=" + (zh ? "zh" : "en");
   $("#compare-styles").hidden = step.id === "install";
   $("nav").setAttribute("aria-label", local(["Steps", "步骤"]));
   $("nav").replaceChildren(...steps.map((item, i) => {
@@ -47,8 +43,8 @@ function render() {
   $("img").alt = local(step.alt);
   const next = steps[index + 1];
   $("#next").textContent = next ? local(["Next", "下一步"]) : local(["Try a sample","试读示例文章"]);
+  $("#next").toggleAttribute("data-local", !next);
   $("#next").href = next ? "#" + next.id : home;
 }
-$("#lang").onclick = () => { zh = !zh; render(); };
+BoldletUI.ready.then(() => BoldletUI.mount(chinese => { zh = chinese; render(); }));
 window.onhashchange = () => { render(); $("h1").focus({preventScroll:true}); window.scrollTo(0, 0); };
-render();

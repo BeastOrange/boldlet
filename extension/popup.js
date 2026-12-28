@@ -1,5 +1,6 @@
 const byId = id => document.getElementById(id);
-const message = key => chrome.i18n.getMessage(key);
+let messages;
+const message = key => messages?.[key]?.message ?? chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
 const modes = document.querySelectorAll("[name=mode]");
 const strength = document.querySelectorAll("[name=strength]");
@@ -49,12 +50,13 @@ function error(key) {
 }
 
 async function init() {
-  document.documentElement.lang = message("@@ui_locale").replace("_", "-");
-  byId("version").textContent = "v" + chrome.runtime.getManifest().version;
-  for (const element of document.querySelectorAll("[data-i18n]")) {
-    element.textContent = message(element.dataset.i18n);
-  }
-  enabled.setAttribute("aria-label", message("enable"));
+  await BoldletUI.ready;
+  document.querySelector(".brand").title = "boldlet v" + chrome.runtime.getManifest().version;
+  // Chrome's i18n API follows the browser locale. Use the same packaged strings for manual changes.
+  const [en, zh] = await Promise.all(["en", "zh_CN"].map(async locale => {
+    const response = await fetch(chrome.runtime.getURL(`_locales/${locale}/messages.json`));
+    return response.json();
+  }));
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const keys = Object.keys(Boldlet.defaults);
   const { site } = tab?.id
@@ -68,10 +70,18 @@ async function init() {
   const values = await chrome.storage.local.get(keys);
   options = Boldlet.settings(values);
   paused = Boolean(values[pauseKey]);
-  byId("site").textContent = site || message("unavailable");
-  byId("site").title = byId("site").textContent;
+  BoldletUI.mount(chinese => {
+    messages = chinese ? zh : en;
+    for (const element of document.querySelectorAll("[data-i18n]")) {
+      element.textContent = message(element.dataset.i18n);
+    }
+    enabled.setAttribute("aria-label", message("enable"));
+    byId("site").textContent = site || message("unavailable");
+    byId("site").title = byId("site").textContent;
+    render();
+  });
+  document.addEventListener("boldlet:save-error", () => error("saveError"));
   enabled.disabled = false;
-  render();
   document.body.classList.add("ready");
 }
 

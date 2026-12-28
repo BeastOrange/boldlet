@@ -2,7 +2,7 @@ body { width: 352px; line-height: 20px; }
 header, section, .site, footer { padding-inline: 20px; }
 header { height: 56px; }
 h2, .switch { font-size: 14px; font-weight: 550; }
-.sample { background: var(--sand-2); padding-block: 5px 12px; border-block: var(--hair); }
+.sample { background: var(--subtle); padding-block: 5px 12px; border-block: var(--hair); }
 .sample h2, #compare, .site, footer, #error { font-size: 12px; }
 .sample h2, #compare, #site, footer { color: var(--muted); }
 #compare { gap: 6px; min-height: 32px; }
@@ -14,7 +14,6 @@ h2, .switch { font-size: 14px; font-weight: 550; }
 .site { min-height: 40px; }
 #site { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pause { white-space: nowrap; }
-.site button, footer button { min-height: 38px; }
-footer { border-top: var(--hair); min-height: 40px; }
-#version { font-variant-numeric: tabular-nums; }
+.site button, #guide { min-height: 38px; }
+footer { border-top: var(--hair); min-height: 49px; }
 #error { padding: 0 20px 12px; }
