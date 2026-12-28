@@ -38,7 +38,7 @@ Global controls use `enabled`, `mode`, `strength` and `linking`. Connected speec
 
 `displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
 
-To exercise a real unpacked upgrade, extract 0.3.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks settings, host pauses, manual opt-in and persistence. The speech-enabled worker has a new entry point so an old installation cannot keep serving the original welcome-only worker.
+To exercise a real unpacked upgrade, extract 0.3.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks settings, host pauses, manual opt-in and persistence. Speech reads its bundled dictionary directly, so an older background worker cannot prevent the page from getting hints.
 
 ## Check performance
 
@@ -57,20 +57,20 @@ Times include the browser and test automation through observation of the final D
 
 ### Reference run
 
-Five runs per configuration, alternating fresh Chrome for Testing 161.0.8219.4 profiles on macOS with the unpacked release ZIPs and `BOLDLET_UNIQUE=1`. The table shows medians in milliseconds. A short paragraph initialized the extension before timing the 420-paragraph insertion. With hints already on, this also warmed the pronunciation index.
+Each configuration ran five times in a fresh Chrome for Testing 161.0.8219.4 profile on macOS. Runs alternated between the unpacked release ZIPs with `BOLDLET_UNIQUE=1`. The table shows medians in milliseconds. [View the measurements](performance-0.4.0.csv). A short paragraph initialized the extension before timing the 420-paragraph insertion. With hints already on, this also warmed the pronunciation index.
 
 | Operation | 0.3.0 | 0.4.0 hints off | 0.4.0 hints on |
 | --- | ---: | ---: | ---: |
-| Insert 420 paragraphs | 252 | 109 | 128 |
-| Balanced to Strong | 243 | 4 | 15 |
-| Phrases to Words | 233 | 21 | 34 |
+| Insert 420 paragraphs | 236 | 107 | 121 |
+| Balanced to Strong | 244 | 4 | 14 |
+| Phrases to Words | 234 | 22 | 34 |
 | Replace with 200 paragraphs | 100 | 19 | 20 |
 
-The 0.4.0 hints-off run included a separate on/off cycle after the change to Words and before replacement. Enabling hints for the first time took 51 ms and switching them off took 20 ms. The weight change caused 1,680 child or text mutations in 0.3.0 and zero in both 0.4.0 configurations. The observer recorded no tasks of at least 50 ms during these runs. Total elapsed time can span several frames.
+The 0.4.0 hints-off run included a separate on/off cycle after the change to Words and before replacement. Enabling hints for the first time took 50 ms and switching them off took 20 ms. The weight change caused 1,680 child or text mutations in 0.3.0 and zero in both 0.4.0 configurations. The observer recorded no tasks of at least 50 ms during these runs. Total elapsed time can span several frames.
 
-Three more runs with both `BOLDLET_DENSE=1` and `BOLDLET_LINKS=1` gave a median of 117 ms for the 14 dense paragraphs. The largest observed frame gap during insertion was 23 ms.
+Three more runs with both `BOLDLET_DENSE=1` and `BOLDLET_LINKS=1` gave a median of 122 ms for the 14 dense paragraphs. The largest observed frame gap during the dense insertion was 23 ms.
 
-The content script requests only bundled data, without including a URL or article text. It drops the dictionary on disable or pause. Each document caches up to 2,048 sentences of at most 512 UTF-16 code units in memory. The cache stores offsets for both phrase and word modes. Weight changes reuse the existing nodes. Parsing yields between batches of 12 nodes or about 4,096 code units and also between sentences inside large nodes.
+The content script reads `vendor/sounds.json` directly with credentials omitted and no referrer. This generic pronunciation index is the only [web-accessible resource](https://developer.chrome.com/docs/extensions/reference/manifest/web-accessible-resources). A script on a matching site could read it if it knows the session-specific URL. It contains no article text, page addresses or user settings. It drops the dictionary on disable or pause. Each document caches up to 2,048 sentences of at most 512 UTF-16 code units in memory. The cache stores offsets for both phrase and word modes. Weight changes reuse the existing nodes. Parsing yields between batches of 12 nodes or about 4,096 code units and also between sentences inside large nodes.
 
 ## Rebuild and verify
 
