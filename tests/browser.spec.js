@@ -341,3 +341,29 @@ test("the demo keeps both passages identical and emphasizes only the second one"
     await demo.close();
   }
 });
+
+test("restricted tabs show only global controls, and reopened popups remember preferences", async () => {
+  const restricted = await browser.newPage();
+  try {
+    await restricted.goto("chrome://extensions/");
+    for (const expected of [50, 30]) {
+      await restricted.bringToFront();
+      const opened = browser.waitForEvent("page", { timeout: 4500 });
+      await controls.evaluate(() => chrome.action.openPopup());
+      const popup = await opened;
+      popup.setDefaultTimeout(4500);
+      await popup.locator("#portion:enabled").waitFor();
+      assert.ok(await popup.locator("#pause").isHidden());
+      assert.ok((await popup.locator("#site").textContent()).length > 5);
+      assert.equal(await popup.locator("#portion").inputValue(), String(expected));
+      if (expected === 50) {
+        await popup.locator("#portion").press("Home");
+        await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span:nth-of-type(2)")?.textContent === "ab");
+      }
+      await popup.close();
+    }
+  } finally {
+    await restricted.close();
+    await controls.evaluate(() => chrome.storage.local.clear());
+  }
+});
