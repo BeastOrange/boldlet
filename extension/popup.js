@@ -1,7 +1,7 @@
 const byId = id => document.getElementById(id);
 const message = key => chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
-const shortWords = byId("shortWords");
+const modes = document.querySelectorAll("[name=mode]");
 const strength = document.querySelectorAll("[name=strength]");
 const sample = byId("example");
 const text = sample.textContent;
@@ -15,7 +15,7 @@ let paused = false;
 
 function render() {
   enabled.checked = options.enabled;
-  shortWords.checked = options.shortWords;
+  for (const radio of modes) radio.checked = radio.value === options.mode;
   for (const radio of strength) radio.checked = radio.value === options.strength;
   byId("power").textContent = message(options.enabled ? "on" : "off");
   pause.hidden = !pauseKey;
@@ -23,7 +23,7 @@ function render() {
   pause.textContent = message(paused ? "resume" : "pause");
   reader.disabled = !tabId;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : Boldlet.prefixes(text, options), Boldlet.weight(options.strength)));
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options), options.strength));
 }
 
 async function save(key, value) {
@@ -70,17 +70,16 @@ async function init() {
   paused = Boolean(values[pauseKey]);
   byId("site").textContent = site || message("unavailable");
   byId("site").title = byId("site").textContent;
-  enabled.disabled = shortWords.disabled = false;
+  enabled.disabled = false;
   render();
   document.body.classList.add("ready");
 }
 
 compare.onclick = () => { plain = !plain; render(); };
 enabled.onchange = () => save("enabled", enabled.checked);
-for (const radio of strength) {
-  radio.onchange = () => { plain = false; save("strength", radio.value); };
+for (const radio of [...modes, ...strength]) {
+  radio.onchange = () => { plain = false; save(radio.name, radio.value); };
 }
-shortWords.onchange = () => { plain = false; save("shortWords", shortWords.checked); };
 pause.onclick = () => save(pauseKey, !paused);
 reader.onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("reader.html?tab=" + tabId) });
 byId("guide").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });

@@ -1,20 +1,20 @@
 body { width: 352px; line-height: 20px; }
 header, section, .site, footer { padding-inline: 20px; }
-header { height: 62px; }
+header { height: 56px; }
 h2, .switch { font-size: 14px; font-weight: 550; }
-.sample { background: var(--sand-2); padding-block: 9px 17px; border-block: var(--hair); }
+.sample { background: var(--sand-2); padding-block: 5px 12px; border-block: var(--hair); }
 .sample h2, #compare, .site, footer, #error { font-size: 12px; }
 .sample h2, #compare, #site, footer { color: var(--muted); }
 #compare { gap: 6px; min-height: 32px; }
 #compare svg { width: 15px; }
 #example { margin-top: 6px; font: 400 18px/26px var(--book); text-wrap: pretty; min-height: 78px; }
-.prefs { padding-top: 18px; }
-.segment { margin-block: 10px; }
-#reader { width: 100%; margin-block: 14px 3px; min-height: 40px; }
-.site { min-height: 46px; }
+.prefs { padding-top: 12px; }
+.segment { margin-block: 6px 9px; }
+#reader { width: 100%; margin-block: 4px 2px; min-height: 40px; }
+.site { min-height: 40px; }
 #site { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pause { white-space: nowrap; }
 .site button, footer button { min-height: 38px; }
-footer { border-top: var(--hair); min-height: 46px; }
+footer { border-top: var(--hair); min-height: 40px; }
 #version { font-variant-numeric: tabular-nums; }
 #error { padding: 0 20px 12px; }

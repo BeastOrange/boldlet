@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "为英文文章自适应加粗词首，或在独立阅读器中调整字体、间距和纸张颜色。所有处理均在本地完成。"
+    "message": "阅读英文网页时，加粗词组、整词或词首。可自选字体、字号、间距和背景，所有处理均在本机完成。"
   },
   "enable": {
     "message": "启用 Boldlet"
@@ -20,9 +20,6 @@
   "bold": {
     "message": "查看加粗效果"
   },
-  "shortTitle": {
-    "message": "包含短词"
-  },
   "pause": {
     "message": "在此网站暂停"
   },
@@ -39,7 +36,7 @@
     "message": "设置加载失败，请重新打开 Boldlet。"
   },
   "strength": {
-    "message": "加粗密度"
+    "message": "加粗程度"
   },
   "light": {
     "message": "轻度"
@@ -55,5 +52,17 @@
   },
   "guide": {
     "message": "使用指南"
+  },
+  "mode": {
+    "message": "加粗位置"
+  },
+  "groups": {
+    "message": "词组"
+  },
+  "words": {
+    "message": "整词"
+  },
+  "starts": {
+    "message": "词首"
   }
 }

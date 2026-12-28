@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import "../extension/vendor/english.js";
+import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
 import "../extension/language.js";
@@ -23,10 +24,10 @@ test("obey regional tags, unknown metadata and explicit non-English boundaries",
 
 test("correct unreliable predictions for short English prose", async () => {
   assert.deepEqual(await selected("Read a little each day.", "unknown", classify("fy", false)),
-    ["Read", "lit"]);
-  assert.deepEqual(await selected("Hello world", "unknown", classify("ky", false)), ["Hel"]);
+    ["day"]);
+  assert.deepEqual(await selected("Hello world", "unknown", classify("ky", false)), ["world"]);
   assert.deepEqual(await selected("Thoughtful readers notice patterns.", "unknown", classify("en")),
-    ["Thought", "pat"]);
+    ["Thoughtful readers"]);
 });
 
 test("do not mistake other Latin-script sentences for English under a generic page tag", async () => {
@@ -39,13 +40,13 @@ test("do not mistake other Latin-script sentences for English under a generic pa
 
 test("classify separate sentences in a mixed paragraph without losing their offsets", async () => {
   assert.deepEqual(await selected("你好！ Bonjour le monde. The book is open. Hola mundo!"),
-    ["book", "o"]);
+    ["book"]);
 });
 
 test("a page-level language alone is insufficient for ambiguous phrases or embedded Latin abbreviations", async () => {
   assert.deepEqual(await selected("Bom dia!", "en", classify("pt", false)), []);
   assert.deepEqual(await selected("请使用 GPU。", "en"), []);
-  assert.deepEqual(await selected("英語：The book is open.", "en"), ["book", "o"]);
+  assert.deepEqual(await selected("英語：The book is open.", "en"), ["book"]);
 });
 
 test("fail closed on ambiguous unmarked text if the detector is unavailable", async () => {

@@ -43,7 +43,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     const wrapper = document.createElement("span");
     wrapper.setAttribute(marker, "");
     wrapper.style.cssText = "all: unset !important";
-    wrapper.append(Boldlet.fragment(text, ranges, Boldlet.weight(settings.strength)));
+    wrapper.append(Boldlet.fragment(text, ranges, settings.strength));
     return wrapper;
   }
 
@@ -92,7 +92,7 @@ globalThis.createBoldletReader = (settings, detectLanguage) => {
     for (const node of waiting) {
       waiting.delete(node);
       if (node.data && eligible(node)) batch.push(node);
-      if (batch.length === 48) break;
+      if (batch.length === 12) break;
     }
     const results = await Promise.all(batch.map(async (node) => {
       const text = node.data;

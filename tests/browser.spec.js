@@ -78,11 +78,11 @@ const marks = selector => page.locator(selector + " [data-boldlet='']");
 const prefixes = selector => marks(selector).locator("> span").allTextContents();
 const save = values => controls.evaluate(values => chrome.storage.local.set(values), values);
 
-test("loads the unpacked extension and renders the example with real bold text", async () => {
+test("loads the unpacked extension and emphasizes intact phrases with optical weight", async () => {
   await marks("#example").waitFor();
   assert.equal(await page.locator("#example").innerText(), original);
-  assert.deepEqual((await prefixes("#example")).slice(0, 5), ["abil", "com", "clear", "effec", "valu"]);
-  assert.equal(await marks("#example").locator("span").first().evaluate(n => getComputedStyle(n).fontWeight), "600");
+  assert.deepEqual(await prefixes("#example"), ["complex ideas", "valuable skills", "professional life"]);
+  assert.ok(await marks("#example").locator("span").first().evaluate(n => parseFloat(getComputedStyle(n).webkitTextStrokeWidth) > 0));
   assert.equal(await page.locator("#example").evaluate(p => {
     const selection = getSelection();
     selection.selectAllChildren(p);
@@ -94,7 +94,7 @@ test("loads the unpacked extension and renders the example with real bold text",
 
 test("leaves controls, code, hidden and foreign passages alone", async () => {
   await marks("#english").waitFor();
-  assert.deepEqual(await prefixes("#mixed"), ["bl"]);
+  assert.deepEqual(await prefixes("#mixed"), ["sky"]);
   for (const selector of ["#excluded", "#other", "#foreign"]) assert.equal(await marks(selector).count(), 0);
   assert.ok(!(await prefixes("#url")).some(s => s.includes("http") || s === "exa" || s === "hel"));
   await page.locator("#inline a").click();
@@ -121,13 +121,13 @@ test("responds to appended content, framework edits and changing language or edi
 });
 
 test("settings update the open document, and disabling restores the original nodes and markup", async () => {
-  await save({ strength: "light", shortWords: false });
-  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.textContent === "com");
+  await save({ strength: "light", mode: "groups" });
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em");
   await save({ enabled: false });
   await marks("#example").waitFor({ state: "detached" });
   assert.ok(await page.evaluate(() => window.originalText === document.querySelector("#example").firstChild));
   assert.equal(await page.locator("article").innerHTML(), await page.evaluate(() => window.originalArticle));
-  await save({ enabled: true, strength: "balanced", shortWords: false });
+  await save({ enabled: true, strength: "balanced", mode: "groups" });
   await marks("#example").waitFor();
 });
 
@@ -180,6 +180,9 @@ test("open the real popup, compare the sample, then pause and resume this host",
   assert.equal(popup.url(), origin + "/popup.html");
   await popup.locator("#enabled:enabled").waitFor();
   await popup.waitForFunction(() => document.body.classList.contains("ready"));
+  await popup.evaluate(() => document.fonts.ready);
+  // Chrome resizes a toolbar popup asynchronously after localization.
+  await popup.waitForFunction(() => document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight);
   await popup.emulateMedia({ colorScheme: "light" });
   await popup.screenshot({ path: output + "/action-" + locale + ".png" });
   assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "阅读预览" : "Preview");
@@ -192,9 +195,14 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.locator("#compare").click();
   assert.equal(await popup.locator("#example span").count(), 0);
   await popup.locator("[value=strong]").click();
-  await page.waitForFunction(() => document.querySelectorAll("#example [data-boldlet] span").length === 10);
-  await popup.locator("#shortWords").click();
-  await page.waitForFunction(() => document.querySelector("#mixed [data-boldlet] span")?.textContent === "sky");
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.032em");
+  assert.deepEqual(await prefixes("#example"), ["complex ideas", "valuable skills", "professional life"]);
+  for (const [mode, first] of [["words","ideas"], ["starts","abil"], ["groups","complex ideas"]]) {
+    await popup.locator("[value="+mode+"]").click();
+    await page.waitForFunction(expected => document.querySelector("#example [data-boldlet] span")?.textContent === expected, first);
+    assert.equal(await page.locator("#example").innerText(), original);
+    assert.equal(await popup.locator("[name=mode]:checked").inputValue(), mode);
+  }
   await popup.locator("#enabled").click();
   await marks("#example").waitFor({ state: "detached" });
   assert.ok(await popup.locator("#pause").isDisabled());
@@ -208,7 +216,7 @@ test("open the real popup, compare the sample, then pause and resume this host",
 });
 
 test("tell English prose from other languages with no tag and on a mixed English page", async () => {
-  await save({ strength: "balanced", shortWords: false });
+  await save({ strength: "balanced", mode: "groups" });
   const articles = {
     en: ["Hello world!", "A calm breeze carried leaves across the water.",
       "Difficult books reward patient readers.", "Birds flew across the sky.",
@@ -261,7 +269,7 @@ test("site pauses persist on reload, stay local to the exact hostname and work a
     assert.equal(await active.count(), 1);
     await page.reload();
     await save({ strength: "light" });
-    await other.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.textContent === "com", null, { timeout: 3500 });
+    await other.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em", null, { timeout: 3500 });
     assert.equal(await marks("#example").count(), 0);
     await save({ enabled: false });
     await active.waitFor({ state: "detached", timeout: 3500 });
@@ -283,9 +291,9 @@ test("aggressive site span styling does not override the text layout or bold wei
   assert.equal(await page.locator("#example").innerText(), original);
   const styles = await page.locator("#example").evaluate(p => {
     const prefix = getComputedStyle(p.querySelector("[data-boldlet] span"));
-    return [prefix.fontFamily, prefix.color, prefix.lineHeight === getComputedStyle(p).lineHeight, prefix.fontWeight];
+    return [prefix.fontFamily, prefix.color, prefix.lineHeight === getComputedStyle(p).lineHeight, prefix.fontWeight, prefix.webkitTextStrokeWidth];
   });
-  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "600"]);
+  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "400", "0.336px"]);
 });
 
 test("normalizing adjacent text nodes must not erase a paragraph", async () => {
@@ -299,13 +307,13 @@ test("normalizing adjacent text nodes must not erase a paragraph", async () => {
 
 test("keep the last short word and a streamed continuation intact through restoration", async () => {
   const dynamic = page.locator("#dynamic");
-  const text = "The story continues";
+  const text = "The red bus";
   await dynamic.evaluate((el, text) => { el.textContent = text; window.line = el.firstChild; }, text);
   await marks("#dynamic").first().waitFor();
   await page.evaluate(() => window.line.appendData(" as we go"));
   await marks("#dynamic").first().waitFor();
   assert.equal(await dynamic.textContent(), text + " as we go");
-  assert.deepEqual(await prefixes("#dynamic"), ["con"]);
+  assert.deepEqual(await prefixes("#dynamic"), ["red bus"]);
   await page.evaluate(() => window.line.appendData(" on."));
   await marks("#dynamic").first().waitFor();
   assert.equal(await dynamic.textContent(), text + " as we go on.");
@@ -341,7 +349,7 @@ test("the demo keeps both passages identical and emphasizes only the second one"
     const [a, b] = await demo.locator("p").allInnerTexts();
     assert.equal(a, b);
     assert.equal(await demo.locator("p:first-of-type span").count(), 0);
-    assert.equal(await demo.locator("#reading [data-boldlet] > span").count(), 11);
+    assert.equal(await demo.locator("#reading [data-boldlet] > span").count(), 7);
     await demo.locator("main").screenshot({ path: output + "/reading.png" });
   } finally {
     await demo.close();
@@ -364,7 +372,7 @@ test("restricted tabs show only global controls, and reopened popups remember pr
       assert.equal(await popup.locator("[name=strength]:checked").inputValue(), String(expected));
       if (expected === "balanced") {
         await popup.locator("[value=light]").click();
-        await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.textContent === "com");
+        await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em");
       }
       await popup.close();
     }

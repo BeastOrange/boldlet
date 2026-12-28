@@ -1,5 +1,7 @@
-// Decide which words deserve a cue separately from where that cue should end.
+// Every range uses offsets in the original UTF-16 string. The tagger only
+// supplies grammatical hints. Its normalized text is never rendered.
 globalThis.BoldletEmphasis = (() => {
+  const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
   const quiet = new Set((
     "a an the and but nor for or yet so as at by from in of on to up with into over " +
     "under after before about than through between out off like this that these those " +
@@ -7,101 +9,130 @@ globalThis.BoldletEmphasis = (() => {
     "which what when where why how there here then very just even only also more most " +
     "are is am be been being was were do does did have has had may can will would " +
     "could should shall might must not if while because each every some any all both " +
-    "one two first other such much many still well"
+    "one two first other such much many still well anything something nothing someone"
   ).split(" "));
-  // Never split a common grapheme just to reach a length target.
-  const clusters = /igh|eigh|ough|augh|tch|dge|sch|ph|sh|ch|th|wh|qu|ck|ng|ee|oo|ea|ai|ay|oa|ou|ow|oi|oy|au|aw|ie|ue|ei/gi;
   const tokens = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"“”]+|[\p{L}\p{M}\p{N}_@#$]+(?:[.’'+-][\p{L}\p{M}\p{N}_@#$]+)*/giu;
   const lexical = /^[a-zA-Z]+(?:['’][a-zA-Z]+)*(?:-[a-zA-Z]+(?:['’][a-zA-Z]+)*)*$/;
+  const clusters = /eigh|igh|ough|augh|tch|dge|sch|ph|sh|ch|th|wh|qu|ck|ng|ee|oo|ea|ai|ay|oa|ou|ow|oi|oy|au|aw|ie|ue|ei/gi;
 
+  function eligible(word) {
+    return word.length > 1 && word.length <= 48 && lexical.test(word) &&
+      !/^[A-Z]+$|[a-z][A-Z]/.test(word);
+  }
+
+  // Spelling boundaries, not pronunciations. For a short word or an
+  // uncertain break keep the whole shape instead of guessing a percentage.
   function cue(word) {
     const n = word.length;
-    if (n <= 3) return { end: n, quality: 0 };
+    if (n <= 4) return n;
     const blocked = new Set();
     for (const group of word.matchAll(clusters)) {
       for (let j = 1; j < group[0].length; j++) blocked.add(group.index + j);
     }
-    // TeX break points are spelling hints, not a pronunciation dictionary.
-    // Prefer a compact first unit, with room for a second unit after re-/un-.
     const points = [];
     let cursor = 0;
     for (const part of englishBreaks(word).split("|")) {
       cursor += part.length;
       if (cursor >= 2 && cursor <= 6 && cursor <= n - 2 && !blocked.has(cursor)) points.push(cursor);
     }
-    if (points.length) {
-      const end = points[0] === 2 && points[1] <= 5 ? points[1] : points[0];
-      return { end, quality: 3 };
-    }
+    if (points.length) return points[0] === 2 && points[1] <= 5 ? points[1] : points[0];
     const suffix = word.match(/(?:ing|less|ness|ful|ment|ers?|ed|ly|able|ish|est)$/);
-    if (suffix && suffix.index >= 3 && suffix.index <= 7 && !blocked.has(suffix.index)) {
-      return { end: suffix.index, quality: 2 };
-    }
-    // On unhyphenated words, keep a vowel team intact. Prefer a consonant
-    // onset over a near-complete word, and decline ambiguous cuts.
-    const vowel = /[aeiouy]+/.exec(word);
-    if (!vowel) return;
-    const after = vowel.index + vowel[0].length;
-    if (n === 4 && after > 2 && vowel.index === 1) return { end: n, quality: 0 };
-    for (const end of [after, vowel.index]) {
-      if (end >= 1 && end <= 4 && end <= n - 2 && !blocked.has(end)) return { end, quality: 1 };
-    }
+    if (suffix && suffix.index >= 3 && !blocked.has(suffix.index)) return suffix.index;
+    return n;
   }
 
-  function prefixes(text, { strength = "balanced", shortWords = false } = {}) {
-    const candidates = [];
-    const seen = new Set();
-    let position = 0;
-    let phrase = 0;
-    let last = 0;
+  function starts(text) {
+    const ranges = [];
     for (const match of text.matchAll(tokens)) {
-      if (/[.!?;:,—\n]/.test(text.slice(last, match.index))) {
-        phrase++;
-        seen.clear();
-      }
-      last = match.index + match[0].length;
-      if (!lexical.test(match[0])) continue;
+      if (!eligible(match[0])) continue;
       let start = match.index;
       for (const part of match[0].split("-")) {
         const stem = part.split(/['’]/, 1)[0];
         const word = stem.toLowerCase();
-        const index = start;
+        if (eligible(stem) && !quiet.has(word)) ranges.push([start, start + cue(word)]);
         start += part.length + 1;
-        position++;
-        if (word.length > 48 || word.length < 2 || (!shortWords && word.length < 4) ||
-            quiet.has(word) || /^[A-Z]+$|[a-z][A-Z]/.test(stem)) continue;
-        const point = cue(word);
-        if (!point) continue;
-        const repeat = seen.has(word);
-        seen.add(word);
-        const score = point.quality * 2 + Math.min(9, word.length) - (repeat ? 8 : 0);
-        candidates.push({ index, end: index + point.end, position, phrase, score, repeat });
       }
     }
-
-    // Rank within a phrase. The three settings add cues monotonically, without
-    // changing the cut inside a previously emphasized word.
-    const chosen = new Set();
-    const occupied = new Set();
-    candidates.sort((a, b) => b.score - a.score || a.index - b.index);
-    for (const level of ["light", "balanced", "strong"]) {
-      const gap = level === "light" ? 3 : level === "balanced" ? 1 : 0;
-      for (const item of candidates) {
-        if (chosen.has(item)) continue;
-        if (level === "light" && item.score < 12) continue;
-        if (level !== "strong" && item.repeat) continue;
-        let crowded = false;
-        for (let i = -gap; i <= gap; i++) {
-          if (occupied.has(item.phrase + "/" + (item.position + i))) crowded = true;
-        }
-        if (crowded) continue;
-        chosen.add(item);
-        occupied.add(item.phrase + "/" + item.position);
-      }
-      if (level === strength) break;
-    }
-    return [...chosen].sort((a, b) => a.index - b.index).map(item => [item.index, item.end]);
+    return ranges;
   }
 
-  return { prefixes };
+  // A split contraction can have a second, empty implied term. Reject an
+  // uncertain alignment rather than moving an accent to a different word.
+  function tagged(text) {
+    const tags = new Map();
+    let cursor = 0;
+    for (const term of BoldletTagger(text).termList()) {
+      if (!term.text) continue;
+      const pos = text.indexOf(term.text, cursor);
+      if (pos < 0 || /[a-z]/i.test(text.slice(cursor, pos))) break;
+      tags.set(pos, term.tags);
+      cursor = pos + term.text.length;
+    }
+    const words = [];
+    for (const match of text.matchAll(tokens)) {
+      const start = match.index;
+      const raw = match[0];
+      const tag = tags.get(start);
+      const word = raw.toLowerCase();
+      const usable = tag && eligible(raw) && !quiet.has(word) &&
+        !tag.has("Pronoun") && !tag.has("Possessive") && !tag.has("Auxiliary");
+      const noun = usable && tag.has("Noun") && !tag.has("Value");
+      const verb = usable && tag.has("Verb") && !tag.has("Copula");
+      const modifier = eligible(raw) && (tag?.has("Adjective") || tag?.has("Value"));
+      const linked = words.length > 0 && /^[ \t\u00a0]+$/.test(text.slice(words.at(-1).end, start));
+      words.push({ start, end: start + raw.length, linked, word, noun, verb, modifier,
+        particle: tag?.has("Particle") || /^(away|back|apart|down|off|out|up)$/.test(word) });
+    }
+    return words;
+  }
+
+  function chunks(text, headsOnly) {
+    const words = tagged(text);
+    const ranges = [];
+    for (let i = 0; i < words.length; i++) {
+      const a = words[i], b = words[i + 1], c = words[i + 2];
+      if (!b?.linked) continue;
+      let last, head;
+      if (a.verb && b.particle) {
+        // "slipped away", "grew up"
+        last = b;
+        head = a;
+      } else if (a.noun && b.word === "of" && c?.linked && c.noun) {
+        // "crate of oranges"
+        last = head = c;
+      } else if (a.modifier && b.modifier && c?.linked && c.noun) {
+        last = head = c;
+      } else if ((a.modifier || a.noun) && b.noun) {
+        // "far shore", "bus stop". Short words have equal standing.
+        last = head = b;
+      } else continue;
+      ranges.push(headsOnly ? [head.start, head.end] : [a.start, last.end]);
+      i += last === c ? 2 : 1;
+    }
+    if (ranges.length) return ranges;
+    // A simple clause may have no multiword unit. Prefer its first noun,
+    // then its lexical verb. Do not pick a word just because it is long.
+    const head = words.find(w => w.noun) || words.find(w => w.verb);
+    return head ? [[head.start, head.end]] : [];
+  }
+
+  function sentence(text, { mode = "groups" } = {}) {
+    if (mode === "starts") return starts(text);
+    // Bound tagging work on pasted tables and unbroken machine-generated text.
+    if (text.length > 2048 || !/[a-z]/i.test(text)) return [];
+    try {
+      return chunks(text, mode === "words");
+    } catch {
+      return [];
+    }
+  }
+
+  function ranges(text, settings) {
+    const result = [];
+    for (const { segment, index } of sentences.segment(text)) {
+      for (const [a,b] of sentence(segment, settings)) result.push([a + index, b + index]);
+    }
+    return result;
+  }
+  return Object.freeze({ ranges, sentence });
 })();

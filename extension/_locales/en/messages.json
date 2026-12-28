@@ -1,6 +1,6 @@
 {
   "description": {
-    "message": "Read English with adaptive emphasis and a distraction-free reader. Adjust type, spacing and paper locally."
+    "message": "Emphasize phrases, words or word starts in English. Read in your preferred font, spacing and background, all on your device."
   },
   "enable": {
     "message": "Enable Boldlet"
@@ -20,9 +20,6 @@
   "bold": {
     "message": "Show bold"
   },
-  "shortTitle": {
-    "message": "Include short words"
-  },
   "pause": {
     "message": "Pause here"
   },
@@ -39,7 +36,7 @@
     "message": "Could not load settings. Reopen Boldlet."
   },
   "strength": {
-    "message": "Emphasis"
+    "message": "Weight"
   },
   "light": {
     "message": "Light"
@@ -55,5 +52,17 @@
   },
   "guide": {
     "message": "Getting started"
+  },
+  "mode": {
+    "message": "Emphasis"
+  },
+  "groups": {
+    "message": "Phrases"
+  },
+  "words": {
+    "message": "Words"
+  },
+  "starts": {
+    "message": "Word starts"
   }
 }

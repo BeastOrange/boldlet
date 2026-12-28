@@ -56,9 +56,8 @@ globalThis.BoldletLanguage = (() => {
     if (hint === "other" || !/[a-z]/i.test(text)) return [];
     const result = [];
     for (const { segment, index } of sentences.segment(text)) {
-      const starts = Boldlet.prefixes(segment, options);
-      if (!starts.length || !await isEnglish(segment, hint, detect)) continue;
-      for (const [start, end] of starts) result.push([start + index, end + index]);
+      if (!await isEnglish(segment, hint, detect)) continue;
+      for (const [start, end] of BoldletEmphasis.sentence(segment, options)) result.push([start + index, end + index]);
     }
     return result;
   }

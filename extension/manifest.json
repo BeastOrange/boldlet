@@ -17,6 +17,7 @@
       ],
       "js": [
         "vendor/english.js",
+        "vendor/tagger.js",
         "emphasis.js",
         "core.js",
         "language.js",
