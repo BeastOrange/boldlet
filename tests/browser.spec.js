@@ -45,7 +45,8 @@ before(async () => {
   await mkdir(output, { recursive: true });
   const mac = process.platform === "darwin";
   const chrome = process.env.CHROMIUM_PATH || chromium.executablePath();
-  browser = await chromium.launchPersistentContext(resolve(output, "profile"), {
+  const profile = process.env.BOLDLET_FRESH ? "install-" + Date.now() : "profile";
+  browser = await chromium.launchPersistentContext(resolve(output, profile), {
     channel: "chromium", headless: true, viewport: null,
     executablePath: mac ? resolve("tests/chromium-macos.sh") : chrome,
     ignoreDefaultArgs: mac ? ["about:blank"] : [],
@@ -53,7 +54,7 @@ before(async () => {
     locale, args: ["--lang=" + locale, "--disable-extensions-except=" + extension, "--load-extension=" + extension],
   });
   console.log("Testing", browser.browser()?.version(), extension);
-  controls = browser.pages()[0];
+  controls = await browser.newPage();
   controls.setDefaultTimeout(5000);
   await controls.goto("chrome://extensions/");
   await controls.setViewportSize({width: 1120, height: 720});
@@ -374,7 +375,7 @@ test("restricted tabs show only global controls, and reopened popups remember pr
 });
 
 test("open an English article from the toolbar, customize the reader and return to the unchanged page", async () => {
-  const [story] = JSON.parse(await (await import("node:fs/promises")).readFile("web/passages.json"));
+  const [story] = JSON.parse(await (await import("node:fs/promises")).readFile("extension/passages.json"));
   const tab = await browser.newPage();
   const markup = `<!doctype html><html lang=en><title>${story.title}</title>
     <body><nav>Do not include this</nav><article><h1>${story.title}</h1>
@@ -426,4 +427,30 @@ test("open an English article from the toolbar, customize the reader and return 
   const data = await controls.evaluate(() => chrome.storage.local.get(null));
   assert.ok(!JSON.stringify(data).includes("Nora"));
   await tab.close();
+});
+
+test("installed guide uses actual screenshots, switches languages and opens a sample offline", async () => {
+  let guide = browser.pages().find(p => p.url() === origin + "/guide.html");
+  if (process.env.BOLDLET_FRESH) assert.ok(guide, "first installation opened the guide");
+  if (!guide) {
+    guide = await browser.newPage();
+    await guide.goto(origin + "/guide.html");
+  }
+  guide.setDefaultTimeout(4000);
+  await guide.setViewportSize({width: 1280, height: 820});
+  assert.equal(await guide.locator("nav a").count(),2);
+  await guide.locator("img").evaluate(img => img.decode());
+  assert.equal(await guide.locator("img").evaluate(img => img.naturalWidth),352);
+  await guide.screenshot({path:output+"/guide.png"});
+  const first = await guide.locator("h1").textContent();
+  await guide.locator("#lang").click();
+  assert.notEqual(await guide.locator("h1").textContent(),first);
+  await guide.locator("#next").click();
+  await guide.waitForURL("**#reader");
+  await guide.locator("img").evaluate(img => img.decode());
+  assert.ok(await guide.locator("img").evaluate(img => img.naturalWidth > 1000));
+  await guide.locator("#next").click();
+  await guide.locator(".prose span").first().waitFor();
+  assert.equal(await guide.locator("h1").textContent(),"The last ferry");
+  await guide.close();
 });

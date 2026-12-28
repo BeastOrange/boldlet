@@ -14,6 +14,8 @@ files = {
     manifest["action"]["default_popup"],
     "popup.css",
     "popup.js",
+    "welcome.js", "passages.json", "guide.html", "guide.css", "guide.js",
+    *(f"guide/{step}-{locale}.png" for step in ("action", "reader", "install") for locale in ("en-US", "zh-CN")),
     "ui.css", "type.js", "type.css", "reader.html", "view.css", "view.js",
     "vendor/colors.css", "vendor/newsreader.woff2", "vendor/NOTICE.txt",
     *manifest["icons"].values(),

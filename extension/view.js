@@ -22,7 +22,13 @@
   adjust.onclick = () => panel(controls.hidden);
   document.onkeydown = event => { if (event.key === "Escape" && !controls.hidden) panel(false); };
 
-  const source = await chrome.tabs.sendMessage(tab, { type: "boldlet:extract" }).catch(() => null);
+  async function sample() {
+    const [first] = await (await fetch(chrome.runtime.getURL("passages.json"))).json();
+    return { title: first.title, host: t("Sample article", "示例文章"),
+      blocks: first.paragraphs.map(text => ({ text, kind: "p", lang: "en" })) };
+  }
+  const source = new URLSearchParams(location.search).has("sample")
+    ? await sample() : await chrome.tabs.sendMessage(tab, { type: "boldlet:extract" }).catch(() => null);
   if (!source?.blocks?.length) {
     progress.textContent = source?.error
       ? t("No English article found. Try a page with more text.", "未找到英文正文，请在文章页重试。")

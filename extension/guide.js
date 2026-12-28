@@ -1,0 +1,51 @@
+const installed = location.protocol === "chrome-extension:";
+const $ = name => document.querySelector(name);
+const steps = [
+  { id: "install", label: ["Install","安装"],
+    title: ["Add boldlet to Chrome","添加到 Chrome"],
+    body: ["Unzip the release file. Open chrome://extensions, turn on Developer mode, then select Load unpacked. Choose the folder containing manifest.json.",
+      "解压安装包，打开 chrome://extensions，开启「开发者模式」。点击「加载未打包的扩展程序」，选择包含 manifest.json 的文件夹。"],
+    alt: ["Chrome extension settings with Developer mode and Load unpacked", "Chrome 中的开发者模式与加载按钮"] },
+  { id: "action", label: ["Emphasis","加粗"],
+    title: ["Start with an article","打开一篇英文文章"],
+    body: ["Refresh the article and open boldlet from Chrome’s extensions menu. Choose a lighter or stronger setting. Use the top switch to compare the page with the original.",
+      "刷新文章页，从 Chrome 扩展程序菜单打开 boldlet。选择适合你的加粗密度，用右上角开关对照网页原文。"],
+    alt: ["The boldlet toolbar popup with three emphasis settings and Open reader", "加粗密度、短词开关和打开阅读器按钮"] },
+  { id: "reader", label: ["Reader","阅读器"],
+    title: ["Set the page to your liking","调整阅读版式"],
+    body: ["Choose Open reader, then Appearance. Set the typeface, size, spacing and background. Turn off emphasis to keep just the layout. Close the reader to return to your article.",
+      "点击「打开阅读器」，再点右上角的「排版」，调整字体、字号、间距和背景。关闭词首加粗即可只保留排版。关闭阅读器可返回原文。"],
+    alt: ["The article beside type, spacing and background controls", "独立阅读器的正文与排版面板"] },
+].slice(installed ? 1 : 0);
+let zh = new URLSearchParams(location.search).get("lang") === "zh" ||
+  (!location.search && (installed ? chrome.i18n.getUILanguage() : navigator.language).startsWith("zh"));
+const local = pair => pair[zh ? 1 : 0];
+function render() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = local(["Getting started", "使用指南"]) + " | boldlet";
+  $("#lang").textContent = zh ? "English" : "简体中文";
+  const home = installed ? "reader.html?sample" : "./?lang=" + (zh ? "zh" : "en");
+  $(".brand").href = home;
+  const index = Math.max(0, steps.findIndex(s => "#" + s.id === location.hash));
+  const step = steps[index];
+  $("nav").setAttribute("aria-label", local(["Steps", "步骤"]));
+  $("nav").replaceChildren(...steps.map((item, i) => {
+    const a = document.createElement("a");
+    a.href = "#" + item.id;
+    a.textContent = "0" + (i + 1) + " " + local(item.label);
+    if (i === index) a.setAttribute("aria-current", "step");
+    return a;
+  }));
+  $("h1").textContent = local(step.title);
+  $(".copy p").textContent = local(step.body);
+  $("#download").hidden = step.id !== "install";
+  $("#download").textContent = local(["Release files (repository access required)", "安装包（需要仓库访问权限）"]);
+  $("img").src = "guide/" + step.id + (zh ? "-zh-CN.png" : "-en-US.png");
+  $("img").alt = local(step.alt);
+  const next = steps[index + 1];
+  $("#next").textContent = next ? local(["Next", "下一步"]) : local(["Try a sample","试读示例文章"]);
+  $("#next").href = next ? "#" + next.id : home;
+}
+$("#lang").onclick = () => { zh = !zh; render(); };
+window.onhashchange = () => { render(); $("h1").focus({preventScroll:true}); window.scrollTo(0, 0); };
+render();

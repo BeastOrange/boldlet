@@ -8,6 +8,7 @@
   "permissions": [
     "storage"
   ],
+  "background": { "service_worker": "welcome.js" },
   "content_scripts": [
     {
       "matches": [
