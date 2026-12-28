@@ -46,9 +46,9 @@ globalThis.Boldlet = (() => {
       template = document.createElement("span");
       if (typeof key === "number") {
         template.dataset.boldletInk = "";
-        template.style.cssText = inkStyle(key);
+        template.setAttribute("style", inkStyle(key));
       } else {
-        template.style.cssText = line + "padding-bottom:" + key + " !important";
+        template.setAttribute("style", line + "padding-bottom:" + key + " !important");
       }
       templates.set(key, template);
     }

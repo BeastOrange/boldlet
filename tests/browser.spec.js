@@ -272,6 +272,10 @@ test("connected speech is opt-in, handles edits and does not move text or overri
     await save({linking:true});
     await cues.first().waitFor();
     assert.deepEqual(await cues.allTextContents(), ["t t","t t","t n","ck c","g g"]);
+    // A cloned mutable CSS declaration can expand "all" into hundreds of
+    // unrelated properties when a site serializes its article.
+    assert.ok(await sample.evaluate(el => Array.from(el.querySelectorAll("span"))
+      .every(span => span.getAttribute("style").length < 1024)));
     assert.equal(await text(), original);
     assert.deepEqual(await sample.boundingBox(),initial);
     await sample.evaluate(el=>{ window.firstSound = el.querySelector("[data-boldlet-sound]"); });
