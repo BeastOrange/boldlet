@@ -7,6 +7,7 @@ import { checkFontMenu, chooseFont } from "./font.mjs";
 import { checkContrast, checkInk, checkPaper } from "./display.mjs";
 import { checkLauncher } from "./launcher.mjs";
 import { checkGuide } from "./guide.mjs";
+import { watchLines, checkDirection, exerciseLines } from "./lines.mjs";
 import { checkPageInk } from "./page-ink.mjs";
 import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
@@ -201,8 +202,15 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.waitForFunction(() => document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight);
   await popup.emulateMedia({ colorScheme: "light" });
   assert.equal(await popup.locator("#linking").isChecked(), false);
+  await watchLines(popup,"#example");
   await popup.locator("#linking").click();
   await popup.locator("[data-boldlet-sound]").first().waitFor();
+  await checkDirection(popup,0,true);
+  await popup.locator("#linking").click();
+  await checkDirection(popup,1,false);
+  await popup.locator("[data-boldlet-sound]").first().waitFor({state:"detached"});
+  await popup.locator("#linking").click();
+  await checkDirection(popup,2,true);
   assert.ok((await popup.locator("[data-boldlet-sound]").allTextContents()).includes("t t"));
   await checkInk(popup, "#example");
   await checkContrast(popup, "#example");
@@ -236,6 +244,8 @@ test("open the real popup, compare the sample, then pause and resume this host",
   assert.equal(await popup.locator("[data-boldlet-sound]").count(),0);
   await popup.locator("[value=strong]").click();
   await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.038em");
+  // The new weight applies immediately, even while the pen is retracting.
+  await page.locator("#example [data-boldlet-sound]").first().waitFor({state:"detached",timeout:1000});
   assert.deepEqual(await prefixes("#example"), ["complex ideas", "valuable skills", "professional life"]);
   for (const [mode, first] of [["words","ideas"], ["starts","abil"], ["groups","complex ideas"]]) {
     await popup.locator("[value="+mode+"]").click();
@@ -378,6 +388,27 @@ test("keep emphasis painted while toggling speech, including a slow first dictio
     release.resolve();
     await tab.close();
     await save({enabled:true,mode:"groups",strength:"balanced",linking:false});
+  }
+});
+
+test("draw and retract only visible speech marks, with mid-stroke reversal and reduced motion", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(5000);
+  try {
+    await save({linking:false,enabled:true});
+    await tab.setViewportSize({width:990,height:540});
+    const story = "<p>The team sent support to a small town last night.</p>".repeat(120);
+    await routeFixture(tab,'<!doctype html><html lang="en"><article>'+story+'</article></html>');
+    await tab.bringToFront();
+    await tab.locator("p:last-child [data-boldlet-ink]").first().waitFor();
+    await exerciseLines(tab,"article",linking=>save({linking}));
+    const stats = await tab.evaluate(()=>({animated,offscreen}));
+    assert.ok(stats.animated > 0 && stats.animated < 5 * 120, "hidden paragraphs do not animate");
+    assert.equal(stats.offscreen,0);
+    assert.equal(await tab.locator("p:has([data-boldlet-ink])").count(),120);
+  } finally {
+    await tab.close();
+    await save({linking:false});
   }
 });
 
@@ -627,7 +658,14 @@ test("open an English article from the toolbar, customize the reader and return 
   await view.evaluate(() => document.fonts.ready);
   const speech = view.locator("[name=linking]");
   assert.equal(await speech.isChecked(),false);
+  await watchLines(view,".prose");
   await speech.click();
+  await checkDirection(view,0,true);
+  await speech.click();
+  await checkDirection(view,1,false);
+  await view.locator("[data-boldlet-sound]").first().waitFor({state:"detached"});
+  await speech.click();
+  await checkDirection(view,2,true);
   await view.locator("[data-boldlet-sound]").first().waitFor();
   await tab.locator("[data-boldlet-sound]").first().waitFor();
   await view.screenshot({path: output + "/reader-" + locale + ".png"});

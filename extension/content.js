@@ -23,13 +23,13 @@
     launcher.update(values.showLauncher, values.displayPrefs, zh);
     if (options.enabled && !values[pauseKey]) manual = false;
     if (!manual && (!options.enabled || values[pauseKey])) {
+      Boldlet.keepLines(document);
       stop?.();
       stop = active = undefined;
       cache.clear();
       BoldletSpeech.release();
       return;
     }
-    if (!options.linking) BoldletSpeech.release();
     if (active) {
       if (active.contrast !== options.contrast) stop.contrast(active.contrast = options.contrast);
       if (active.linking && options.linking && active.zh !== zh) Boldlet.relabel(document, zh);
@@ -38,9 +38,14 @@
         active.strength = options.strength;
         Boldlet.reweight(document, active.strength);
       }
-      if (active.mode !== options.mode || active.linking !== options.linking) {
+      if (options.linking || active.mode !== options.mode) Boldlet.keepLines(document);
+      const update = () => {
+        if (!options.linking) BoldletSpeech.release();
         stop.restyle(options.mode, options.linking);
-      }
+      };
+      if (active.mode !== options.mode) update();
+      else if (active.linking && !options.linking) Boldlet.hideLines(document, update);
+      else if (active.linking !== options.linking) update();
       return;
     }
     active = {...options, zh};

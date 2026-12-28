@@ -1,6 +1,7 @@
 import { chooseFont, checkFontMenu } from "./font.mjs";
 import { checkDemoDisplay, checkPaper } from "./display.mjs";
 import { checkGuide } from "./guide.mjs";
+import { exerciseLines } from "./lines.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -38,6 +39,7 @@ try {
   assert.equal(await page.evaluate(()=>document.fonts.check("400 23px Newsreader")),true);
   await checkFontMenu(page,"white","system");
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
+  await exerciseLines(page,".prose",on=>$("[name=linking]").setChecked(on));
   const repository = "https://github.com/BeastOrange/boldlet";
   const github = page.getByRole("link", {name:"GitHub", exact:true});
   await page.context().route(repository, route => route.fulfill({body:"Repository",contentType:"text/html"}));

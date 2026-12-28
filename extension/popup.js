@@ -11,14 +11,14 @@ const text = sample.textContent;
 const compare = byId("compare");
 const pause = byId("pause");
 const reader = byId("reader");
-let plain = false;
+let plain = false, drawSpeech = false;
 let pauseKey, tabId;
 let options = { ...Boldlet.defaults };
 let paused = false, manual = false;
 let hiddenHere = false, hiddenSession = false, hiddenEverywhere = false;
 let marks, loading, preview;
 
-function render() {
+function render(retracted = false) {
   enabled.checked = options.enabled;
   linking.checked = options.linking;
   floating.checked = options.showLauncher;
@@ -40,8 +40,14 @@ function render() {
   }
   const links = !plain && options.linking ? marks : undefined;
   const next = plain ? "plain" : [options.mode,options.strength,links?.length,document.documentElement.lang].join("/");
+  if (links || plain) Boldlet.keepLines(sample);
   if (next === preview) return;
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options), options.strength, links));
+  if (!retracted && !plain && !options.linking && sample.querySelector("[data-boldlet-sound]")) {
+    return Boldlet.hideLines(sample, () => render(true));
+  }
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
+    options.strength, links, BoldletUI.zh, drawSpeech));
+  if (links) drawSpeech = false;
   preview = next;
 }
 
@@ -151,7 +157,11 @@ floating.onchange = async () => {
     floating.disabled = false;
   }
 };
-linking.onchange = () => { plain = false; save("linking", linking.checked); };
+linking.onchange = () => {
+  plain = false;
+  drawSpeech = linking.checked && !Boldlet.keepLines(sample);
+  save("linking", linking.checked);
+};
 for (const radio of [...modes, ...strength]) {
   radio.onchange = () => { plain = false; save(radio.name, radio.value); };
 }

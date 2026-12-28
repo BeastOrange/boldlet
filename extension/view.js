@@ -82,6 +82,7 @@
     const current = ++revision;
     if (!data.linking) BoldletSpeech.release();
     const isCurrent = () => current === revision;
+    const reveal = speechOnly && data.linking ? Boldlet.inView(prose.children) : undefined;
     let i = 0;
     while (i < entries.length) {
       const start = i;
@@ -97,7 +98,7 @@
           text, lang, data, line => chrome.i18n.detectLanguage(line), cache, isCurrent
         ) : {ranges:[], links:[]};
         if (!isCurrent() || (same && !entry.speech && !links.length)) return;
-        node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh));
+        node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh, reveal?.(node)));
         entry.mode = mode;
         entry.speech = links.length > 0;
       }));
@@ -114,8 +115,12 @@
         activeStrength = data.strength;
         if (key === "strength") Boldlet.reweight(prose, activeStrength);
         else if (!["linking", "external"].includes(key)) BoldletType.apply(document.body, data);
-        if (["init", "reset", "emphasis", "mode", "linking", "external"].includes(key)) {
-          emphasize(data, key === "linking" || key === "external");
+        if (key === "linking" || key === "external") {
+          if (!data.linking) Boldlet.hideLines(prose, () => emphasize(options.get(), true));
+          else if (!Boldlet.keepLines(prose)) emphasize(data, true);
+        } else if (["init", "reset", "emphasis", "mode"].includes(key)) {
+          Boldlet.keepLines(prose);
+          emphasize(data, false);
         }
         if (key !== "init" && key !== "external") {
           const {linking, ...readerPrefs} = data;

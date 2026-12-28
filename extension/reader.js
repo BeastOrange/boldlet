@@ -15,6 +15,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   const ink = createBoldletPageInk(settings.contrast);
   let running = true;
   let busy = false;
+  let reveal;
   let revision = 0;
   let timer;
 
@@ -47,8 +48,8 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
     while (walker.nextNode()) waiting.add(walker.currentNode);
   }
 
-  function span(text, ranges, links, wrapper) {
-    const fragment = Boldlet.fragment(text, ranges, settings.strength, links, settings.zh);
+  function span(text, ranges, links, wrapper, draw) {
+    const fragment = Boldlet.fragment(text, ranges, settings.strength, links, settings.zh, draw);
     if (wrapper) {
       // One childList record. Never expose an empty wrapper to layout or
       // let our own observer mistake this swap for a site edit.
@@ -91,8 +92,9 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
     }
     const before = marks => end === text.length ? marks : marks.filter(mark => mark[1] <= start);
     const after = marks => marks.filter(([a]) => a >= end).map(([a,b,code]) => [a-end,b-end,code]);
-    const left = start ? span(text.slice(0,start),before(ranges),before(links),previous?.left) : null;
-    const right = end < text.length ? span(text.slice(end),after(ranges),after(links),previous?.right) : null;
+    const draw = links.length && reveal?.(anchor.parentElement);
+    const left = start ? span(text.slice(0,start),before(ranges),before(links),previous?.left,draw) : null;
+    const right = end < text.length ? span(text.slice(end),after(ranges),after(links),previous?.right,draw) : null;
     const group = previous || { anchor, text };
     if (previous) {
       for (const old of [previous.left,previous.right]) {
@@ -181,6 +183,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
       if (ranges.length || links.length) wrap(node, text, ranges, links, ramp, mixed, previous);
       else unwrap(node);
     }
+    if (!waiting.size) reveal = undefined;
     busy = false;
     schedule();
   }
@@ -236,6 +239,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
     attributeFilter: ["lang", "contenteditable", "hidden", "inert", "aria-hidden", "translate", "role"],
   });
   collect(document.body);
+  if (settings.linking) reveal = Boldlet.inView(waiting);
   schedule();
 
   function stop() {
@@ -250,12 +254,14 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   stop.restyle = (mode, linking) => {
     // Keep the existing ink, site anchors, palettes and observers alive
     // while the next pass waits for language detection or the dictionary.
+    const activate = linking && !settings.linking;
     settings.mode = mode;
     settings.linking = linking;
     revision++;
     busy = false;
     waiting.clear();
     collect(document.body, true);
+    reveal = activate ? Boldlet.inView(waiting) : undefined;
     schedule();
   };
   return stop;
