@@ -4,21 +4,31 @@
 
 **boldlet** is a Chrome extension for reading English. Emphasize phrases, whole words or word starts on the page. Open the reader to adjust the type or practise recalling a phrase in context. Everything runs on your device.
 
-[Download boldlet 0.4.0](https://github.com/BeastOrange/boldlet/releases/download/v0.4.0/boldlet-0.4.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
+[Download boldlet 0.5.0](https://github.com/BeastOrange/boldlet/releases/download/v0.5.0/boldlet-0.5.0.zip) / [Try the offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) / [Research notes](docs/research.md)
 
 ## Install in Chrome
 
-1. Unzip **boldlet-0.4.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
+1. Unzip **boldlet-0.5.0.zip** into a folder you intend to keep. If you cloned the repository, use [`extension/`](extension/) directly.
 2. Open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**. Select the folder that contains `manifest.json`. [View the Chrome controls](extension/guide/install-en-US.png).
 3. Refresh an English article. Open **boldlet** from the Extensions menu. The first installation also opens a guide with a sample article.
 
 To update, put the new files in the same folder, click **Reload** on the extensions page and refresh your article. To try the demo without installing, unzip the separate demo download and open `index.html`.
 
+## Use boldlet on a page
+
+| Action | How |
+| --- | --- |
+| Open settings | Click the toolbar icon or the [floating **b**](extension/guide/launcher.png) beside an English article. |
+| Apply saved settings to this page | Press **Option+R** on Mac or **Alt+R** on Windows. This applies your emphasis style, weight and connected speech choice without opening a panel. |
+| Move or hide the button | Drag it to either edge or select **×**. Turn **Floating button** back on in the toolbar. |
+
+**Auto-apply** is on by default. If it is off or you have paused the site, the shortcut works for the current document only. Use **Restore original** to undo it. Reloading also restores the saved pause. If the shortcut is already in use, assign a different one at `chrome://extensions/shortcuts`.
+
 ## Find your reading style
 
 Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much attention, try **Words**. For a cue inside a word, try **Word starts**. The weight setting changes the strength of the marks without picking new words.
 
-- **Show original** changes the [toolbar preview](extension/guide/action-en-US.png). The top switch changes supported pages in all tabs. **Pause here** applies to the current hostname.
+- **Show original** changes the [toolbar preview](extension/guide/action-en-US.png). **Pause here** stops automatic formatting on the current hostname.
 - **Getting started → Compare styles** pairs four short passages with four styles. Choose **Comfortable**, **Neutral** or **Tiring** after each one. See the same sentence in all four styles alongside your impressions, then choose one to apply.
 - **Open reader → Appearance** lets you set the typeface, size, line height, letter spacing, word spacing and background. Turn off emphasis to keep the layout alone.
 - To practise a word or phrase, select up to five words in the reader, choose **Hide in article** and recall the missing text. **Reveal** shows matching occurrences. **Done** clears the exercise.
@@ -30,7 +40,7 @@ Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much 
 - In `support to`, try holding the two /t/ sounds together and releasing once.
 - In `last night`, listen for a speaker who leaves out the /t/ in fast speech.
 
-The reader can show these cues with emphasis turned off. The spelling and copied text stay intact. The cues use a local US English pronunciation dictionary. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
+The reader can show these cues with emphasis turned off. The spelling and copied text stay intact. As you read, boldlet uses a local US English pronunciation dictionary to compare adjacent words, including new text that loads as you scroll. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
 
 ### Language and appearance
 
