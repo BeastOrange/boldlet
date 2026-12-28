@@ -1,117 +1,87 @@
 const byId = id => document.getElementById(id);
 const message = key => chrome.i18n.getMessage(key);
 const enabled = byId("enabled");
-const portion = byId("portion");
 const shortWords = byId("shortWords");
-const example = byId("example");
-const original = example.textContent;
+const strength = document.querySelectorAll("[name=strength]");
+const sample = byId("example");
+const text = sample.textContent;
 const compare = byId("compare");
 const pause = byId("pause");
-const site = byId("site");
+const reader = byId("reader");
 let plain = false;
+let pauseKey, tabId;
+let options = { ...Boldlet.defaults };
 let paused = false;
-let pauseKey;
-let saved;
-
-function preview() {
-  const value = Number(portion.value);
-  const options = { portion: value, shortWords: shortWords.checked };
-  byId("amount").value = value + "%";
-  portion.style.setProperty("--fill", ((value - 30) / 40) * 100 + "%");
-  portion.setAttribute("aria-valuetext", value + "%");
-  compare.querySelector("span").textContent = message(plain ? "bold" : "original");
-  example.replaceChildren(Boldlet.fragment(original, plain ? [] : Boldlet.prefixes(original, options)));
-}
-
-function status() {
-  byId("power").textContent = message(enabled.checked ? "on" : "off");
-  pause.hidden = !pauseKey;
-  pause.disabled = !enabled.checked;
-  pause.querySelector("span").textContent = message(paused ? "resume" : "pause");
-  byId("pause-icon").setAttribute("d", paused ? "M6 5L18 12L6 19Z" : "M8 5V19M16 5V19");
-}
 
 function render() {
-  enabled.checked = saved.enabled;
-  portion.value = saved.portion;
-  shortWords.checked = saved.shortWords;
-  status();
-  preview();
-}
-
-async function currentSite() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id) return;
-  try {
-    const response = await chrome.tabs.sendMessage(tab.id, { type: "boldlet:site" });
-    return response?.site;
-  } catch {
-    // Restricted pages and tabs opened before installation have no receiver.
-  }
+  enabled.checked = options.enabled;
+  shortWords.checked = options.shortWords;
+  for (const radio of strength) radio.checked = radio.value === options.strength;
+  byId("power").textContent = message(options.enabled ? "on" : "off");
+  pause.hidden = !pauseKey;
+  pause.disabled = !options.enabled;
+  pause.textContent = message(paused ? "resume" : "pause");
+  reader.disabled = !tabId;
+  compare.querySelector("span").textContent = message(plain ? "bold" : "original");
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : Boldlet.prefixes(text, options)));
 }
 
 async function save(key, value) {
+  const old = key === pauseKey ? paused : options[key];
+  if (key === pauseKey) paused = value;
+  else options[key] = value;
+  render();
   try {
     if (key === pauseKey && !value) await chrome.storage.local.remove(key);
     else await chrome.storage.local.set({ [key]: value });
-    if (key !== pauseKey) saved[key] = value;
     byId("error").hidden = true;
   } catch {
-    if (key === pauseKey) paused = !value;
+    if (key === pauseKey) paused = old;
+    else options[key] = old;
     render();
-    byId("error").textContent = message("saveError");
-    byId("error").hidden = false;
+    error("saveError");
   }
+}
+
+function error(key) {
+  byId("error").textContent = message(key);
+  byId("error").hidden = false;
 }
 
 async function init() {
   document.documentElement.lang = message("@@ui_locale").replace("_", "-");
+  byId("version").textContent = "v" + chrome.runtime.getManifest().version;
   for (const element of document.querySelectorAll("[data-i18n]")) {
     element.textContent = message(element.dataset.i18n);
   }
   enabled.setAttribute("aria-label", message("enable"));
-  const host = await currentSite();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const keys = Object.keys(Boldlet.defaults);
-  if (host) {
-    pauseKey = "paused:" + host;
+  const { site } = tab?.id
+    ? await chrome.tabs.sendMessage(tab.id, { type: "boldlet:site" }).catch(() => ({}))
+    : {};
+  if (site) {
+    tabId = tab.id;
+    pauseKey = "paused:" + site;
     keys.push(pauseKey);
   }
   const values = await chrome.storage.local.get(keys);
-  saved = Boldlet.settings(values);
+  options = Boldlet.settings(values);
   paused = Boolean(values[pauseKey]);
-  site.textContent = host || message("unavailable");
-  site.title = site.textContent;
-  for (const input of [enabled, portion, shortWords]) input.disabled = false;
+  byId("site").textContent = site || message("unavailable");
+  byId("site").title = byId("site").textContent;
+  enabled.disabled = shortWords.disabled = false;
   render();
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+  document.body.classList.add("ready");
 }
 
-compare.addEventListener("click", () => {
-  plain = !plain;
-  preview();
-});
-enabled.addEventListener("change", () => {
-  status();
-  save("enabled", enabled.checked);
-});
-portion.addEventListener("input", () => {
-  plain = false;
-  preview();
-});
-// Keep the sample live while dragging, but redraw open tabs only on release.
-portion.addEventListener("change", () => save("portion", Number(portion.value)));
-shortWords.addEventListener("change", () => {
-  plain = false;
-  preview();
-  save("shortWords", shortWords.checked);
-});
-pause.addEventListener("click", () => {
-  paused = !paused;
-  status();
-  save(pauseKey, paused);
-});
-
-init().catch(() => {
-  byId("error").textContent = message("loadError");
-  byId("error").hidden = false;
-});
+compare.onclick = () => { plain = !plain; render(); };
+enabled.onchange = () => save("enabled", enabled.checked);
+for (const radio of strength) {
+  radio.onchange = () => { plain = false; save("strength", radio.value); };
+}
+shortWords.onchange = () => { plain = false; save("shortWords", shortWords.checked); };
+pause.onclick = () => save(pauseKey, !paused);
+reader.onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("reader.html?tab=" + tabId) });
+byId("guide").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });
+init().catch(() => error("loadError"));

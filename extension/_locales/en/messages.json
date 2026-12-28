@@ -1,17 +1,59 @@
 {
-  "description": { "message": "Bring the first letters of English words into focus. Adjust how much to bold or pause on individual sites." },
-  "enable": { "message": "Enable Boldlet" },
-  "on": { "message": "On" },
-  "off": { "message": "Off" },
-  "preview": { "message": "Preview" },
-  "original": { "message": "Show original" },
-  "bold": { "message": "Show bold" },
-  "portion": { "message": "Bold length" },
-  "shortTitle": { "message": "Short words" },
-  "shortInfo": { "message": "Bold words of 1–3 letters in full" },
-  "pause": { "message": "Pause here" },
-  "resume": { "message": "Resume here" },
-  "unavailable": { "message": "Unavailable here. Try refreshing a web page." },
-  "saveError": { "message": "Could not save changes. Try again." },
-  "loadError": { "message": "Could not load settings. Reopen Boldlet." }
+  "description": {
+    "message": "Read English with adaptive emphasis and a distraction-free reader. Adjust type, spacing and paper locally."
+  },
+  "enable": {
+    "message": "Enable Boldlet"
+  },
+  "on": {
+    "message": "On"
+  },
+  "off": {
+    "message": "Off"
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "original": {
+    "message": "Show original"
+  },
+  "bold": {
+    "message": "Show bold"
+  },
+  "shortTitle": {
+    "message": "Include short words"
+  },
+  "pause": {
+    "message": "Pause here"
+  },
+  "resume": {
+    "message": "Resume here"
+  },
+  "unavailable": {
+    "message": "Open a web page or refresh this tab."
+  },
+  "saveError": {
+    "message": "Could not save changes. Try again."
+  },
+  "loadError": {
+    "message": "Could not load settings. Reopen Boldlet."
+  },
+  "strength": {
+    "message": "Emphasis"
+  },
+  "light": {
+    "message": "Light"
+  },
+  "balanced": {
+    "message": "Balanced"
+  },
+  "strong": {
+    "message": "Strong"
+  },
+  "reader": {
+    "message": "Open reader"
+  },
+  "guide": {
+    "message": "Getting started"
+  }
 }
