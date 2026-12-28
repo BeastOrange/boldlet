@@ -82,15 +82,17 @@ The blue pen uses two CSS background transitions. Its left end stays fixed. The 
 | 420 paragraphs | First pen motion (ms) | DOM ready (ms) | Frames missing emphasis | Largest frame gap (ms) | Child or text changes |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 0.6.0 on | — | 84 | 9 | 10 | 1,680 |
-| 0.7.0 on | 24 | 52 | 0 | 10 | 420 |
-| 0.7.0 on, reduced motion | — | 37 | 0 | 10 | 420 |
-| 0.6.0 off | — | 31 | 3 | 9 | 1,680 |
-| 0.7.0 off | 20 | 255 | 0 | 10 | 420 |
-| 0.7.0 off, reduced motion | — | 23 | 0 | 10 | 420 |
+| 0.7.0 on | 25 | 46 | 0 | 9 | 420 |
+| 0.7.0 on, reduced motion | — | 37 | 0 | 9 | 420 |
+| 0.6.0 off | — | 28 | 3 | 9 | 1,680 |
+| 0.7.0 off | 19 | 254 | 0 | 9 | 420 |
+| 0.7.0 off, reduced motion | — | 22 | 0 | 8 | 420 |
 
 The first motion column measures the first `transitionrun` event in the article after the settings change begins. Enabling includes the first dictionary read. DOM readiness on activation measures when the last paragraph has its marks, which can happen while visible marks are still drawing. On deactivation it includes the 220 ms retraction before markup is removed. The frame probe continues for 270 ms after activation to cover the complete animation.
 
-At each animation frame the test checks the first and last paragraphs. A frame counts once if either has lost all its emphasis marks. The 14-paragraph variant packs the same sentences into longer blocks. In that variant, 0.7.0 began drawing after 26 ms and retracting after 20 ms. All 20 runs of 0.7.0 across both layouts and motion settings had zero missing-emphasis frames, zero observed layout shift and no task of 50 ms or more during either switch. Sampling two positions on a synthetic page cannot rule out every rendering issue on real sites.
+At each animation frame the test checks the first and last paragraphs. A frame counts once if either has lost all its emphasis marks. The 14-paragraph variant packs the same sentences into longer blocks. In that variant, 0.7.0 began drawing after 26 ms and retracting after 19 ms. The largest frame gap during activation across those five runs was 18 ms with motion and 9 ms with reduced motion.
+
+All 20 runs of 0.7.0 across both layouts and motion settings had zero missing-emphasis frames, zero observed layout shift and no task of 50 ms or more during either switch. Sampling two positions on a synthetic page cannot rule out every rendering issue on real sites.
 
 ### 0.6.0 compared with 0.5.0
 
