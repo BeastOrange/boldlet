@@ -24,6 +24,10 @@
   });
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message.type === "boldlet:site") respond({ site });
+    if (message.type === "boldlet:extract" && sender.id === chrome.runtime.id) {
+      extractBoldletArticle().then(respond, () => respond({ error: "empty" }));
+      return true;
+    }
   });
   refresh();
 })();

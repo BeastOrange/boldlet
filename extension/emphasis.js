@@ -42,7 +42,7 @@ globalThis.BoldletEmphasis = (() => {
     const vowel = /[aeiouy]+/.exec(word);
     if (!vowel) return;
     const after = vowel.index + vowel[0].length;
-    if (n === 4 && after > 2) return { end: n, quality: 0 };
+    if (n === 4 && after > 2 && vowel.index === 1) return { end: n, quality: 0 };
     for (const end of [after, vowel.index]) {
       if (end >= 1 && end <= 4 && end <= n - 2 && !blocked.has(end)) return { end, quality: 1 };
     }

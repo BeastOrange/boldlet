@@ -27,6 +27,7 @@
   -webkit-font-smoothing: antialiased;
 }
 *, *::before, *::after { box-sizing: border-box; }
+body { font: inherit; color: inherit; background: var(--paper); }
 [hidden] { display: none !important; }
 body, h1, h2, h3, p, input, fieldset, legend, figure, blockquote { margin: 0; }
 button, input, select { color: inherit; font: inherit; }

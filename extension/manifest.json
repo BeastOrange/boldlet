@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Boldlet",
-  "version": "0.1.0",
+  "name": "boldlet",
+  "version": "0.2.0",
   "default_locale": "en",
   "description": "__MSG_description__",
-  "minimum_chrome_version": "102",
+  "minimum_chrome_version": "112",
   "permissions": [
     "storage"
   ],
@@ -19,6 +19,8 @@
         "emphasis.js",
         "core.js",
         "language.js",
+        "vendor/readability.js",
+        "article.js",
         "reader.js",
         "content.js"
       ],
@@ -32,7 +34,7 @@
     "128": "icons/128.png"
   },
   "action": {
-    "default_title": "Boldlet",
+    "default_title": "boldlet",
     "default_popup": "popup.html"
   }
 }

@@ -63,5 +63,5 @@ globalThis.BoldletLanguage = (() => {
     return result;
   }
 
-  return Object.freeze({ languageOf, ranges });
+  return Object.freeze({ languageOf, isEnglish, ranges });
 })();
