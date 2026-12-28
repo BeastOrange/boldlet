@@ -68,7 +68,9 @@ test("changing ink does not move or add cues in any mode", () => {
 test("retire fixed percentages and old density settings while keeping a disabled extension off", () => {
   assert.deepEqual(settings({ enabled: 0, mode: "other", strength: "???", portion: 70 }), defaults);
   assert.deepEqual(settings({ enabled: false, strength: "light", mode: "words", shortWords: false }),
-    { enabled: false, strength: "light", mode: "words" });
+    { enabled: false, strength: "light", mode: "words", linking: false });
+  assert.equal(settings({linking:"true"}).linking, false);
+  assert.equal(settings({linking:true}).linking, true);
 });
 
 test("avoid stray adverbs, crossing a comma or cutting a compound after a determiner", () => {
