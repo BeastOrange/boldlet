@@ -22,6 +22,7 @@
     "@fontsource-variable/newsreader": "6.0.1",
     "@mozilla/readability": "0.6.0",
     "@radix-ui/colors": "3.0.0",
+    "cmu-pronouncing-dictionary": "3.0.0",
     "compromise": "14.22.0",
     "hyphen": "1.14.1",
     "playwright": "1.66.1"

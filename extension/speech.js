@@ -1,0 +1,70 @@
+// Look up actual US English consonants. Spelling selects the visible
+// graphemes only after the sounds match.
+globalThis.BoldletSpeech = (() => {
+  const ipa = {
+    b:"b", c:"tʃ", d:"d", q:"ð", f:"f", g:"ɡ", j:"dʒ", k:"k", l:"l",
+    m:"m", n:"n", p:"p", s:"s", x:"ʃ", t:"t", h:"θ", v:"v", w:"w", z:"z",
+  };
+  const end = {
+    b:/b+$/, c:/t?ch$/, d:/(?:dd|de|ed|d)$/, q:/the?$/, f:/(?:ff|gh|ph|f|fe)$/,
+    g:/g+$/, j:/d?ge$/, k:/(?:ck|ke|que|k|c)$/, l:/(?:ll|le|l)$/, m:/(?:mb|me|mm|m)$/,
+    n:/(?:nn|ne|n)$/, p:/(?:pp|pe|p)$/, s:/(?:ss|ce|se|s)$/, x:/sh$/,
+    t:/(?:tt|te|ed|t)$/, h:/th$/, v:/(?:ve|v|f)$/, z:/(?:zz|se|ze|[sz])$/,
+  };
+  const start = {
+    b:/^b/, c:/^ch/, d:/^d/, q:/^th/, f:/^(?:ph|f)/, g:/^(?:gh|g)/, j:/^[gj]/,
+    k:/^(?:ch|[ckq])/, l:/^l/, m:/^m/, n:/^(?:kn|gn|n)/, p:/^p/, s:/^(?:sc|s|c)/,
+    x:/^sh/, t:/^t/, h:/^th/, v:/^v/, w:/^wh?/, z:/^[zs]/,
+  };
+  const tokens = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"“”]+|[\p{L}\p{M}\p{N}_@#$]+(?:[.’'+-][\p{L}\p{M}\p{N}_@#$]+)*/giu;
+  let buckets, pending;
+  function init(data) { buckets = data; }
+  function load() {
+    if (buckets) return Promise.resolve();
+    // Content scripts request bundled data only. No words or URLs leave the tab.
+    if (!pending) {
+      const read = location.protocol === "chrome-extension:" ?
+        fetch("vendor/sounds.json").then(response => response.json()) :
+        chrome.runtime.sendMessage({ type:"boldlet:sounds" });
+      pending = read.then(init).catch(() => {}).finally(() => { pending = null; });
+    }
+    return pending;
+  }
+
+  function lookup(raw, offset) {
+    if (raw.length < 2 || raw.length > 36 || !/^[A-Z]?[a-z]+(?:['’][a-z]+)?$/.test(raw)) return;
+    const word = raw.toLowerCase().replace("’", "'");
+    const list = buckets[word.slice(0, 2)];
+    if (!list) return;
+    const key = "|" + word.slice(2) + ":";
+    const at = list.indexOf(key);
+    if (at < 0) return;
+    const pos = at + key.length;
+    return {word, offset, first:list[pos], last:list[pos+1], limit:offset + word.length};
+  }
+
+  function ranges(text) {
+    const marks = [];
+    if (!buckets) return marks;
+    let a;
+    for (const match of text.matchAll(tokens)) {
+      const b = lookup(match[0], match.index);
+      if (a && b && /^[ \t\u00a0]+$/.test(text.slice(a.limit, b.offset))) {
+        const sound = a.last.toLowerCase();
+        const shared = sound !== "-" && sound === b.first;
+        // Mark only common consonant clusters before a following consonant.
+        const reduced = (a.last === "T" || a.last === "D") && !["-", "q", "h"].includes(b.first);
+        if (shared || reduced) {
+          const left = end[sound]?.exec(a.word)?.[0];
+          const right = start[b.first]?.exec(b.word)?.[0];
+          if (left && right && (!marks.length || a.limit - left.length >= marks.at(-1)[1])) {
+            marks.push([a.limit - left.length, b.offset + right.length, (shared ? "" : "-") + ipa[sound]]);
+          }
+        }
+      }
+      a = b;
+    }
+    return marks;
+  }
+  return Object.freeze({init, load, ranges});
+})();

@@ -4,6 +4,7 @@ import * as radix from "@radix-ui/colors";
 
 mkdirSync("extension/vendor", { recursive: true });
 copyFileSync("LICENSE", "extension/LICENSE.txt");
+await import("./speech-data.mjs");
 const read = name => readFileSync("node_modules/" + name, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd();
 const save = (name, body) => writeFileSync("extension/vendor/" + name, body + "\n");
 save("readability.js", read("@mozilla/readability/Readability.js"));
@@ -37,4 +38,6 @@ save("NOTICE.txt", [
   "Compromise Two 14.22.0", read("compromise/LICENSE"),
   "efrt", read("efrt/LICENSE"), "suffix-thumb", read("suffix-thumb/LICENSE"),
   "Radix Colors 3.0", read("@radix-ui/colors/LICENSE"),
+  "cmu-pronouncing-dictionary 3.0.0", read("cmu-pronouncing-dictionary/license"),
+  "Carnegie Mellon Pronouncing Dictionary", readFileSync("scripts/CMUDICT-LICENSE.txt", "utf8").trimEnd(),
 ].join("\n\n"));

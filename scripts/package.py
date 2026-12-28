@@ -23,7 +23,7 @@ files = {
         "reader", "reader-cream", "reader-night",
     ) for locale in ("en-US", "zh-CN")),
     "ui.css", "display.js", "recall.js", "type.js", "type.css", "reader.html", "view.css", "view.js",
-    "vendor/colors.css", "vendor/newsreader.woff2", "vendor/NOTICE.txt",
+    "vendor/colors.css", "vendor/newsreader.woff2", "vendor/NOTICE.txt", "vendor/sounds.json",
     *manifest["icons"].values(),
     *(name for script in manifest["content_scripts"] for name in script["js"]),
     "_locales/en/messages.json",

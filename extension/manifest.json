@@ -19,6 +19,7 @@
         "vendor/english.js",
         "vendor/tagger.js",
         "emphasis.js",
+        "speech.js",
         "core.js",
         "language.js",
         "vendor/readability.js",
