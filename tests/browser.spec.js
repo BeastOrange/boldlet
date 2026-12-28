@@ -621,6 +621,7 @@ test("open an English article from the toolbar, customize the reader and return 
   assert.deepEqual(await view.locator(".prose p").allTextContents(), story.paragraphs);
   await view.evaluate(() => document.fonts.ready);
   await checkRecall(view,output,{installed:true});
+  assert.equal(await view.locator("#adjust").getAttribute("aria-expanded"),"false");
   await view.locator("#adjust").click();
   await view.evaluate(() => document.fonts.ready);
   const speech = view.locator("[name=linking]");
@@ -712,6 +713,9 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   await guide.locator("#next").click();
   await guide.locator(".prose span").first().waitFor();
   assert.equal(await guide.locator("h1").textContent(),"The last ferry");
+  assert.equal(await guide.locator("#adjust").getAttribute("aria-expanded"),"true");
+  assert.ok(await guide.locator("#controls").isVisible());
+  assert.equal(await guide.locator("[name=contrast]").inputValue(),"80");
   await guide.locator("[data-lang][aria-pressed=false]").click();
   await guide.close();
 });
@@ -733,7 +737,7 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     }
     await first.goto(origin + "/reader.html?sample");
     await first.locator(".prose span").first().waitFor();
-    await first.locator("#adjust").click();
+    assert.equal(await first.locator("#adjust").getAttribute("aria-expanded"),"true");
     await guide.goto(origin + "/guide.html#reader");
     await checkPaper(first, "cream", "light");
     await checkPaper(guide, "cream", "light");
@@ -743,7 +747,7 @@ test("display preferences migrate, synchronize across extension tabs and leave h
     await first.reload();
     await first.locator(".prose span").first().waitFor();
     assert.equal(await first.locator("html").getAttribute("data-paper"), "cream");
-    await first.locator("#adjust").click();
+    assert.equal(await first.locator("#adjust").getAttribute("aria-expanded"),"true");
     const text = await first.locator(".prose").innerText();
     await guide.locator("[data-theme=dark]").click();
     await checkPaper(first, "night", "dark");

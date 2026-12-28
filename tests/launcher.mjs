@@ -103,7 +103,7 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
       await tab.waitForFunction(()=>getComputedStyle(document.querySelector("[data-boldlet-launcher]").shadowRoot.querySelector("button"))
         .backgroundColor === getComputedStyle(document.body).backgroundColor);
       await tab.waitForFunction(night=>getComputedStyle(document.querySelector("article [data-boldlet]")).color ===
-        (night ? "rgb(206, 206, 206)" : "rgb(72, 72, 72)"),paper==="night");
+        (night ? "rgb(190, 190, 190)" : "rgb(89, 89, 89)"),paper==="night");
       assert.equal(await tab.locator("article [data-boldlet-ink]").first().evaluate(el=>getComputedStyle(el).color),
         paper==="night"?"rgb(255, 255, 255)":"rgb(17, 17, 17)");
       await expand();

@@ -6,8 +6,8 @@ const {normalize, palette, luminance} = globalThis.BoldletContrast;
 const ratio = (a, b) => (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
 const rgb = v => "rgb(" + [v,v,v].join(", ") + ")";
 
-test("keep the old midpoint and accept zero as a real setting", () => {
-  for (const value of [-1,101,null,"87",NaN,Infinity,undefined]) assert.equal(normalize(value),50);
+test("default to 80 without resetting saved values such as zero and 50", () => {
+  for (const value of [-1,101,null,"87",NaN,Infinity,undefined]) assert.equal(normalize(value),80);
   assert.deepEqual([0,1,41.7,50,99,100].map(normalize),[0,1,42,50,99,100]);
 });
 

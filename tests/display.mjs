@@ -62,7 +62,9 @@ export async function inkRatios(page, selector) {
 
 export async function checkInk(page, selector) {
   const {text, mark, separation} = await inkRatios(page, selector);
-  assert.ok(text >= 8 && mark >= 15 && separation >= 1.5);
+  const night = await page.locator("html").getAttribute("data-paper") === "night";
+  assert.ok(text >= (night ? 9.5 : 6.7) && mark >= 15 && separation >= (night ? 1.8 : 2.6),
+    JSON.stringify({text, mark, separation, night}));
 }
 
 export async function checkContrast(page, selector) {
@@ -70,17 +72,19 @@ export async function checkContrast(page, selector) {
   const mark = await page.locator(selector + " [data-boldlet-ink]").first().elementHandle();
   const original = await mark.evaluate(el => [el.textContent, getComputedStyle(el).webkitTextStrokeWidth]);
   let previous = 0;
-  assert.equal(await scale.inputValue(),"50");
-  for (const [key,value] of [["Home",0],["PageUp",10],["End",100]]) {
-    await scale.press(key);
+  assert.equal(await scale.inputValue(),"80");
+  for (const [key,value] of [["Home",0],["PageUp",10],[null,50],[null,80],["End",100]]) {
+    if (key) await scale.press(key);
+    else await scale.fill(String(value));
     assert.equal(await scale.getAttribute("aria-valuetext"),value+"%");
     assert.equal(await page.locator(".contrast output").textContent(),value+"%");
     const {text,mark:accent,separation} = await inkRatios(page,selector);
     if (value === 0) assert.equal(separation,1);
+    if (value === 50) assert.ok(text >= 8 && accent >= 15 && separation >= 1.5);
     assert.ok(text >= 5 && accent >= 14 && separation > previous,JSON.stringify({text,accent,separation,previous}));
     previous = separation;
   }
-  await scale.fill("50");
+  await scale.fill("80");
   await scale.blur();
   await checkInk(page,selector);
   assert.ok(await mark.evaluate(el=>el.isConnected), "contrast must leave existing marks in place");
@@ -108,7 +112,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await page.reload();
   await contrast.waitFor();
   assert.equal(await contrast.inputValue(),"77");
-  await contrast.fill("50");
+  await contrast.fill("80");
   await contrast.blur();
   await page.evaluate(()=>document.fonts.ready);
   const initial = await geometry();
@@ -210,7 +214,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await checkPaper(page, "cream", "light");
   assert.equal(await contrast.inputValue(),"0");
   await $(".reset").click();
-  assert.equal(await contrast.inputValue(),"50");
+  assert.equal(await contrast.inputValue(),"80");
   await checkPaper(page, "white", "system");
   await page.setViewportSize({width:1440,height:960});
   await page.evaluate(() => document.fonts.ready);

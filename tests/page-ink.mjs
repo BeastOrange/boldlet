@@ -101,8 +101,9 @@ export async function checkPageInk({browser, controls, save, output, origin}) {
     view = await browser.newPage();
     view.setDefaultTimeout(4500);
     await view.goto(origin+"/reader.html?sample");
-    await view.locator("#adjust").click();
     const scale = view.locator("[name=contrast]");
+    await scale.waitFor();
+    assert.equal(await view.locator("#adjust").getAttribute("aria-expanded"),"true");
     assert.equal(await scale.inputValue(),"100");
     await scale.fill("50");
     await wait("day","rgb(72, 72, 72)");

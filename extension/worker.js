@@ -1,7 +1,7 @@
 importScripts("commands.js");
 
 // Keep session storage private to extension pages. Only a boolean crosses the
-// boundary, and only when an article first needs a button or visibility changes.
+// boundary when a page first needs a button or visibility changes.
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !sender.tab) return;
   if (message.type === "boldlet:launcher-query") {

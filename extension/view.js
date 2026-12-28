@@ -61,7 +61,7 @@
   const { readerPrefs, strength, mode, enabled, linking, ...paused } =
     await chrome.storage.local.get(["readerPrefs","strength","mode","enabled","linking","paused:" + source.host]);
   const initial = readerPrefs || {
-    strength, mode, emphasis: enabled !== false && !paused["paused:" + source.host],
+    strength, mode, emphasis: isSample || (enabled !== false && !paused["paused:" + source.host]),
   };
   if (!isSample) $("#source").textContent = source.host;
   $("h1").textContent = document.title = source.title;
@@ -127,6 +127,7 @@
     });
   }
   showControls({...initial, linking});
+  if (isSample) panel(true);
   chrome.storage.local.onChanged.addListener(changes => {
     if (changes.linking && options.get().linking !== Boolean(changes.linking.newValue)) {
       options.set({linking:changes.linking.newValue === true}, "external");
