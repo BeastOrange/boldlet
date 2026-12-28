@@ -13,7 +13,7 @@
   --reading-limit: var(--gray-11);
   --mark-limit: var(--night-1);
   --bl-low: 100%;
-  --bl-high: 0%;
+  --bl-high: 60%;
   --reading-start: color-mix(in srgb, var(--ink), var(--reading-mid) var(--bl-low));
   --reading-ink: color-mix(in srgb, var(--reading-start), var(--reading-limit) var(--bl-high));
   --emphasis-ink: color-mix(in srgb, var(--ink), var(--mark-limit) var(--bl-low));

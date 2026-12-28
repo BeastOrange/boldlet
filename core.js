@@ -30,11 +30,109 @@ globalThis.Boldlet = (() => {
   const blue = "#0a84ff";
   const pen = "max(.095em, 1.5px)";
   const cap = `radial-gradient(circle closest-side, ${blue} 82%, transparent 100%)`;
-  const line = `all: unset !important;
-    background: ${cap} left bottom/${pen} ${pen} no-repeat,
-    ${cap} right bottom/${pen} ${pen} no-repeat,
-    linear-gradient(${blue},${blue}) center bottom/calc(100% - ${pen} + .5px) ${pen} no-repeat !important;
-    -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important;`;
+  function underline(depth) {
+    const line = `all: unset !important;
+      background: ${cap} left bottom/${pen} ${pen} no-repeat,
+      ${cap} right bottom/${pen} ${pen} no-repeat,
+      linear-gradient(${blue},${blue}) left calc(${pen}/2 - .25px) bottom/calc(100% - ${pen} + .5px) ${pen} no-repeat !important;
+      -webkit-box-decoration-break: clone !important; box-decoration-break: clone !important;
+      padding-bottom: ${depth} !important;`;
+    const start = line + `background-position-x: 0%, 0%, calc(${pen}/2 - .25px) !important;
+      background-size: 0px ${pen}, 0px ${pen}, 0px ${pen} !important;`;
+    const motion = "transition: background-size 220ms ease-out, background-position-x 220ms ease-out !important;";
+    return {line, start, draw:line + motion, erase:start + motion};
+  }
+  const normal = underline(".045em"), low = underline(".17em");
+  const maxMoving = 48;
+  const quiet = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const lines = new WeakMap();
+  const closing = new WeakMap();
+  let observer;
+  const canDraw = () => !document.hidden && !quiet?.matches && !!globalThis.IntersectionObserver;
+
+  // On a long document, ask once about whole paragraphs while the dictionary
+  // is loading. Most marks can then be created in their final state.
+  function inView(nodes) {
+    if (!canDraw()) return;
+    // Even a handful of paragraphs can contain thousands of word joins.
+    if ((nodes.size ?? nodes.length) <= 1) return () => true;
+    const visible = new WeakSet();
+    let ready = false;
+    const blocks = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) visible.add(entry.target);
+      ready = true;
+      blocks.disconnect();
+    });
+    for (const node of nodes) blocks.observe(node.nodeType === Node.TEXT_NODE ? node.parentElement : node);
+    return parent => !ready || visible.has(parent);
+  }
+  function settleLine({currentTarget:target}) {
+    const style = lines.get(target);
+    if (target.getAttribute("style") === style.draw) target.setAttribute("style",style.line);
+  }
+  function drawLine(target, style) {
+    // Leave no transition on finished text when the user changes font size.
+    target.addEventListener("transitionend",settleLine,{once:true});
+    target.setAttribute("style",style.draw);
+  }
+  function showLines(entries) {
+    let remaining = maxMoving;
+    for (const {target, isIntersecting} of entries) {
+      observer.unobserve(target);
+      const style = lines.get(target);
+      if (!style || !target.isConnected || target.getAttribute("style") !== style.start) continue;
+      if (isIntersecting && canDraw() && remaining-- > 0) drawLine(target,style);
+      else target.setAttribute("style",style.line);
+    }
+  }
+
+  function keepLines(root) {
+    const reverse = closing.get(root);
+    if (!reverse) return false;
+    reverse();
+    return true;
+  }
+
+  // Keep all text and emphasis in place during the exit. A second click
+  // reverses the same transitions from their current position in the browser.
+  function hideLines(root, commit) {
+    if (closing.has(root)) return;
+    if (!canDraw()) return commit();
+    const marks = [...root.querySelectorAll("[data-boldlet-sound]")].filter(el => lines.has(el));
+    if (!marks.length) return commit();
+    const moving = [];
+    const reverse = () => finish(true);
+    const finish = restore => {
+      if (closing.get(root) !== reverse) return;
+      closing.delete(root);
+      clearTimeout(timeout);
+      visible.disconnect();
+      if (!restore) return commit();
+      for (const mark of moving) {
+        if (mark.isConnected) drawLine(mark,lines.get(mark));
+      }
+    };
+    const visible = new IntersectionObserver(entries => {
+      visible.disconnect();
+      if (closing.get(root) !== reverse) return;
+      if (!canDraw()) return finish(false);
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting || !target.isConnected) continue;
+        observer?.unobserve(target);
+        target.setAttribute("style",lines.get(target).erase);
+        moving.push(target);
+        if (moving.length === maxMoving) break;
+      }
+      // Read after all writes. Background transitions only affect paint.
+      const jobs = moving.flatMap(mark => mark.getAnimations()
+        .filter(a => a.transitionProperty === "background-size").map(a => a.finished));
+      Promise.allSettled(jobs).then(() => finish(false));
+    });
+    // A tab can become hidden before delivering intersections or finishing.
+    const timeout = setTimeout(() => finish(false), 360);
+    closing.set(root,reverse);
+    for (const mark of marks) visible.observe(mark);
+  }
 
   // Keep the three weights and two line depths shareable in Blink's style
   // cache. Per-element CSSOM edits would expand "all" for every single mark.
@@ -50,7 +148,7 @@ globalThis.Boldlet = (() => {
         template.dataset.boldletInk = "";
         template.setAttribute("style", inkStyle(key));
       } else {
-        template.setAttribute("style", line + "padding-bottom:" + key + " !important");
+        template.setAttribute("style", key);
       }
       templates.set(key, template);
     }
@@ -59,7 +157,7 @@ globalThis.Boldlet = (() => {
     return node;
   }
 
-  function fragment(text, ranges, strength, links = [], zh = document.documentElement.lang === "zh-CN") {
+  function fragment(text, ranges, strength, links = [], zh = document.documentElement.lang === "zh-CN", reveal = false) {
     const result = document.createDocumentFragment();
     const stroke = strokes[strength] || strokes[defaults.strength];
     let offset = 0, index = 0;
@@ -82,9 +180,18 @@ globalThis.Boldlet = (() => {
         }
       }
     }
+    // Only an activation draws the pen. Sample visibility once after layout,
+    // never poll scroll position or read a rectangle for every word.
+    const draw = links.length && reveal && canDraw();
     for (const [a,b,sound] of links) {
       appendUntil(result, a);
-      const join = createMark(/[gjpqy]/.test(text.slice(a,b)) ? ".17em" : ".045em");
+      const style = /[gjpqy]/.test(text.slice(a,b)) ? low : normal;
+      const join = createMark(draw ? style.start : style.line);
+      lines.set(join,style);
+      if (draw) {
+        observer ??= new IntersectionObserver(showLines);
+        observer.observe(join);
+      }
       join.dataset.boldletSound = sound;
       join.title = describe(sound, zh);
       appendUntil(join, b);
@@ -107,5 +214,5 @@ globalThis.Boldlet = (() => {
     }
   }
 
-  return Object.freeze({ defaults, modes, strengths, settings, fragment, reweight, relabel });
+  return Object.freeze({ defaults, modes, strengths, settings, fragment, reweight, relabel, inView, hideLines, keepLines });
 })();
