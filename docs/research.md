@@ -49,6 +49,19 @@ Run `npm run measure` from the repository root. The [original example](../demo/i
 
 Phrases touches two more letters than the old default in this paragraph. Its seven continuous spans contain no internal cuts. In the four comparison passages, Phrases touches 86 of 376 words. **Coverage depends on the passage. These counts measure formatting only.**
 
+## Connected speech
+
+A blue line marks a place to listen for a sound across a word boundary. It is independent of the three emphasis styles and stays out of the four-passage comparison.
+
+| Example | What to listen for |
+| --- | --- |
+| suppor**t t**o, bla**ck c**at | [Howard Community College](https://campusweb.howardcc.edu/ehicks/YE618/Mastering%20American%20Pronunciation/Sentenc_Stress_Linking_Blending_revised/Sentenc_Stress_Linking_Blending_revised_print.html) describes blending identical consonants. In these examples, the speaker can hold one closure and release it once. The letters can differ even when the sounds match. |
+| las**t n**ight, ol**d f**riend | The [British Council](https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-2) describes elision of /t/ and /d/ in consonant clusters. Try listening for both the full and shorter forms. |
+
+The [index builder](../scripts/speech-data.mjs) keeps only word-edge information from [CMUdict](https://github.com/cmusphinx/cmudict). The [matcher](../extension/speech.js) checks for matching consonants or a small set of final clusters before another consonant. It then maps the sounds to the visible letters. In `that thing`, `th` starts a different sound, so there is no /t/ join.
+
+Marks require adjacent recognized words in the same text node. Punctuation, explicit non-English text, inline markup and unknown spellings can interrupt a match. The dictionary cannot hear an actual pause, regional accent or conversational speed. [RMIT’s examples](https://www.rmit.edu.au/up/news/blog/connected-speech) are a starting point for listening practice. These references describe speech patterns. They do not establish a learning benefit for this visual cue.
+
 ## A personal comparison
 
 1. Open **Getting started → Compare styles**. Four 94-word passages and four styles appear in independently shuffled order. Type, spacing and weight stay constant.

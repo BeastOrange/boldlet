@@ -49,6 +49,19 @@
 
 词组模式在这段里加重的字母甚至略多于旧版，差别在于 7 段连续的字形与 21 处词内切换。换到四篇试读短文，词组模式只覆盖 376 词中的 86 词。**覆盖率随文本而变，不能当作提速或学习效果。**
 
+## 连读与省音
+
+蓝线提示朗读时可以留意的词间发音。它和三种加粗方式相互独立，四篇试读对比中不显示蓝线。
+
+| 例子 | 可以留意的声音 |
+| --- | --- |
+| suppor**t t**o、bla**ck c**at | [霍华德社区学院的发音课](https://campusweb.howardcc.edu/ehicks/YE618/Mastering%20American%20Pronunciation/Sentenc_Stress_Linking_Blending_revised/Sentenc_Stress_Linking_Blending_revised_print.html)介绍了相同辅音的衔接。前后两个音可以共用一次闭塞和释放。拼写不同，也可能读同一个音。 |
+| las**t n**ight、ol**d f**riend | [英国文化教育协会的教学材料](https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/connected-speech-part-2)讨论了辅音群中 /t/ 和 /d/ 的省略。可以留意完整读法和省音读法各在什么情境下出现。 |
+
+[构建脚本](../scripts/speech-data.mjs)从美式英语发音词典 [CMUdict](https://github.com/cmusphinx/cmudict) 提取词首和词尾的信息。[匹配程序](../extension/speech.js)先判断两边的辅音是否相同，或特定词尾辅音群后面是否接了另一个辅音，再找出对应的字母。`that thing` 中第二个词以 `th` 起音，和前面的 /t/ 不同，因此不会标成两个 /t/ 连读。
+
+两个词需要在同一个文本节点内相邻，且都能识别。标点、明确标为其他语言的段落、跨标签的文字或未收录的拼写会中断匹配。词典无法判断实际说话时的停顿、口音和语速。可以对照 [RMIT 的连读示例](https://www.rmit.edu.au/up/news/blog/connected-speech)练习听辨。这些资料说明了英语里的语音现象，蓝线对学习的帮助仍需单独验证。
+
 ## 怎样为自己做比较
 
 1. 在「使用指南」打开「试读对比」。四篇各 94 词的英文短文随机对应四种排版。字体、间距和加粗程度保持一致。

@@ -23,6 +23,15 @@ Start with **Phrases** at **Balanced** weight. If a whole phrase draws too much 
 - **Open reader → Appearance** lets you set the typeface, size, line height, letter spacing, word spacing and background. Turn off emphasis to keep the layout alone.
 - To practise a word or phrase, select up to five words in the reader, choose **Hide in article** and recall the missing text. **Reveal** shows matching occurrences. **Done** clears the exercise.
 
+### Listen for word boundaries
+
+**Connected speech** is off by default. Turn it on in the [toolbar](extension/guide/action-en-US.png) or under **Appearance** in the reader. Hover over a short blue line to see how the sounds on either side of the space can join.
+
+- In `support to`, try holding the two /t/ sounds together and releasing once.
+- In `last night`, listen for a speaker who leaves out the /t/ in fast speech.
+
+The reader can show these cues with emphasis turned off. The spelling and copied text stay intact. The cues use a local US English pronunciation dictionary. Accent, emphasis and pauses can change how a phrase sounds. [How the cues work](docs/research.md#connected-speech).
+
 ### Language and appearance
 
 Use **中文 / EN** to change the interface language. The article stays in English. Choose the sun for light, the moon for dark or the monitor to follow your system. New installations follow the system by default.
