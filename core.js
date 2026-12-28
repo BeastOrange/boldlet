@@ -2,7 +2,7 @@
 globalThis.Boldlet = (() => {
   const defaults = Object.freeze({ enabled: true, mode: "groups", strength: "balanced", linking: false });
   const modes = Object.freeze(["groups", "words", "starts"]);
-  const strokes = Object.freeze({ light: .012, balanced: .021, strong: .032 });
+  const strokes = Object.freeze({ light: .014, balanced: .027, strong: .038 });
   const strengths = Object.freeze(Object.keys(strokes));
   const owned = new WeakSet();
 
@@ -39,7 +39,10 @@ globalThis.Boldlet = (() => {
   // Keep the three weights and two line depths shareable in Blink's style
   // cache. Per-element CSSOM edits would expand "all" for every single mark.
   const templates = new Map();
-  const inkStyle = width => "all: unset !important; -webkit-text-stroke: " + width + "em currentColor !important";
+  // The reader owns its text palette. In host pages, preserve the site's
+  // current color (including links, selection and arbitrary dark themes).
+  const inkBase = globalThis.BoldletUI ? "" : "all: unset !important; ";
+  const inkStyle = width => inkBase + "-webkit-text-stroke: " + width + "em currentColor !important";
   function createMark(key) {
     let template = templates.get(key);
     if (!template) {

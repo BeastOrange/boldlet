@@ -11,6 +11,11 @@ const steps = [
     body: ["Refresh the article and open boldlet from Chrome’s extensions menu. Choose an emphasis style. Turn on Connected speech and hover over the blue line in “support to” for a pronunciation tip.",
       "刷新文章页，从 Chrome 扩展程序菜单打开 boldlet，选择加粗方式。打开「连读与省音」，将鼠标移到 support to 下方的蓝线上，查看发音提示。"],
     alt: ["The toolbar with Connected speech on and a blue line joining the two t sounds in support to", "开启连读与省音后的工具栏，蓝线连接 support to 中的两个 t"] },
+  { id: "launcher", label: ["Shortcuts","快捷操作"],
+    title: ["Apply your settings","在当前页应用偏好"],
+    body: ["Press Option+R on Mac or Alt+R on Windows to apply your settings to this page. Click the floating b to open settings. Drag it to either edge, or use × to hide it. Restore it from the toolbar.",
+      "Mac 按 Option+R，Windows 按 Alt+R，直接应用已保存的加粗和连读偏好。点击悬浮球打开设置。可以将它拖到页面两侧，或点 × 隐藏。需要时可从工具栏重新开启。"],
+    alt: ["A floating b beside an English article with the hide button visible", "英文正文右侧的悬浮球和隐藏按钮"] },
   { id: "reader", label: ["Reader","阅读器"],
     title: ["Set the page to your liking","调整阅读版式"],
     body: ["Choose Open reader, then Appearance to adjust the type, spacing and background. The sun and moon switch between light and dark. The monitor follows your system.",
@@ -23,7 +28,8 @@ function showScreenshot() {
   // Chrome's own installation toolbar has only light and dark variants.
   const variant = paper === "white" || (current === "install" && paper === "cream") ? "" : "-" + paper;
   const image = $("img");
-  image.src = "guide/" + current + variant + (zh ? "-zh-CN.png" : "-en-US.png");
+  const locale = current === "launcher" ? "" : zh ? "-zh-CN" : "-en-US";
+  image.src = "guide/" + current + variant + locale + ".png";
   // Include the decoded snapshot in the page reveal, even on a cold first visit.
   return image.decode().catch(() => {});
 }
@@ -40,7 +46,9 @@ function render() {
   $("nav").replaceChildren(...steps.map((item, i) => {
     const a = document.createElement("a");
     a.href = "#" + item.id;
-    a.textContent = "0" + (i + 1) + " " + local(item.label);
+    const number = document.createElement("span");
+    number.textContent = "0" + (i + 1);
+    a.append(number, local(item.label));
     if (i === index) a.setAttribute("aria-current", "step");
     return a;
   }));
