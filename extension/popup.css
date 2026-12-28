@@ -2,7 +2,7 @@ body { width: 352px; line-height: 20px; }
 header, section, .site, footer { padding-inline: 20px; }
 header { height: 52px; }
 h2, .switch { font-size: 14px; font-weight: 550; }
-.sample { background: var(--subtle); padding-block: 5px 12px; border-block: var(--hair); }
+.sample { padding-block: 5px 12px; border-block: var(--hair); }
 .sample h2, #compare, .site, footer, #error { font-size: 12px; }
 .sample h2, #compare, #site, footer { color: var(--muted); }
 #compare { gap: 6px; min-height: 32px; }

@@ -12,8 +12,6 @@
   --line: var(--gray-6);
   --edge: var(--gray-7);
   --subtle: var(--gray-2);
-  --wash: var(--gray-3);
-  --hover: var(--gray-4);
   --accent: var(--blue-11);
   --swatch-edge: var(--gray-8);
   --off: var(--gray-9);
@@ -39,8 +37,6 @@
   --swatch-edge: var(--sand-8);
   --off: var(--sand-9);
   --subtle: var(--amber-1);
-  --wash: var(--sand-3);
-  --hover: var(--sand-4);
 }
 :root[data-paper=night] {
   color-scheme: dark;
@@ -52,8 +48,6 @@
   --swatch-edge: var(--night-8);
   --off: var(--night-10);
   --subtle: var(--night-3);
-  --wash: var(--night-4);
-  --hover: var(--night-5);
   --accent: var(--blue-8);
   --danger: var(--red-8);
 }
@@ -70,10 +64,10 @@ button:disabled, input:disabled { color: var(--muted); cursor: default; }
 button:hover:enabled, a:hover { color: var(--accent); }
 button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .btn { min-height: 38px; padding-inline: 15px; border: .5px solid var(--edge); border-radius: 7px; text-decoration: none; white-space: nowrap; }
-.btn:hover:enabled, a.btn:hover { background: var(--wash); color: var(--ink); }
+.btn:hover:enabled, a.btn:hover { border-color: var(--muted); color: var(--ink); }
 .btn.primary { background: var(--selected); color: var(--inverse); border-color: transparent; }
 .btn.primary:hover:enabled, a.btn.primary:hover { background: var(--muted); color: var(--inverse); }
-.btn.primary:disabled { background: var(--wash); color: var(--muted); }
+.btn.primary:disabled { background: var(--paper); border-color: var(--line); color: var(--muted); }
 :focus-visible { outline: 2px solid var(--blue-8); outline-offset: 3px; }
 .brand { display: inline-block; font: 400 28px/1 var(--book); font-optical-sizing: none; letter-spacing: -.045em; text-decoration: none; padding-top: .16em; color: var(--ink); }
 .brand b { font-weight: 700; }
@@ -97,27 +91,28 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
   display: flex;
   min-width: 0;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   border-radius: 8px;
-  background: var(--wash);
+  border: var(--hair);
+  background: var(--paper);
 }
 .segment label { flex: 1; position: relative; }
 .segment input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; }
 .segment span { display: grid; place-items: center; min-height: 31px; border-radius: 5px; color: var(--muted); font-weight: 500; border: .5px solid transparent; }
 .segment input:hover + span { color: var(--ink); }
-.segment input:checked + span { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.segment input:checked + span { color: var(--ink); font-weight: 600; border-color: var(--swatch-edge); }
 .segment input:focus-visible + span { outline: 2px solid var(--blue-8); }
 .notice { color: var(--danger); }
 .display-tools, .picker { display: flex; align-items: center; flex: none; gap: 10px; }
-.picker { gap: 1px; padding: 2px; border-radius: 7px; background: var(--wash); }
+.picker { gap: 1px; padding: 1px; border: var(--hair); border-radius: 7px; background: var(--paper); }
 .picker button {
   color: var(--muted); line-height: 1; font-weight: 500;
   height: 28px; min-width: 30px; border: .5px solid transparent; border-radius: 5px;
 }
 .picker [data-lang] { min-width: 39px; }
 .picker button svg { width: 16px; height: 16px; stroke-width: 1.7; }
-.picker button:hover:enabled { color: var(--ink); background: var(--hover); }
-.picker button[aria-pressed=true] { color: var(--ink); background: var(--paper); border-color: var(--line); }
+.picker button:hover:enabled { color: var(--ink); }
+.picker button[aria-pressed=true] { color: var(--ink); font-weight: 600; border-color: var(--swatch-edge); }
 .picker button:focus-visible { outline-offset: 1px; z-index: 1; }
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {

@@ -15,9 +15,10 @@ export async function checkPaper(page, name, mode) {
         if (css.backgroundColor !== "rgba(0, 0, 0, 0)") return css.backgroundColor;
       }
     };
-    const surfaces = all("html, body, header, main, article, .page, aside, select, footer, dialog[open]");
+    const surfaces = all("html, body, header, main, article, .page, aside, select, footer, dialog[open], " +
+      ".sample, .picker, .picker button, .segment, .segment span, .font-trigger, .font-menu, .font-option");
     return {
-      surfaces: surfaces.map(node => [node.tagName, color(node)]),
+      surfaces: surfaces.map(node => [node.className || node.tagName, color(node)]),
       scheme: getComputedStyle(document.documentElement).colorScheme,
       active: all("[data-theme][aria-pressed=true]").length,
       languages: all("[data-lang][aria-pressed=true]").length,
