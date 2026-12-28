@@ -1,4 +1,4 @@
-// Reuse the same unpacked folder and Chrome profile across all three launches.
+// Reuse the same unpacked folder and Chrome profile across all four launches.
 // A clean install alone cannot catch a stale background worker after an update.
 import { chromium } from "playwright";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
@@ -6,12 +6,12 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
 process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
-assert.ok(process.env.BOLDLET_FROM, "Set BOLDLET_FROM to the extracted 0.3.0 or 0.4.0 release");
+assert.ok(process.env.BOLDLET_FROM, "Set BOLDLET_FROM to an extracted 0.3.0, 0.4.0 or 0.5.0 release");
 const from = resolve(process.env.BOLDLET_FROM);
 const target = resolve(process.env.BOLDLET_DIR || "extension");
 const manifest = path => JSON.parse(readFileSync(resolve(path,"manifest.json"),"utf8"));
 const previous = manifest(from).version;
-assert.ok(["0.3.0","0.4.0"].includes(previous));
+assert.ok(["0.3.0","0.4.0","0.5.0"].includes(previous));
 const next = manifest(target);
 assert.deepEqual(next.permissions,manifest(from).permissions);
 mkdirSync("output/playwright",{recursive:true});
@@ -41,8 +41,8 @@ async function article(browser, host, reads) {
 }
 
 let id, previousIndexHost;
-for (const stage of ["install","upgrade","restart"]) {
-  if (stage !== "restart") cpSync(stage === "install" ? from : target, root, {recursive:true});
+for (const stage of ["install","upgrade","restart","persistent"]) {
+  if (stage === "install" || stage === "upgrade") cpSync(stage === "install" ? from : target, root, {recursive:true});
   const browser = await chromium.launchPersistentContext(run + "/profile",{
     // Let Chrome size toolbar surfaces, as in the fresh-install suite.
     viewport:null, headless:true, channel:"chromium", executablePath:process.env.CHROMIUM_PATH,
@@ -64,10 +64,14 @@ for (const stage of ["install","upgrade","restart"]) {
       assert.deepEqual(await read(),prefs);
       continue;
     }
-    const again = stage === "restart";
+    const again = stage !== "upgrade";
+    const permanent = stage === "persistent";
+    const expected = {...prefs,linking:true,contrast:74};
+    const session = () => tab.evaluate(()=>chrome.storage.session.get(null));
+    assert.deepEqual(await session(),{}, "a full browser restart clears only the session dismissal");
     const binding = await tab.evaluate(async ()=> (await chrome.commands.getAll()).find(c=>c.name==="apply-preferences"));
     assert.ok(binding, "updated command is registered");
-    assert.deepEqual(await read(),again ? {...prefs,linking:true} : prefs);
+    assert.deepEqual(await read(),permanent ? {...expected,showLauncher:false} : again ? expected : prefs);
     await tab.goto(base + "/reader.html?sample");
     await tab.locator(".prose [data-boldlet-ink]").first().waitFor();
     await tab.locator("#adjust").click();
@@ -75,6 +79,7 @@ for (const stage of ["install","upgrade","restart"]) {
     assert.equal(await tab.locator("html").getAttribute("data-paper"),"cream");
     assert.equal(await tab.locator(".font-trigger").innerText(),"Georgia");
     assert.equal(await tab.locator("[name=size]").inputValue(),"25");
+    assert.equal(await tab.locator("[name=contrast]").inputValue(),again?"74":"50");
     assert.equal(await tab.locator("[name=mode]:checked").inputValue(),"starts");
     const speech = tab.locator("[name=linking]");
     assert.equal(await speech.isChecked(),again);
@@ -83,6 +88,19 @@ for (const stage of ["install","upgrade","restart"]) {
     const active = await article(browser,"normal",reads);
     await active.locator("[data-boldlet-ink]").first().waitFor();
     await active.bringToFront();
+    const host = active.locator("[data-boldlet-launcher]");
+    if (permanent) {
+      const opened = browser.waitForEvent("page");
+      await tab.evaluate(()=>chrome.action.openPopup());
+      const settings = await opened;
+      await settings.locator("#enabled:enabled").waitFor();
+      assert.equal(await host.count(),0);
+      assert.ok(!await settings.locator("#floating").isChecked());
+      await settings.locator("#floating").check();
+      await host.waitFor();
+      await settings.close();
+      await active.bringToFront();
+    }
     await active.locator("[data-boldlet-launcher] .open").waitFor();
     const popupOpened = browser.waitForEvent("page",{timeout:5500}).catch(()=>null);
     await active.locator("[data-boldlet-launcher] .open").click();
@@ -100,6 +118,9 @@ for (const stage of ["install","upgrade","restart"]) {
     assert.equal(await popup.locator("#site").innerText(),"normal.test");
     assert.ok(await popup.locator("#floating").isChecked());
     assert.equal(await popup.locator("#shortcut").textContent(),binding.shortcut);
+    if (!again) await popup.locator("[name=contrast]").fill("74");
+    assert.equal(await popup.locator("[name=contrast]").inputValue(),"74");
+    await tab.waitForFunction(()=>document.querySelector("[name=contrast]").value==="74");
     await popup.close();
     assert.equal(await paused.locator("[data-boldlet-launcher]").count(),0);
     if (!again) {
@@ -122,7 +143,26 @@ for (const stage of ["install","upgrade","restart"]) {
     assert.notEqual(url.host,previousIndexHost);
     previousIndexHost = url.host;
     await tab.locator("[data-boldlet-sound]").first().waitFor();
-    assert.deepEqual(await read(),{...prefs,linking:true});
+    assert.deepEqual(await read(),permanent ? {...expected,showLauncher:true} : expected);
+    if (!permanent) {
+      await active.bringToFront();
+      await host.locator(".open").hover();
+      await host.locator(".hide").click();
+      await host.locator(again ? ".everywhere" : ".session").click();
+      await host.waitFor({state:"detached"});
+      assert.deepEqual(await session(),again ? {} : {hideLauncher:true});
+      assert.deepEqual(await read(),again ? {...expected,showLauncher:false} : expected);
+      assert.ok(await active.locator("[data-boldlet-ink]").count()>0);
+      await active.reload();
+      await active.locator("[data-boldlet-sound]").first().waitFor();
+      const opened = browser.waitForEvent("page");
+      await tab.evaluate(()=>chrome.action.openPopup());
+      const settings = await opened;
+      await settings.locator("#enabled:enabled").waitFor();
+      assert.ok(!await settings.locator("#floating").isChecked());
+      assert.equal(await host.count(),0);
+      await settings.close();
+    }
     console.log(browser.browser().version(),stage,previous,"to",next.version,binding.shortcut,"preferences, site pauses, launcher and speech verified");
   } finally {
     await browser.close();
