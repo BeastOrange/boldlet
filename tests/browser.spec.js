@@ -4,7 +4,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { after, before, test } from "node:test";
 import { checkFontMenu, chooseFont } from "./font.mjs";
-import { checkPaper } from "./display.mjs";
+import { checkInk, checkPaper } from "./display.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -134,7 +134,7 @@ test("responds to appended content, framework edits and changing language or edi
 
 test("settings update the open document, and disabling restores the original nodes and markup", async () => {
   await save({ strength: "light", mode: "groups" });
-  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em");
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.014em");
   await save({ enabled: false });
   await marks("#example").waitFor({ state: "detached" });
   assert.ok(await page.evaluate(() => window.originalText === document.querySelector("#example").firstChild));
@@ -200,6 +200,7 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.locator("#linking").click();
   await popup.locator("[data-boldlet-sound]").first().waitFor();
   assert.ok((await popup.locator("[data-boldlet-sound]").allTextContents()).includes("t t"));
+  await checkInk(popup, "#example");
   await popup.screenshot({ path: output + "/action-" + locale + ".png" });
   assert.equal(await popup.locator("#preview").textContent(), locale === "zh-CN" ? "阅读预览" : "Preview");
   assert.ok(await popup.evaluate(() => innerWidth === 352 &&
@@ -229,7 +230,7 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.locator("#linking").click();
   assert.equal(await popup.locator("[data-boldlet-sound]").count(),0);
   await popup.locator("[value=strong]").click();
-  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.032em");
+  await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.038em");
   assert.deepEqual(await prefixes("#example"), ["complex ideas", "valuable skills", "professional life"]);
   for (const [mode, first] of [["words","ideas"], ["starts","abil"], ["groups","complex ideas"]]) {
     await popup.locator("[value="+mode+"]").click();
@@ -281,7 +282,7 @@ test("connected speech is opt-in, handles edits and does not move text or overri
     assert.deepEqual(await sample.boundingBox(),initial);
     await sample.evaluate(el=>{ window.firstSound = el.querySelector("[data-boldlet-sound]"); });
     await save({strength:"light"});
-    await page.waitForFunction(() => document.querySelector("#speech [data-boldlet-ink]")?.style.webkitTextStrokeWidth==="0.012em");
+    await page.waitForFunction(() => document.querySelector("#speech [data-boldlet-ink]")?.style.webkitTextStrokeWidth==="0.014em");
     assert.equal(await sample.evaluate(el=>el.querySelector("[data-boldlet-sound]") === window.firstSound),true);
     await save({"paused:reading.test":true});
     await cues.first().waitFor({state:"detached"});
@@ -392,7 +393,7 @@ test("site pauses persist on reload, stay local to the exact hostname and work a
     assert.equal(await active.count(), 1);
     await page.reload();
     await save({ strength: "light" });
-    await other.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em", null, { timeout: 3500 });
+    await other.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.014em", null, { timeout: 3500 });
     assert.equal(await marks("#example").count(), 0);
     await save({ enabled: false });
     await active.waitFor({ state: "detached", timeout: 3500 });
@@ -416,7 +417,7 @@ test("aggressive site span styling does not override the text layout or bold wei
     const prefix = getComputedStyle(p.querySelector("[data-boldlet] span"));
     return [prefix.fontFamily, prefix.color, prefix.lineHeight === getComputedStyle(p).lineHeight, prefix.fontWeight, prefix.webkitTextStrokeWidth];
   });
-  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "400", "0.336px"]);
+  assert.deepEqual(styles, ["Georgia", "rgb(13, 42, 52)", true, "400", "0.432px"]);
 });
 
 test("normalizing adjacent text nodes must not erase a paragraph", async () => {
@@ -505,7 +506,7 @@ test("restricted tabs show only global controls, and reopened popups remember pr
       assert.equal(await popup.locator("[name=strength]:checked").inputValue(), String(expected));
       if (expected === "balanced") {
         await popup.locator("[value=light]").click();
-        await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.012em");
+        await page.waitForFunction(() => document.querySelector("#example [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.014em");
       }
       await popup.close();
     }
@@ -551,6 +552,7 @@ test("open an English article from the toolbar, customize the reader and return 
   for (const swatch of ["cream", "night"]) {
     await view.locator("[name=paper][value=" + swatch + "]").click();
     await checkPaper(view, swatch, swatch === "night" ? "dark" : "light");
+    await checkInk(view, ".prose");
     await view.screenshot({path: output + "/reader-" + swatch + "-" + locale + ".png"});
   }
   await view.locator("#emphasis-toggle").click();

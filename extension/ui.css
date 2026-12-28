@@ -8,6 +8,8 @@
 :root {
   --paper: var(--white);
   --ink: var(--gray-12);
+  --reading-ink: var(--night-7);
+  --emphasis-ink: var(--night-1);
   --muted: var(--gray-11);
   --line: var(--gray-6);
   --edge: var(--gray-7);
@@ -42,6 +44,8 @@
   color-scheme: dark;
   --paper: var(--night-2);
   --ink: var(--night-12);
+  --reading-ink: var(--gray-7);
+  --emphasis-ink: var(--white);
   --muted: var(--night-11);
   --line: var(--night-6);
   --edge: var(--night-7);
@@ -102,6 +106,13 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 .segment input:hover + span { color: var(--ink); }
 .segment input:checked + span { color: var(--ink); font-weight: 600; border-color: var(--swatch-edge); }
 .segment input:focus-visible + span { outline: 2px solid var(--blue-8); }
+/* Two tones only in boldlet's own text. Keep ordinary words dark enough
+   for continuous reading and preserve the font's natural advances. */
+.prose, .sample #example { color: var(--reading-ink); }
+.prose h2, [data-boldlet-ink] { color: var(--emphasis-ink); }
+@media (prefers-contrast: more) {
+  .prose, .sample #example { color: var(--ink); }
+}
 .notice { color: var(--danger); }
 .display-tools, .picker { display: flex; align-items: center; flex: none; gap: 10px; }
 .picker { gap: 1px; padding: 1px; border: var(--hair); border-radius: 7px; background: var(--paper); }

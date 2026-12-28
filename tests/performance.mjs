@@ -87,8 +87,12 @@ try {
   assert.equal(await page.locator("main p").count(),count);
   assert.equal(await page.locator("main p:has([data-boldlet])").count(),count);
   if (links) assert.ok(await page.locator("main [data-boldlet-sound]").count() >= count);
-  await measure("weight",()=>set({strength:"strong"}), () =>
-    document.querySelector("main p:last-child [data-boldlet] span")?.style.webkitTextStrokeWidth === "0.032em");
+  // Compare across releases without assuming a particular set of stroke widths.
+  await page.evaluate(() => {
+    window.stroke = () => parseFloat(document.querySelector("main p:last-child [data-boldlet] span")?.style.webkitTextStrokeWidth);
+    window.initialStroke = window.stroke();
+  });
+  await measure("weight",()=>set({strength:"strong"}), () => window.stroke() > window.initialStroke);
   await measure("words",()=>set({mode:"words"}), () =>
     document.querySelector("main p:last-child [data-boldlet] span")?.textContent === "village");
   assert.ok(await page.evaluate(()=>document.querySelector("main").textContent === window.raw));

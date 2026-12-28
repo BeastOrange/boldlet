@@ -36,6 +36,24 @@ export async function checkPaper(page, name, mode) {
   if (info.hasPaper) assert.deepEqual(info.papers, [name]);
 }
 
+// Measure the actual rendered palette instead of relying on variable names.
+export async function checkInk(page, selector) {
+  const [paper, regular, ink] = await page.locator(selector).evaluate(root => [
+    getComputedStyle(document.body).backgroundColor,
+    getComputedStyle(root).color,
+    getComputedStyle(root.querySelector("[data-boldlet-ink]")).color,
+  ]);
+  function luminance(color) {
+    return color.match(/\d+/g).map(value => value / 255).reduce((sum, value, index) =>
+      sum + [.2126,.7152,.0722][index] * (value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4), 0);
+  }
+  const ratio = (a,b) => (Math.max(a,b) + .05) / (Math.min(a,b) + .05);
+  const [background, text, accent] = [paper, regular, ink].map(luminance);
+  assert.ok(ratio(background, text) >= 8);
+  assert.ok(ratio(background, accent) >= 15);
+  assert.ok(ratio(accent, text) >= 1.5);
+}
+
 export async function checkDemoDisplay(page, output, wordLines) {
   const $ = selector => page.locator(selector);
   const theme = choice => $(`[data-theme=${choice}]`).click();
@@ -47,17 +65,20 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await checkPaper(page, "white", "system");
   await $("[data-lang=zh]").click();
   assert.equal(await $("#category").textContent(), "小说");
+  await checkInk(page,".prose");
   const initial = await geometry();
   await page.emulateMedia({colorScheme:"dark"});
   await checkPaper(page, "night", "system");
   await swatch("cream");
   await checkPaper(page, "cream", "light");
   assert.deepEqual(await geometry(), initial, "ivory must preserve the text column");
+  await checkInk(page,".prose");
   await screenshot("cream");
   await theme("dark");
   await page.emulateMedia({colorScheme:"light"});
   await checkPaper(page, "night", "dark");
   assert.deepEqual(await geometry(), initial, "night must preserve the text column");
+  await checkInk(page,".prose");
   await screenshot("night");
   await $("[data-modal=why]").click();
   await checkPaper(page, "night", "dark");
