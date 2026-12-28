@@ -15,6 +15,7 @@ let plain = false;
 let pauseKey, tabId;
 let options = { ...Boldlet.defaults };
 let paused = false, manual = false;
+let hiddenHere = false, hiddenSession = false, hiddenEverywhere = false;
 let marks;
 
 function render() {
@@ -79,7 +80,7 @@ async function init() {
     byId("shortcut").textContent = binding;
     byId("shortcut").hidden = false;
   }
-  const { site, manual: applied } = tab?.id
+  const { site, manual: applied, hiddenHere: dismissed } = tab?.id
     ? await chrome.tabs.sendMessage(tab.id, { type: "boldlet:site" }).catch(() => ({}))
     : {};
   if (site) {
@@ -88,8 +89,11 @@ async function init() {
     pauseKey = "paused:" + site;
     keys.push(pauseKey);
   }
-  const values = await chrome.storage.local.get(keys);
-  options = { ...Boldlet.settings(values), showLauncher: values.showLauncher !== false };
+  const [values, session] = await Promise.all([chrome.storage.local.get(keys), chrome.storage.session.get("hideLauncher")]);
+  hiddenHere = dismissed === true;
+  hiddenSession = session.hideLauncher === true;
+  hiddenEverywhere = values.showLauncher === false;
+  options = { ...Boldlet.settings(values), showLauncher: !hiddenHere && !hiddenSession && !hiddenEverywhere };
   BoldletUI.bindContrast(byId("range-contrast"), () => {
     if (plain) { plain = false; render(); }
   });
@@ -114,7 +118,32 @@ enabled.onchange = () => {
   manual = false;
   save("enabled", enabled.checked);
 };
-floating.onchange = () => save("showLauncher", floating.checked);
+floating.onchange = async () => {
+  const show = floating.checked;
+  floating.disabled = true;
+  try {
+    if (show && hiddenHere) {
+      const result = await chrome.tabs.sendMessage(tabId,{type:"boldlet:launcher-restore"});
+      if (!result?.restored) throw new Error();
+      hiddenHere = false;
+    }
+    if (show && hiddenSession) {
+      await chrome.storage.session.remove("hideLauncher");
+      hiddenSession = false;
+    }
+    if (!show || hiddenEverywhere) {
+      await chrome.storage.local.set({showLauncher:show});
+      hiddenEverywhere = !show;
+    }
+    options.showLauncher = show;
+    byId("error").hidden = true;
+  } catch {
+    floating.checked = options.showLauncher;
+    error("saveError");
+  } finally {
+    floating.disabled = false;
+  }
+};
 linking.onchange = () => { plain = false; save("linking", linking.checked); };
 for (const radio of [...modes, ...strength]) {
   radio.onchange = () => { plain = false; save(radio.name, radio.value); };

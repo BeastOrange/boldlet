@@ -56,7 +56,12 @@
   });
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;
-    if (message.type === "boldlet:site") respond({ site, manual });
+    if (message.type === "boldlet:site") respond({site,manual,hiddenHere:launcher.hiddenHere});
+    if (message.type === "boldlet:launcher-restore") {
+      launcher.restore();
+      respond({restored:true});
+    }
+    if (message.type === "boldlet:launcher-session") launcher.session(message.hidden);
     if (message.type === "boldlet:apply" || message.type === "boldlet:restore") {
       manual = message.type === "boldlet:apply";
       refresh().then(() => respond({manual}), () => respond({error:"settings"}));

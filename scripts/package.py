@@ -17,7 +17,7 @@ files = {
     "compare.html", "compare.js", "compare.css", "trials.js",
     "popup.css",
     "popup.js",
-    manifest["background"]["service_worker"], "passages.json", "guide.html", "guide.css", "guide.js",
+    manifest["background"]["service_worker"], "commands.js", "passages.json", "guide.html", "guide.css", "guide.js",
     *(f"guide/{step}-{locale}.png" for step in (
         "install", "install-night", "action", "action-cream", "action-night",
         "reader", "reader-cream", "reader-night",

@@ -11,6 +11,17 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
   const host = tab.locator("[data-boldlet-launcher]");
   const button = host.locator(".open");
   const close = host.locator(".hide");
+  const menu = host.getByRole("menu");
+  const item = scope => menu.locator("."+scope);
+  const other = page.locator("[data-boldlet-launcher]");
+  const session = () => controls.evaluate(async()=>(await chrome.storage.session.get("hideLauncher")).hideLauncher);
+  const expand = async () => {
+    const rect = await host.boundingBox();
+    await tab.mouse.move(rect.x < 50 ? 8 : tab.viewportSize().width-8, rect.y+21);
+    await close.waitFor();
+    await tab.waitForFunction(()=>getComputedStyle(document.querySelector("[data-boldlet-launcher]")
+      .shadowRoot.querySelector(".dock")).transform==="none");
+  };
   const desktop = {width:760,height:450};
   tab.setDefaultTimeout(4500);
   await tab.setViewportSize(desktop);
@@ -38,14 +49,39 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await button.waitFor();
     assert.equal(await host.count(),1);
     const original = await button.boundingBox();
-    assert.equal(original.x+original.width, desktop.width-16);
+    assert.equal(desktop.width-original.x,24);
+    assert.ok(await close.isHidden());
+    assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth),desktop.width);
+    await tab.screenshot({path:output+"/dock-"+locale+".png"});
     assert.equal(await button.getAttribute("aria-label"),zh?"打开 boldlet 设置":"Open boldlet settings");
     const content = await tab.locator("article").innerHTML();
+    const text = await tab.locator("article").innerText();
+    const first = await tab.locator("article [data-boldlet-ink]").first().elementHandle();
     const pages = browser.pages().length;
     await button.evaluate(el => el.click());
     await close.evaluate(el => el.click());
     assert.equal(await controls.evaluate(async()=> (await chrome.storage.local.get("showLauncher")).showLauncher),undefined);
     assert.equal(browser.pages().length,pages);
+    await expand();
+    assert.equal((await button.boundingBox()).x+42,desktop.width-14);
+    await close.click();
+    await menu.waitFor();
+    assert.deepEqual(await menu.getByRole("menuitem").allTextContents(),zh ?
+      ["当前页面关闭","仅本次关闭","所有页面关闭"] : ["Hide on this page","Hide for this session","Hide on all pages"]);
+    await item("everywhere").evaluate(el=>el.click());
+    assert.ok(await menu.isVisible());
+    await tab.keyboard.press("ArrowUp");
+    assert.ok(await item("everywhere").evaluate(el=>el.matches(":focus")));
+    await tab.keyboard.press("Escape");
+    assert.ok(await menu.isHidden());
+    assert.ok(await close.evaluate(el=>el.matches(":focus")));
+    await tab.keyboard.press("Enter");
+    await menu.waitFor();
+    await tab.mouse.click(150,120);
+    await close.waitFor({state:"hidden"});
+    assert.ok(await menu.isHidden());
+    await tab.waitForFunction(()=>document.querySelector("[data-boldlet-launcher]")
+      .shadowRoot.querySelector(".open").getBoundingClientRect().x === innerWidth-24);
     for (const paper of ["white","cream","night"]) {
       const displayPrefs = {language,theme:paper==="night"?"dark":"light",light:paper==="cream"?"cream":"white"};
       await save({displayPrefs});
@@ -54,23 +90,39 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
       await tab.evaluate(p=>document.documentElement.dataset.paper=p,paper);
       await tab.waitForFunction(()=>getComputedStyle(document.querySelector("[data-boldlet-launcher]").shadowRoot.querySelector("button"))
         .backgroundColor === getComputedStyle(document.body).backgroundColor);
-      await button.hover();
-      assert.equal(await close.evaluate(el=>getComputedStyle(el).opacity),"1");
+      await tab.waitForFunction(night=>getComputedStyle(document.querySelector("article [data-boldlet]")).color ===
+        (night ? "rgb(206, 206, 206)" : "rgb(72, 72, 72)"),paper==="night");
+      assert.equal(await tab.locator("article [data-boldlet-ink]").first().evaluate(el=>getComputedStyle(el).color),
+        paper==="night"?"rgb(255, 255, 255)":"rgb(17, 17, 17)");
+      await expand();
+      assert.ok(await close.isVisible());
       const variant = paper==="white"?"":"-"+paper;
       await tab.screenshot({path:output+"/launcher"+variant+"-"+locale+".png"});
-      assert.equal(await tab.locator("article").innerHTML(),content);
+      await close.click();
+      await menu.waitFor();
+      await tab.screenshot({path:output+"/scope"+variant+"-"+locale+".png"});
+      await tab.keyboard.press("Escape");
+      assert.equal(await tab.locator("article").innerText(),text);
+      assert.ok(await first.evaluate(el=>el.isConnected));
     }
+    await tab.evaluate(()=>document.documentElement.dataset.paper="white");
     await save({displayPrefs:{theme:"light",light:"white",language:zh?"en":"zh"}});
     await host.getByRole("button",{name:zh?"Open boldlet settings":"打开 boldlet 设置"}).waitFor();
-    await tab.mouse.move(original.x+20,original.y+20);
+    await expand();
+    await tab.mouse.move(desktop.width-35,original.y+20);
     await tab.mouse.down();
     await tab.mouse.move(80,115,{steps:5});
     await tab.mouse.up();
-    await tab.waitForFunction(()=>document.querySelector("[data-boldlet-launcher]").getBoundingClientRect().left === 16);
+    await tab.waitForFunction(()=>document.querySelector("[data-boldlet-launcher]").getBoundingClientRect().left === 14);
     assert.equal(browser.pages().length,pages);
     await tab.setViewportSize({width:320,height:220});
     const small = await button.boundingBox();
     assert.ok(small.y >= 11 && small.y + small.height <= 220);
+    await expand();
+    await close.click();
+    const fit = await menu.boundingBox();
+    assert.ok(fit.x>=0 && fit.y>=0 && fit.y+fit.height<=220 && fit.x+fit.width<=320);
+    await tab.keyboard.press("Escape");
     await tab.setViewportSize(desktop);
 
     const popup = await settings(() => button.click());
@@ -83,9 +135,56 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await button.waitFor();
     await popup.close();
     await tab.bringToFront();
-    await button.hover();
+    await expand();
     await close.click();
+    await item("page").click();
     await host.waitFor({state:"detached"});
+    await other.waitFor();
+    assert.equal(await session(),undefined);
+    assert.ok(await tab.locator("[data-boldlet-ink]").count()>0);
+    await save({strength:"light"});
+    await tab.waitForFunction(()=>document.querySelector("[data-boldlet-ink]")?.style.webkitTextStrokeWidth==="0.014em");
+    assert.equal(await host.count(),0,"page dismissal survives preference edits");
+    const restore = async () => {
+      await tab.bringToFront();
+      const toolbar = await settings(()=>controls.evaluate(()=>chrome.action.openPopup()));
+      assert.ok(!await toolbar.locator("#floating").isChecked());
+      await toolbar.locator("#floating").check();
+      await button.waitFor();
+      await toolbar.close();
+      await tab.bringToFront();
+    };
+    await restore();
+    await expand();
+    await close.click();
+    await item("page").click();
+    await host.waitFor({state:"detached"});
+    await tab.reload();
+    await button.waitFor();
+    await expand();
+    await close.click();
+    await tab.keyboard.press("ArrowDown");
+    await tab.keyboard.press("Enter");
+    await host.waitFor({state:"detached"});
+    await other.waitFor({state:"detached"});
+    assert.equal(await session(),true);
+    const fresh = await browser.newPage();
+    try {
+      await routeFixture(fresh,'<!doctype html><html lang="en"><p>'+prose[0]+'</p>');
+      await fresh.locator("[data-boldlet-ink]").first().waitFor({timeout:4000});
+      await restore();
+      await other.waitFor();
+      await fresh.locator("[data-boldlet-launcher]").waitFor({timeout:4000});
+      assert.equal(await session(),undefined);
+    } finally { await fresh.close(); }
+    await tab.bringToFront();
+    await expand();
+    await close.click();
+    await item("everywhere").click();
+    await host.waitFor({state:"detached"});
+    await other.waitFor({state:"detached"});
+    assert.equal(await controls.evaluate(async()=> (await chrome.storage.local.get("showLauncher")).showLauncher),false);
+    assert.equal(await session(),undefined);
     await tab.reload();
     await tab.locator("[data-boldlet-ink]").first().waitFor();
     assert.equal(await host.count(),0);
@@ -147,6 +246,7 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     assert.equal(await tab.locator("p").textContent(),prose[0]);
   } finally {
     await tab.close();
+    await controls.evaluate(()=>chrome.storage.session.clear());
     await controls.evaluate(()=>chrome.storage.local.clear());
   }
 }
