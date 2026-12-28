@@ -23,7 +23,7 @@ globalThis.BoldletLanguage = (() => {
     return /^en(?:-|$)/i.test(language) ? "en" : "other";
   }
 
-  async function isEnglish(text, hint, detect, knownPair = false) {
+  async function classify(text, hint, detect) {
     if (hint === "other") return false;
     // Do not pass other scripts, numbers or punctuation to the classifier.
     const words = text.toLowerCase().match(/\p{Script=Latin}[\p{Script=Latin}\p{M}'’]*/gu);
@@ -49,7 +49,15 @@ globalThis.BoldletLanguage = (() => {
     const en = result?.languages.find(({ language }) => language === "en");
     if (result?.isReliable) return en?.percentage >= 80;
     if (en?.percentage >= 80 && (words.length >= 3 || hint === "en" || positive)) return true;
-    return !negative && (positive > 0 || (knownPair && hint === "en" && words.length === 2));
+    if (!negative && positive) return true;
+    return !negative && hint === "en" && words.length === 2 ? "pair" : false;
+  }
+
+  // A dictionary match can corroborate an ambiguous two-word phrase.
+  // Switching hints should never require another call to the detector.
+  const accepted = (result, pair) => result === true || (result === "pair" && pair);
+  async function isEnglish(text, hint, detect, knownPair = false) {
+    return accepted(await classify(text, hint, detect), knownPair);
   }
 
   // Keep both the number of concurrent detections and the amount of text
@@ -88,9 +96,8 @@ globalThis.BoldletLanguage = (() => {
           if (BoldletSpeech.ready) entry.joins = BoldletSpeech.ranges(segment);
         }
         const joins = options.linking && entry.joins ? entry.joins : [];
-        const field = joins.length ? "withJoin" : "english";
-        entry[field] ??= isEnglish(segment, hint, detect, joins.length > 0);
-        const english = await entry[field];
+        entry.language ??= classify(segment, hint, detect);
+        const english = accepted(await entry.language, joins.length > 0);
         if (current && !current()) break;
         if (!english) {
           if (/\p{L}/u.test(segment)) mixed = true;

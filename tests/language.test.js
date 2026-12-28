@@ -54,11 +54,14 @@ test("a page-level language alone is insufficient for ambiguous phrases or embed
 
 test("use a dictionary match only as a short English hint and keep it opt-in", async () => {
   const cache = new Map();
-  const check = (hint, linking, detector = classify("und", false)) => BoldletLanguage.analyze(
-    "black cat", hint, { linking, emphasis:false }, detector, cache);
+  let checks = 0;
+  const detect = () => { checks++; return classify("und", false)(); };
+  const check = (hint, linking) => BoldletLanguage.analyze(
+    "black cat", hint, { linking, emphasis:false }, detect, cache);
   assert.deepEqual((await check("en",false)).links, []);
   assert.deepEqual((await check("en",true)).links, [[3,7,"k"]]);
   assert.deepEqual((await check("en",false)).links, []);
+  assert.equal(checks,1);
   assert.deepEqual((await check("unknown",true)).links, []);
   assert.deepEqual((await check("other",true)).links, []);
   assert.deepEqual((await BoldletLanguage.analyze("Black cat", "en", {linking:true}, classify("de"))).links, []);

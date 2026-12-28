@@ -18,8 +18,9 @@ globalThis.BoldletSpeech = (() => {
   };
   const tokens = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"“”]+|[\p{L}\p{M}\p{N}_@#$]+(?:[.’'+-][\p{L}\p{M}\p{N}_@#$]+)*/giu;
   let buckets, pending;
-  function init(data) { buckets = data; }
-  function release() { buckets = pending = undefined; }
+  const edges = new Map();
+  function init(data) { edges.clear(); buckets = data; }
+  function release() { edges.clear(); buckets = pending = undefined; }
 
   // Read only bundled word edges. A background worker may still be starting
   // after an update. The URL contains no words, settings or article address.
@@ -51,13 +52,21 @@ globalThis.BoldletSpeech = (() => {
   function lookup(raw, offset) {
     if (raw.length < 2 || raw.length > 36 || !/^[A-Z]?[a-z]+(?:['’][a-z]+)?$/.test(raw)) return;
     const word = raw.toLowerCase().replace("’", "'");
-    const list = buckets[word.slice(0, 2)];
-    if (!list) return;
-    const key = "|" + word.slice(2) + ":";
-    const at = list.indexOf(key);
-    if (at < 0) return;
-    const pos = at + key.length;
-    return {word, offset, first:list[pos], last:list[pos+1], limit:offset + word.length};
+    let pair = edges.get(word);
+    if (!pair) {
+      const list = buckets[word.slice(0, 2)];
+      if (!list) return;
+      const key = "|" + word.slice(2) + ":";
+      const at = list.indexOf(key);
+      if (at < 0) return;
+      const pos = at + key.length;
+      pair = list.slice(pos, pos + 2);
+      // Repeated words in different sentences share the same two sounds.
+      // Keep only dictionary hits, never offsets or unknown tokens.
+      if (edges.size >= 1024) edges.clear();
+      edges.set(word,pair);
+    }
+    return {word, offset, first:pair[0], last:pair[1], limit:offset + word.length};
   }
 
   function ranges(text) {
