@@ -39,9 +39,8 @@ globalThis.Boldlet = (() => {
   // Keep the three weights and two line depths shareable in Blink's style
   // cache. Per-element CSSOM edits would expand "all" for every single mark.
   const templates = new Map();
-  // The reader owns its text palette. In host pages, preserve the site's
-  // current color (including links, selection and arbitrary dark themes).
-  const inkBase = globalThis.BoldletUI ? "" : "all: unset !important; ";
+  // A host wrapper supplies a local tone only for suitable article text.
+  const inkBase = globalThis.BoldletUI ? "" : "all: unset !important; color: var(--boldlet-mark, inherit) !important; ";
   const inkStyle = width => inkBase + "-webkit-text-stroke: " + width + "em currentColor !important";
   function createMark(key) {
     let template = templates.get(key);

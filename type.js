@@ -39,6 +39,7 @@ globalThis.BoldletType = (() => {
   }
 
   const labels = {
+    contrast: ["Contrast","对比度"],
     linking: ["Connected speech","连读与省音"],
     emphasis: ["Emphasis","加粗"], light: ["Light","轻度"], balanced: ["Balanced","适中"],
     strong: ["Strong","较强"], font: ["Typeface","字体"], size: ["Text size","字号"],
@@ -62,6 +63,10 @@ globalThis.BoldletType = (() => {
       <fieldset aria-label="${t("weight")}" class="segment">
         ${strengths.map(key => `<label><input type="radio" name="strength" value="${key}"><span>${t(key)}</span></label>`).join("")}
       </fieldset>
+      <div class="scale contrast">
+        <div class="between"><label for="range-contrast">${t("contrast")}</label><output for="range-contrast"></output></div>
+        <input type="range" min="0" max="100" step="1" id="range-contrast" name="contrast">
+      </div>
       <label class="switch between speech-line">${t("linking")}<input type="checkbox" name="linking" role="switch"></label>
       <div class="font-line between"></div>
       <div class="ranges">
@@ -82,9 +87,13 @@ globalThis.BoldletType = (() => {
     const menu = BoldletFontSelect(root.querySelector(".font-line"), fonts, t("font"), t("system"),
       font => set({ font }, "font"));
     menus.set(root, menu);
+    const contrast = root.querySelector("[name=contrast]");
+    BoldletUI.bindContrast(contrast);
     function sync() {
       menu.sync(data.font);
+      contrast.disabled = !data.emphasis;
       for (const input of root.querySelectorAll("[name]")) {
+        if (input === contrast) continue;
         const key = input.name;
         const value = key === "paper" ? BoldletUI.paper : data[key];
         if (input.type === "checkbox") input.checked = value;
@@ -108,13 +117,14 @@ globalThis.BoldletType = (() => {
       if (target.name === "paper") BoldletUI.setPaper(target.value);
     };
     root.oninput = ({ target }) => {
-      if (!target.name || target.name === "paper") return;
+      if (!target.name || target.name === "paper" || target === contrast) return;
       const value = target.type === "checkbox" ? target.checked :
         target.type === "range" ? target.valueAsNumber : target.value;
       set({ [target.name]: value }, target.name);
     };
     root.querySelector(".reset").onclick = () => {
       BoldletUI.setPaper();
+      BoldletUI.resetContrast();
       set(reset, "reset");
     };
     sync();

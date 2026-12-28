@@ -13,8 +13,8 @@ const labels = {
   ],
   study: ["Read the study on second-language reading", "查看二语阅读研究"],
   privacyBody: [
-    "The demo remembers your language and theme on this device. Reading impressions stay in this tab. The extension works locally and saves settings and paused sites in Chrome. No article text is uploaded.",
-    "演示页在本机记住语言和外观，试读感受仅保留在当前标签页。扩展在 Chrome 中保存偏好和暂停的网站，文章只在本机处理。"
+    "The demo remembers your language, theme and contrast on this device. Reading impressions stay in this tab. The extension saves settings and paused sites in Chrome. Article text stays on your device.",
+    "演示页在本机记住语言、主题和对比度，试读感受仅保留在当前标签页。扩展在 Chrome 中保存偏好和暂停的网站，文章只在本机处理。"
   ],
 };
 const copy = key => labels[key][zh ? 1 : 0];
