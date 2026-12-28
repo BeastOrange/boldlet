@@ -715,7 +715,27 @@ test("change contrast across ordinary light and dark web text without replacing 
   await checkPageInk({browser,controls,save,output,origin});
 });
 
-test("open settings from English prose and drag, hide or restore the floating button", async () => {
+test("show the floating button immediately on an ordinary page before any English arrives", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(4000);
+  try {
+    await controls.evaluate(()=>chrome.storage.local.clear());
+    await routeFixture(tab, '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><body><p>中文页面</p></body></html>');
+    await tab.locator("[data-boldlet-launcher] .open").waitFor();
+    assert.equal(await tab.locator("[data-boldlet-launcher]").count(),1);
+    assert.equal(await tab.locator("[data-boldlet]").count(),0);
+    assert.equal(await tab.locator("p").innerText(),"中文页面");
+    await tab.locator("p").evaluate(el=>el.replaceChildren());
+    await save({enabled:false});
+    await tab.reload();
+    await tab.locator("[data-boldlet-launcher] .open").waitFor();
+  } finally {
+    await tab.close();
+    await controls.evaluate(()=>chrome.storage.local.clear());
+  }
+});
+
+test("open settings, drag, hide or restore the half-docked floating button independently of formatting", async () => {
   await checkLauncher({ browser, controls, save, page, output, locale, origin });
 });
 

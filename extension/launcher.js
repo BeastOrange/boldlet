@@ -1,7 +1,7 @@
 // Keep the control outside the article and isolate it from the website's CSS.
 globalThis.createBoldletLauncher = () => {
   let host, dock, open, hide, menu, listening;
-  let shown = true, prose = false, zh = false;
+  let shown = false, zh = false;
   let hiddenHere = false, hiddenSession, pending = false;
   let theme, light, side = "right", height = 68;
   const system = matchMedia("(prefers-color-scheme: dark)");
@@ -97,9 +97,10 @@ globalThis.createBoldletLauncher = () => {
       :host::before, :host::after, [hidden] { display: none !important; }
       .dock {
         direction: ltr; position: absolute; inset: 0; color: var(--bl-ink);
-        transform: translateX(32px); font: 400 14px/1.4 system-ui, sans-serif;
+        /* Move the whole button past its 14px inset, keeping its center on the edge. */
+        transform: translateX(calc(50% + 14px)); font: 400 14px/1.4 system-ui, sans-serif;
       }
-      .dock[data-side=left] { transform: translateX(-32px); }
+      .dock[data-side=left] { transform: translateX(calc(-50% - 14px)); }
       @media (prefers-reduced-motion: no-preference) {
         .dock:not(.moving) { transition: transform 200ms ease-out; }
       }
@@ -116,12 +117,6 @@ globalThis.createBoldletLauncher = () => {
       .open {
         position: relative; pointer-events: auto; width: 100%; height: 100%;
         font: bold 28px/1 Georgia, serif; touch-action: none;
-      }
-      .open span { transform: translateX(-9px) scale(.76); }
-      [data-side=left] .open span { transform: translateX(9px) scale(.76); }
-      :host(:hover) .open span, .dock:focus-within .open span, .dock.moving .open span { transform: none; }
-      @media (prefers-reduced-motion: no-preference) {
-        .dock:not(.moving) .open span { transition: transform 200ms ease-out; }
       }
       /* Keep the original edge clickable while the face slides inward. */
       .open::after { content: ""; position: absolute; inset: 0 -15px 0 0; }
@@ -244,7 +239,7 @@ globalThis.createBoldletLauncher = () => {
     sync();
   }
   function sync() {
-    if (!prose || !shown || hiddenHere || hiddenSession) {
+    if (!shown || hiddenHere || hiddenSession) {
       if (host) {
         system.removeEventListener("change",paint);
         closeMenu();
@@ -271,11 +266,6 @@ globalThis.createBoldletLauncher = () => {
     get hiddenHere() { return hiddenHere; },
     restore() { hiddenHere = false; sync(); },
     session,
-    article(present) {
-      if (prose === present) return;
-      prose = present;
-      sync();
-    },
     update(visible, display, chinese) {
       shown = visible !== false;
       zh = chinese;

@@ -24,7 +24,6 @@
     if (options.enabled && !values[pauseKey]) manual = false;
     if (!manual && (!options.enabled || values[pauseKey])) {
       stop?.();
-      launcher.article(false);
       stop = active = undefined;
       cache.clear();
       BoldletSpeech.release();
@@ -42,7 +41,7 @@
     if (!options.linking) BoldletSpeech.release();
     stop?.();
     active = {...options, zh};
-    stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache, launcher.article);
+    stop = createBoldletReader(active, text => chrome.i18n.detectLanguage(text), cache);
   }
 
   chrome.storage.local.onChanged.addListener(changes => {

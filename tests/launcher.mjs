@@ -15,6 +15,20 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
   const item = scope => menu.locator("."+scope);
   const other = page.locator("[data-boldlet-launcher]");
   const session = () => controls.evaluate(async()=>(await chrome.storage.session.get("hideLauncher")).hideLauncher);
+  async function checkDocked(side) {
+    await tab.waitForFunction(side => {
+      const face = document.querySelector("[data-boldlet-launcher]")?.shadowRoot.querySelector(".open");
+      if (!face) return false;
+      const b = face.getBoundingClientRect();
+      return b.x + b.width/2 === (side === "left" ? 0 : innerWidth);
+    },side);
+    const face = await button.boundingBox();
+    const glyph = await button.locator("span").boundingBox();
+    assert.ok(Math.abs(glyph.x + glyph.width/2 - face.x - face.width/2) <= .5, "letter stays centered while clipped");
+    assert.equal(await button.locator("span").evaluate(el => getComputedStyle(el).transform),"none");
+    assert.ok(await close.isHidden());
+    assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth),tab.viewportSize().width);
+  }
   const expand = async () => {
     const rect = await host.boundingBox();
     await tab.mouse.move(rect.x < 50 ? 8 : tab.viewportSize().width-8, rect.y+21);
@@ -49,11 +63,10 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await button.waitFor();
     assert.equal(await host.count(),1);
     const original = await button.boundingBox();
-    assert.equal(desktop.width-original.x,24);
-    assert.ok(await close.isHidden());
-    assert.equal(await tab.evaluate(()=>document.documentElement.scrollWidth),desktop.width);
+    await checkDocked("right");
     await tab.screenshot({path:output+"/dock-"+locale+".png"});
     assert.equal(await button.getAttribute("aria-label"),zh?"打开 boldlet 设置":"Open boldlet settings");
+    await tab.locator("article [data-boldlet-ink]").first().waitFor();
     const content = await tab.locator("article").innerHTML();
     const text = await tab.locator("article").innerText();
     const first = await tab.locator("article [data-boldlet-ink]").first().elementHandle();
@@ -80,8 +93,7 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await tab.mouse.click(150,120);
     await close.waitFor({state:"hidden"});
     assert.ok(await menu.isHidden());
-    await tab.waitForFunction(()=>document.querySelector("[data-boldlet-launcher]")
-      .shadowRoot.querySelector(".open").getBoundingClientRect().x === innerWidth-24);
+    await checkDocked("right");
     for (const paper of ["white","cream","night"]) {
       const displayPrefs = {language,theme:paper==="night"?"dark":"light",light:paper==="cream"?"cream":"white"};
       await save({displayPrefs});
@@ -114,6 +126,8 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await tab.mouse.move(80,115,{steps:5});
     await tab.mouse.up();
     await tab.waitForFunction(()=>document.querySelector("[data-boldlet-launcher]").getBoundingClientRect().left === 14);
+    await tab.mouse.move(275,130);
+    await checkDocked("left");
     assert.equal(browser.pages().length,pages);
     await tab.setViewportSize({width:320,height:220});
     const small = await button.boundingBox();
@@ -198,9 +212,10 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await toolbar.locator("#floating").check();
     await button.waitFor();
     await toolbar.locator("#pause").click();
-    await host.waitFor({state:"detached"});
-    await toolbar.locator("#pause").click();
+    await tab.locator("article [data-boldlet]").first().waitFor({state:"detached"});
     await button.waitFor();
+    await toolbar.locator("#pause").click();
+    await tab.locator("article [data-boldlet]").first().waitFor();
     await toolbar.close();
     // Keep the same control in place across a reparse. No fresh positioning,
     // focus loss or flash when a user changes the style.
@@ -237,18 +252,26 @@ export async function checkLauncher({browser, controls, save, page, locale, outp
     await button.waitFor();
     await fallback.close();
     await tab.locator("article").evaluate(el=>el.setAttribute("lang","fr"));
-    await host.waitFor({state:"detached"});
-    await tab.locator("article").evaluate(el=>el.setAttribute("lang","en"));
+    await tab.locator("article [data-boldlet]").first().waitFor({state:"detached"});
     await button.waitFor();
+    await tab.locator("article").evaluate(el=>el.setAttribute("lang","en"));
+    await tab.locator("article [data-boldlet]").first().waitFor();
     await tab.locator("article").evaluate(el=>el.replaceChildren());
-    await host.waitFor({state:"detached"});
+    await button.waitFor();
     await tab.locator("article").evaluate((el,p)=>{
       const item=document.createElement("p");item.textContent=p;el.append(item);
     },prose[0]);
-    await button.waitFor();
+    await tab.locator("p [data-boldlet]").first().waitFor();
     await save({enabled:false});
-    await host.waitFor({state:"detached"});
+    await tab.locator("p [data-boldlet]").first().waitFor({state:"detached"});
+    await button.waitFor();
     assert.equal(await tab.locator("p").textContent(),prose[0]);
+    await tab.reload();
+    await button.waitFor();
+    assert.equal(await tab.locator("article [data-boldlet]").count(),0);
+    const fromPlain = await settings(()=>button.click());
+    assert.equal(await fromPlain.locator("#enabled").isChecked(),false);
+    await fromPlain.close();
   } finally {
     await tab.close();
     await controls.evaluate(()=>chrome.storage.session.clear());

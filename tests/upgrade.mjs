@@ -122,7 +122,7 @@ for (const stage of ["install","upgrade","restart","persistent"]) {
     assert.equal(await popup.locator("[name=contrast]").inputValue(),"74");
     await tab.waitForFunction(()=>document.querySelector("[name=contrast]").value==="74");
     await popup.close();
-    assert.equal(await paused.locator("[data-boldlet-launcher]").count(),0);
+    await paused.locator("[data-boldlet-launcher] .open").waitFor();
     if (!again) {
       assert.equal(await active.locator("[data-boldlet-sound]").count(),0);
       assert.equal(reads.length,0);

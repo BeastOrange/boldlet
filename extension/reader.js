@@ -1,4 +1,4 @@
-globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), onArticle) => {
+globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) => {
   const marker = "data-boldlet";
   const skip = [
     "head", "script", "style", "noscript", "template", "canvas", "svg", "math",
@@ -16,7 +16,6 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
   let running = true;
   let busy = false;
   let timer;
-  let passages = 0, announced;
 
   function eligible(node) {
     const parent = node.parentElement;
@@ -77,12 +76,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
     const after = marks => marks.filter(([a]) => a >= end).map(([a,b,code]) => [a-end,b-end,code]);
     const left = start ? span(text.slice(0,start),before(ranges),before(links)) : null;
     const right = end < text.length ? span(text.slice(end),after(ranges),after(links)) : null;
-    // Reuse the text already accepted by the English filter. Isolated
-    // labels and short UI strings should never summon a floating button.
-    const prose = onArticle && text.length >= 32 &&
-      !!anchor.parentElement.closest("p,article,main,blockquote,[role=main]");
-    if (prose) passages++;
-    const group = { anchor, left, right, run: text.slice(start, end), prose, ramp, mixed };
+    const group = { anchor, left, right, run: text.slice(start, end), ramp, mixed };
     ink.add(group);
     for (const part of [anchor, left, right]) if (part) parts.set(part, group);
     internalWrites.add(anchor);
@@ -96,7 +90,6 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
     if (!group) return; // Never touch a page's own similarly named element.
     const { anchor, left, right, run } = group;
     ink.remove(group);
-    if (group.prose) passages--;
     for (const node of [anchor, left, right]) if (node) parts.delete(node);
     if (keepText) {
       // appendData() targets the original Text object. Its continuation belongs
@@ -151,11 +144,6 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map(), o
   }
 
   function schedule() {
-    const present = passages > 0;
-    if (present !== announced && (present || (!waiting.size && !busy))) {
-      announced = present;
-      onArticle?.(announced);
-    }
     if (running && waiting.size && !busy) {
       busy = true;
       // A new browser task yields to input without the nested timer clamp.
