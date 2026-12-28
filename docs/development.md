@@ -29,16 +29,25 @@ If Chrome for Testing is already installed, set `CHROMIUM_PATH` to its executabl
 | [`speech.js`](../extension/speech.js) and [`speech-data.mjs`](../scripts/speech-data.mjs) | Match word-edge sounds and map them to letters. Build the local index from CMUdict. |
 | [`core.js`](../extension/core.js) | Validate global settings and combine ink and blue cues without changing the article text. |
 | [`reader.js`](../extension/reader.js) | Observe page changes in batches, preserve text-node references and reverse the page edits. |
+| [`commands.js`](../extension/commands.js) and [`launcher.js`](../extension/launcher.js) | Dispatch the browser shortcut to one document and open settings from a movable shadow DOM control. |
 | [`article.js`](../extension/article.js) and [`view.js`](../extension/view.js) | Extract a text-only article on demand, then render it in a separate extension tab. |
 | [`type.js`](../extension/type.js) and [`recall.js`](../extension/recall.js) | Share typography controls and temporary highlights with the demo. |
 | [`display.js`](../extension/display.js) | Resolve language, light paper and system appearance. Synchronize boldlet pages and honor reduced motion. |
 | [`compare.js`](../extension/compare.js) | Shuffle four styles and passages independently, keep comfort choices in the tab and show one sentence in all four styles. |
 
-Global controls use `enabled`, `mode`, `strength` and `linking`. Connected speech starts off and the reader shares the toolbar’s `linking` value. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
+Global controls use `enabled`, `mode`, `strength`, `linking` and `showLauncher`. Connected speech starts off and the reader shares the toolbar’s `linking` value. Pauses use `paused:<hostname>`. Existing `enabled` and pause values survive updates. The retired percentage and short-word settings are ignored. The reader starts from toolbar settings and keeps its own `readerPrefs` after customization. Applying a comparison result updates the global style and reader style, preserving local host pauses.
+
+A press of **Option+R** or **Alt+R** reads the latest toolbar settings in the active document. Manual activation never writes a host pause or changes another tab. If automatic formatting is off, the override ends on a page reload, an explicit restore or a change to the pause or automatic setting. A repeated shortcut leaves the existing nodes intact.
+
+The floating button appears when the formatter finds a marked run of at least 32 source characters in prose. The observer tracks the count alongside the existing edits. The button's position lives in the document and its visibility is stored globally. It requests the same settings as the toolbar through [Chrome's popup API](https://developer.chrome.com/docs/extensions/reference/api/action#method-openPopup). Older builds use a small settings window targeting the originating tab.
+
+The [Base UI Select](https://base-ui.com/react/components/select) widget is built from [font-select.jsx](../scripts/font-select.jsx). Only the demo and the extension reader load that bundle. The GitHub mark is embedded at build time from Octicons. Both work offline.
 
 `displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
 
-To exercise a real unpacked upgrade, extract 0.3.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks settings, host pauses, manual opt-in and persistence. Speech reads its bundled dictionary directly, so an older background worker cannot prevent the page from getting hints.
+On macOS with permission to post events, add `BOLDLET_NATIVE_KEYS=1` to the browser suite to send a real Option+R only to the test browser. This optional check needs Swift and Chrome for Testing. The default suite checks the registered shortcut and invokes its handler directly.
+
+To exercise a real unpacked upgrade, extract 0.3.0 or 0.4.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. It launches an isolated Chrome profile three times, keeps the same extension ID, and checks the new worker, command registration, floating button, settings, host pauses and connected speech. The worker entry point changed in 0.5.0 because a closed-browser upgrade over the same directory could keep running the old script. Speech reads its bundled dictionary directly, so an older background worker cannot prevent the page from getting hints.
 
 ## Check performance
 
@@ -55,7 +64,21 @@ Use `BOLDLET_DIR` to select a build. `BOLDLET_LINKS=1` starts with hints enabled
 
 Times include the browser and test automation through observation of the final DOM state. Frame gaps and tasks of at least 50 ms are reported separately. Mutation counts cover changes to children and text, excluding style attributes. These observations measure the extension on synthetic text. They cannot predict human reading speed.
 
-### Reference run
+### 0.5.0 compared with 0.4.0
+
+These are elapsed times in milliseconds for the same local fixture, with and without **Connected speech**. Each cell is the median of five runs in fresh Chrome for Testing 161.0.8219.4 profiles on macOS. Both versions came from the unpacked ZIPs. The paired runs alternated which version went first. Each test warmed the reader with one English paragraph before inserting 420 paragraphs with `BOLDLET_UNIQUE=1`. [Raw measurements](performance-0.5.0.csv)
+
+| Operation | 0.4.0 off | 0.5.0 off | 0.4.0 on | 0.5.0 on |
+| --- | ---: | ---: | ---: | ---: |
+| Insert 420 paragraphs | 111 | 109 | 123 | 123 |
+| Balanced to Strong | 3 | 4 | 14 | 13 |
+| Phrases to Words | 21 | 21 | 34 | 33 |
+| Replace with 200 paragraphs | 18 | 18 | 20 | 21 |
+| Restore original | 2 | 2 | 3 | 3 |
+
+These results are similar across builds. No observed task reached 50 ms during the timed operations. Changing weight did not add, remove or rewrite any text nodes. The fixture excludes browser startup, initial dictionary loading and the optional reader UI.
+
+### 0.4.0 reference run
 
 Each configuration ran five times in a fresh Chrome for Testing 161.0.8219.4 profile on macOS. Runs alternated between the unpacked release ZIPs with `BOLDLET_UNIQUE=1`. The table shows medians in milliseconds. [View the measurements](performance-0.4.0.csv). A short paragraph initialized the extension before timing the 420-paragraph insertion. With hints already on, this also warmed the pronunciation index.
 
@@ -74,13 +97,13 @@ The content script reads `vendor/sounds.json` directly with credentials omitted 
 
 ## Rebuild and verify
 
-- `npm run vendor` copies the project license and regenerates the local tagger, pronunciation index, spelling patterns, article extractor, typeface, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
+- `npm run vendor` copies the project license and regenerates the local tagger, pronunciation index, spelling patterns, article extractor, typeface picker, font, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
 - `npm run icons` typesets the wordmark in the bundled Newsreader font. The small square toolbar icons use the full seven letters.
 - `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The demo ships the built-in stories with precomputed emphasis and speech ranges. The demo requires no extension permissions and omits the full dictionary.
 - `npm run test:site` rebuilds the site and checks a simulated HTTPS deployment under a subdirectory. To check direct disk access as well, run `SITE_URL="file://$PWD/dist/site/index.html" npm run test:site` in a path without spaces.
 - For an ordinary HTTP test page, start `python3 -m http.server 8080 --bind 127.0.0.1` from the repository root and open [the comparison fixture](http://127.0.0.1:8080/demo/). The first passage is deliberately excluded from formatting.
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
 
-After changing controls, inspect both locale captures in white, ivory and dark. Chrome’s own installation toolbar has light and dark variants. To capture the dark toolbar, repeat `BOLDLET_DARK_INSTALL=1 BOLDLET_FRESH=1 node --test --test-name-pattern='loads the unpacked extension' tests/browser.spec.js` with each `BOLDLET_LOCALE`. Copy the matching `action-`, `reader-` and `install-` PNGs to [`extension/guide/`](../extension/guide/) using the filenames listed in [the site build](../scripts/site.mjs). The `styles-` PNGs and `reading.png` belong in this directory. Rebuild and retest the site and ZIP after replacing screenshots.
+After changing controls, inspect both locale captures in white, ivory and dark. Chrome’s own installation toolbar has light and dark variants. To capture the dark toolbar, repeat `BOLDLET_DARK_INSTALL=1 BOLDLET_FRESH=1 node --test --test-name-pattern='loads the unpacked extension' tests/browser.spec.js` with each `BOLDLET_LOCALE`. Copy the matching `action-`, `reader-` and `install-` PNGs to [`extension/guide/`](../extension/guide/) using the filenames listed in [the site build](../scripts/site.mjs). The `launcher` images are language-independent. Use one copy per paper without the locale suffix. The `styles-` PNGs and `reading.png` belong in this directory. Rebuild and retest the site and ZIP after replacing screenshots.
 
 The `gh-pages` branch holds only the generated site. Repository visibility and hosting are separate decisions. A branch alone does not create a hosted site.
