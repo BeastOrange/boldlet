@@ -60,6 +60,8 @@ A blue line marks a place to listen for a sound across a word boundary. It is in
 
 The [index builder](../scripts/speech-data.mjs) keeps only word-edge information from [CMUdict](https://github.com/cmusphinx/cmudict). The [matcher](../extension/speech.js) checks for matching consonants or a small set of final clusters before another consonant. It then maps the sounds to the visible letters. In `that thing`, `th` starts a different sound, so there is no /t/ join.
 
+The examples above are test cases. For each new paragraph, the extension computes offsets from the actual words it finds. In `red dress` it marks `d d`, keeping the preceding vowel outside the line. In `stopped talking` it marks `ed t` because the first word ends in /t/. The offline demo precomputes these same offsets for its built-in passages.
+
 Marks require adjacent recognized words in the same text node. Punctuation, explicit non-English text, inline markup and unknown spellings can interrupt a match. The dictionary cannot hear an actual pause, regional accent or conversational speed. [RMIT’s examples](https://www.rmit.edu.au/up/news/blog/connected-speech) are a starting point for listening practice. These references describe speech patterns. They do not establish a learning benefit for this visual cue.
 
 ## A personal comparison

@@ -13,7 +13,7 @@ globalThis.BoldletSpeech = (() => {
   };
   const start = {
     b:/^b/, c:/^ch/, d:/^d/, q:/^th/, f:/^(?:ph|f)/, g:/^(?:gh|g)/, j:/^[gj]/,
-    k:/^(?:ch|[ckq])/, l:/^l/, m:/^m/, n:/^(?:kn|gn|n)/, p:/^p/, s:/^(?:sc|s|c)/,
+    k:/^(?:ch|[ckq])/, l:/^l/, m:/^m/, n:/^(?:kn|gn|n)/, p:/^p/, s:/^(?:sc(?=[eiy])|s|c)/,
     x:/^sh/, t:/^t/, h:/^th/, v:/^v/, w:/^wh?/, z:/^[zs]/,
   };
   const tokens = /(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"“”]+|[\p{L}\p{M}\p{N}_@#$]+(?:[.’'+-][\p{L}\p{M}\p{N}_@#$]+)*/giu;
@@ -67,12 +67,14 @@ globalThis.BoldletSpeech = (() => {
     for (const match of text.matchAll(tokens)) {
       const b = lookup(match[0], match.index);
       if (a && b && /^[ \t\u00a0]+$/.test(text.slice(a.limit, b.offset))) {
-        const sound = a.last.toLowerCase();
+        // "e" encodes a final /d/ immediately after a vowel in an -ed
+        // spelling. Underline only d, keeping e in the preceding vowel.
+        const sound = a.last === "e" ? "d" : a.last.toLowerCase();
         const shared = sound !== "-" && sound === b.first;
         // Mark only common consonant clusters before a following consonant.
         const reduced = (a.last === "T" || a.last === "D") && !["-", "q", "h"].includes(b.first);
         if (shared || reduced) {
-          const left = end[sound]?.exec(a.word)?.[0];
+          const left = a.last === "e" ? "d" : end[sound]?.exec(a.word)?.[0];
           const right = start[b.first]?.exec(b.word)?.[0];
           if (left && right && (!marks.length || a.limit - left.length >= marks.at(-1)[1])) {
             marks.push([a.limit - left.length, b.offset + right.length, (shared ? "" : "-") + ipa[sound]]);

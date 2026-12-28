@@ -20,6 +20,15 @@ test("mark only the adjacent spellings of a shared consonant", () => {
   ]);
 });
 
+test("keep pronounced vowels and the second sound of a consonant cluster outside the cue", () => {
+  assert.deepEqual(marks("Red dress. Need directions. Added details. A red door. A soft bed downstairs."), [
+    ["d d","d"], ["d d","d"], ["d d","d"], ["d d","d"], ["t b","-t"], ["d d","d"],
+  ]);
+  assert.deepEqual(marks("Closed doors. Stopped talking. Cross school. Nice scene."), [
+    ["ed d","d"], ["ed t","t"], ["ss s","s"], ["ce sc","s"],
+  ]);
+});
+
 test("distinguish shared sounds from possible cluster reduction", () => {
   assert.deepEqual(marks("Last night. next day. old friend. last time. next town."), [
     ["t n","-t"],["t d","-t"],["d f","-d"],["t t","t"],["t t","t"],

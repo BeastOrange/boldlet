@@ -15,12 +15,16 @@ for (const [form, pronunciation] of Object.entries(dictionary)) {
   const first = codes[sounds[0]] || "-";
   const last = codes[sounds.at(-1)] || "-";
   const previous = sounds.at(-2);
+  // In "red", "need" and "added" the sound before /d/ is a vowel.
+  // Preserve that distinction without enlarging the two-character entry.
+  const narrowD = last === "d" && word.endsWith("ed") && /\d$/.test(previous);
   const cluster = (last === "t" && ["K","P","S","F"].includes(previous)) ||
     (last === "d" && ["N","L"].includes(previous) && word !== "and");
   const edge = edges.get(word);
   if (!edge) {
-    edges.set(word, { first, last:cluster ? last.toUpperCase() : last, previous:cluster ? previous : null });
+    edges.set(word, { first, narrowD, last:cluster ? last.toUpperCase() : last, previous:cluster ? previous : null });
   } else {
+    edge.narrowD ||= narrowD;
     if (edge.first !== first) edge.first = "-";
     if (edge.last.toLowerCase() !== last && sounds.at(-1) !== edge.previous) edge.last = "-";
   }
@@ -29,10 +33,11 @@ for (const [form, pronunciation] of Object.entries(dictionary)) {
 // Index by the first two letters. Search a small string instead of allocating
 // a JS object with more than a hundred thousand word keys in every tab.
 const buckets = Object.create(null);
-for (const [word, {first, last}] of edges) {
+for (const [word, {first, last, narrowD}] of edges) {
   if (first === "-" && last === "-") continue;
   const prefix = word.slice(0,2);
   buckets[prefix] ??= "|";
-  buckets[prefix] += word.slice(2) + ":" + first + last + "|";
+  const terminal = narrowD && last === "d" ? "e" : last;
+  buckets[prefix] += word.slice(2) + ":" + first + terminal + "|";
 }
 writeFileSync("extension/vendor/sounds.json", JSON.stringify(buckets) + "\n");
