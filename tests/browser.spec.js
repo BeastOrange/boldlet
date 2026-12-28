@@ -199,3 +199,45 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await marks("#example").waitFor();
   await popup.close();
 });
+
+test("tell English prose from other languages with no tag and on a mixed English page", async () => {
+  await save({ portion: 50, shortWords: true });
+  const articles = {
+    en: ["Hello world!", "A calm breeze carried leaves across the water.",
+      "Difficult books reward patient readers.", "Birds flew across the sky.",
+      "Reading a little each day helps us discover new ideas.",
+      "Her favourite colour was blue.", "I love learning English.",
+      "She opened the window and let the quiet morning in.",
+      "This is the final version of the report."],
+    fr: ["Bonjour le monde !", "Les enfants aiment lire des histoires avant de dormir.",
+      "La lecture permet de découvrir des mondes inconnus.", "Merci beaucoup."],
+    es: ["Hola mundo!", "Todos los días leo un libro antes de acostarme.", "Leer permite viajar sin salir de casa."],
+    nl: ["Dit is een korte tekst in het Nederlands.", "Vandaag schijnt de zon boven de stad."],
+    pt: ["Bom dia!", "A leitura abre portas para mundos desconhecidos.", "O sol nasce no horizonte."],
+    it: ["Ciao a tutti!", "Leggere ogni giorno ci aiuta a imparare cose nuove."],
+    de: ["Guten Morgen.", "Die Sonne scheint und die Kinder spielen im Garten."],
+    zh: ["这是中文段落。", "我们使用 CPU 和 GPU 进行计算。"],
+    ja: ["この本が大好きです。"], ru: ["Я читаю интересную книгу."],
+  };
+  const sample = await browser.newPage();
+  try {
+    const body = Object.entries(articles).flatMap(([lang, lines]) =>
+      lines.map(text => `<p data-expected="${lang}">${text}</p>`)).join("");
+    // Keep the sentinel in a later batch than the last classification.
+    const end = "<div>The book is here.</div>".repeat(50) + "<div id=end>The book is here.</div>";
+    await sample.route("**/*", route => route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><html lang="${new URL(route.request().url()).searchParams.get("lang")}"><meta charset=utf-8>${body}${end}`,
+    }));
+    for (const hint of ["", "en"]) {
+      await sample.goto("http://reading.test/article?lang=" + hint);
+      await sample.locator("#end [data-boldlet]").waitFor({ timeout: 4000 });
+      const errors = await sample.locator("p").evaluateAll(nodes => nodes
+        .filter(p => (p.dataset.expected === "en") !== Boolean(p.querySelector("[data-boldlet]")))
+        .map(p => p.textContent));
+      assert.deepEqual(errors, [], "lang=" + hint + ", incorrect classifications: " + errors.join(", "));
+    }
+  } finally {
+    await sample.close();
+  }
+});

@@ -40,6 +40,12 @@ test("classify separate sentences in a mixed paragraph without losing their offs
     ["The", "bo", "is", "op"]);
 });
 
+test("a page-level language alone is insufficient for ambiguous phrases or embedded Latin abbreviations", async () => {
+  assert.deepEqual(await selected("Bom dia!", "en", classify("pt", false)), []);
+  assert.deepEqual(await selected("请使用 GPU。", "en"), []);
+  assert.deepEqual(await selected("英語：The book is open.", "en"), ["The", "bo", "is", "op"]);
+});
+
 test("fail closed on ambiguous unmarked text if the detector is unavailable", async () => {
   assert.deepEqual(await selected("Sans aucun doute.", "unknown", () => { throw Error(); }), []);
 });

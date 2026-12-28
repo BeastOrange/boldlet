@@ -34,6 +34,9 @@ globalThis.BoldletLanguage = (() => {
       if (cues.has(word)) positive++;
       if (foreign.has(word)) negative++;
     }
+    // A product name or two acronyms in otherwise non-Latin prose are
+    // insufficient evidence, even if the page template declares English.
+    if (positive < 2 && /(?!\p{Script=Latin})\p{L}/u.test(text)) return false;
     if (negative && negative >= positive) return false;
     if (!negative && positive >= 2) return true;
     if (words.length === 1) return positive > 0 || hint === "en";
@@ -46,7 +49,7 @@ globalThis.BoldletLanguage = (() => {
     const en = result?.languages.find(({ language }) => language === "en");
     if (result?.isReliable) return en?.percentage >= 80;
     if (en?.percentage >= 80 && (words.length >= 3 || hint === "en" || positive)) return true;
-    return !negative && (positive > 0 || (hint === "en" && words.length <= 3));
+    return !negative && positive > 0;
   }
 
   async function ranges(text, hint, options, detect) {
