@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect x="2" y="2" width="124" height="124" rx="31" fill="#124C40"/>
-  <path d="M18 31Q40 28 60 43V101Q41 88 18 90Z" fill="#FFFCED"/>
-  <path d="M68 43Q88 28 110 31V90Q88 88 68 101Z" fill="#BDE3CA"/>
-  <path d="M81 25L99 21V62L90 57L81 66Z" fill="#FF9658"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" fill="#ffffff"/>
+  <text x="64" y="77" text-anchor="middle" font-family="Arial, sans-serif" font-size="39" letter-spacing="-1.65" fill="#202020"><tspan font-weight="700">bold</tspan><tspan font-weight="400">let</tspan></text>
 </svg>
