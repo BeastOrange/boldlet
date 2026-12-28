@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Boldlet",
+  "version": "0.1.0",
+  "description": "Bring the first letters of English words into focus. Adjust how much to bold or pause on individual sites.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["core.js", "language.js", "reader.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
