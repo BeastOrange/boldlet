@@ -16,7 +16,7 @@ let pauseKey, tabId;
 let options = { ...Boldlet.defaults };
 let paused = false, manual = false;
 let hiddenHere = false, hiddenSession = false, hiddenEverywhere = false;
-let marks;
+let marks, loading, preview;
 
 function render() {
   enabled.checked = options.enabled;
@@ -30,12 +30,19 @@ function render() {
   pause.textContent = message(manual ? "restore" : paused ? "resume" : "pause");
   reader.disabled = !tabId;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
-  if (options.linking && !marks) BoldletSpeech.load().then(() => {
-    marks = BoldletSpeech.ranges(text);
-    render();
-  });
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
-    options.strength, !plain && options.linking ? marks : []));
+  if (options.linking && !marks && !loading) {
+    loading = BoldletSpeech.load().then(ready => {
+      loading = undefined;
+      if (!ready) return;
+      marks = BoldletSpeech.ranges(text);
+      if (options.linking) render();
+    });
+  }
+  const links = !plain && options.linking ? marks : undefined;
+  const next = plain ? "plain" : [options.mode,options.strength,links?.length,document.documentElement.lang].join("/");
+  if (next === preview) return;
+  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options), options.strength, links));
+  preview = next;
 }
 
 async function save(key, value) {

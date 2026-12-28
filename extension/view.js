@@ -78,7 +78,7 @@
 
   const cache = new Map();
   let revision = 0, activeStrength;
-  async function emphasize(data) {
+  async function emphasize(data, speechOnly) {
     const current = ++revision;
     if (!data.linking) BoldletSpeech.release();
     const isCurrent = () => current === revision;
@@ -87,12 +87,19 @@
       const start = i;
       let chars = 0;
       while (i < entries.length && !BoldletLanguage.batchFull(i - start, chars)) chars += entries[i++].text.length;
-      await Promise.all(entries.slice(start, i).map(async ({ node, kind, text, lang }) => {
+      await Promise.all(entries.slice(start, i).map(async entry => {
+        const {node, kind, text, lang} = entry;
         if (kind === "h2") return;
+        const mode = data.emphasis ? data.mode : "plain";
+        const same = speechOnly && entry.mode === mode;
+        if (same && !entry.speech && !data.linking) return;
         const {ranges, links} = data.emphasis || data.linking ? await BoldletLanguage.analyze(
           text, lang, data, line => chrome.i18n.detectLanguage(line), cache, isCurrent
         ) : {ranges:[], links:[]};
-        if (revision === current) node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh));
+        if (!isCurrent() || (same && !entry.speech && !links.length)) return;
+        node.replaceChildren(Boldlet.fragment(text, ranges, activeStrength, links, zh));
+        entry.mode = mode;
+        entry.speech = links.length > 0;
       }));
       if (revision !== current) return;
       if (i < entries.length) await BoldletLanguage.yieldTask();
@@ -107,7 +114,9 @@
         activeStrength = data.strength;
         if (key === "strength") Boldlet.reweight(prose, activeStrength);
         else if (!["linking", "external"].includes(key)) BoldletType.apply(document.body, data);
-        if (["init", "reset", "emphasis", "mode", "linking", "external"].includes(key)) emphasize(data);
+        if (["init", "reset", "emphasis", "mode", "linking", "external"].includes(key)) {
+          emphasize(data, key === "linking" || key === "external");
+        }
         if (key !== "init" && key !== "external") {
           const {linking, ...readerPrefs} = data;
           const changes = key === "linking" ? {} : {readerPrefs};

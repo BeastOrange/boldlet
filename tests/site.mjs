@@ -85,8 +85,10 @@ try {
     assert.equal(await marks.count(),0);
     const expectedJoins = story.paragraphs.slice(0,3).flatMap(p =>
       BoldletSpeech.ranges(p).map(([a,b,code]) => [p.slice(a,b),code]));
+    const originalRows = await $(".prose p").elementHandles();
     assert.ok(expectedJoins.length > 0);
     await speech.check();
+    assert.ok((await Promise.all(originalRows.map(p => p.evaluate(el=>el.isConnected)))).every(Boolean));
     assert.deepEqual(await marks.evaluateAll(els => els.map(el=>[el.textContent,el.dataset.boldletSound])), expectedJoins);
     assert.deepEqual(await wordLines(),baseline,"Blue marks changed the line breaks");
     if (i === 0) {
@@ -107,6 +109,7 @@ try {
       assert.ok(await marks.count() > 0);
     }
     await speech.uncheck();
+    assert.ok((await Promise.all(originalRows.map(p => p.evaluate(el=>el.isConnected)))).every(Boolean));
     assert.equal(await marks.count(),0);
     for (const mode of Boldlet.modes) {
       await $("[value="+mode+"]").click();
