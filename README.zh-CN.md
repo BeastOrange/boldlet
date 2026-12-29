@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/wordmark-dark.png">
-    <img src="docs/readme/wordmark.png" width="208" alt="boldlet">
-  </picture>
+  <img src="docs/readme/wordmark.png" width="238" alt="boldlet">
 </h1>
 
 <p align="center">boldlet 是一款 Chrome 英文阅读插件，支持词组、整词和词首加粗，也能标出连读与省音。</p>
@@ -15,9 +12,7 @@
 </p>
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/readme/ferry-zh-dark-small.png">
   <source media="(max-width: 700px)" srcset="docs/readme/ferry-zh-small.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/ferry-zh-dark.png">
   <img src="docs/readme/ferry-zh.png" width="100%" alt="《The last ferry》原文和词组版对照。加粗的词组包括 last ferry 和 slipped away，蓝线标出了 last 和 ferry 之间可能省略的 t 音。">
 </picture>
 

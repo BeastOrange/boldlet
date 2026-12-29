@@ -14,9 +14,8 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <script src="vendor/english.js"></script><script src="vendor/tagger.js"></script>
   <script src="emphasis.js"></script><script src="core.js"></script><script src="speech.js"></script>
   <style>
-    :root,body{background:transparent}
     body{display:grid;justify-items:start;gap:16px;padding:4px}
-    #name{font-size:120px;line-height:.9;padding:.12em .07em 0 .04em}
+    #name{font-size:120px;line-height:.9;padding:.3em .27em .06em .24em;background:var(--paper)}
     #sample{display:grid;width:880px;grid-template-columns:1fr 1fr;background:var(--paper);padding-block:34px 32px}
     section{padding-inline:36px}
     section+section{border-inline-start:var(--hair)}
@@ -70,27 +69,27 @@ try {
     document.querySelector("#marked").append(Boldlet.fragment(text,ink,strength,pen));
     await document.fonts.ready;
   }, {text,dict});
-  const snap = async (id,file) => tab.locator(id).screenshot({path:dest+"/"+file+".png",omitBackground:true});
+  const snap = async (id,file) => tab.locator(id).screenshot({path:dest+"/"+file+".png"});
   assert.equal(await tab.locator("#marked").textContent(),text);
   assert.ok(await tab.locator("#marked [data-boldlet-sound]").count());
   assert.ok(await tab.locator("#marked [data-boldlet-ink]").count());
   assert.ok(await tab.evaluate(() => document.fonts.check("26px Newsreader")));
-  for (const paper of ["cream","night"]) {
-    const dark = paper === "night";
-    await tab.evaluate(dark => document.documentElement.dataset.paper=dark?"night":"white",dark);
-    await snap("#name",dark?"wordmark-dark":"wordmark");
-    await tab.evaluate(paper => document.documentElement.dataset.paper=paper,paper);
-    for (const language of ["en","zh"]) {
-      await tab.evaluate(zh => {
-        document.querySelector("#before").textContent = zh?"原文":"Original";
-        document.querySelector("#after").textContent = zh?"词组加粗与连读提示":"Phrases and connected speech";
-      },language === "zh");
-      for (const small of [false,true]) {
-        await tab.locator("#sample").evaluate((el,value) => el.classList.toggle("small",value),small);
-        const [original,marked] = await tab.locator("#sample p").evaluateAll(nodes => nodes.map(n => n.clientHeight));
-        assert.equal(original,marked);
-        await snap("#sample","ferry-"+language+(dark?"-dark":"")+(small?"-small":""));
-      }
+  // README images keep their white paper in both GitHub themes.
+  await tab.evaluate(() => document.documentElement.dataset.paper = "white");
+  for (const id of ["#name","#sample"]) {
+    assert.equal(await tab.locator(id).evaluate(el => getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+  }
+  await snap("#name","wordmark");
+  for (const language of ["en","zh"]) {
+    await tab.evaluate(zh => {
+      document.querySelector("#before").textContent = zh?"原文":"Original";
+      document.querySelector("#after").textContent = zh?"词组加粗与连读提示":"Phrases and connected speech";
+    },language === "zh");
+    for (const small of [false,true]) {
+      await tab.locator("#sample").evaluate((el,value) => el.classList.toggle("small",value),small);
+      const [original,marked] = await tab.locator("#sample p").evaluateAll(nodes => nodes.map(n => n.clientHeight));
+      assert.equal(original,marked);
+      await snap("#sample","ferry-"+language+(small?"-small":""));
     }
   }
   async function cover(name) {
@@ -153,7 +152,7 @@ try {
     assert.deepEqual(variants.map(v => v.marked),[[],["last ferry","slipped away"],["ferry","slipped"],["last","fer","slip","away"]]);
     await cover("share-compare-"+language);
   }
-  console.log("Captured 10 README images and 6 social previews under "+dest);
+  console.log("Captured 5 README images and 6 social previews under "+dest);
 } finally {
   await browser.close();
 }

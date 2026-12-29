@@ -160,7 +160,7 @@ npm run package
 
 The installation screenshots ship only in the static site. The browser suite in `output/playwright/` also produces diagnostic screenshots at its own device scale. Keep those separate from the 2× guide assets.
 
-Run `npm run capture:docs` to render the README comparison and link previews with the bundled font, emphasis parser and pronunciation dictionary. Review the results in `output/docs/`. Copy `ferry-*.png` and `wordmark*.png` into `docs/readme/`, and `share-*.png` into `web/`. The capture checks the four emphasis patterns on the comparison cards and the blue lines on the article and speech cards. All six link previews are 1280 × 640. The website build uses the reviewed files without a browser.
+Run `npm run capture:docs` to render the README comparison and link previews with the bundled font, emphasis parser and pronunciation dictionary. Review the results in `output/docs/`. Copy `ferry-*.png` and `wordmark.png` into `docs/readme/`, and `share-*.png` into `web/`. The README uses white backgrounds in both GitHub themes, with a stacked comparison on small screens. The capture checks the four emphasis patterns on the comparison cards and the blue lines on the article and speech cards. All six link previews are 1280 × 640. The website build uses the reviewed files without a browser.
 
 For the floating button menus in the English and Chinese guides, copy `scope-en-US.png` and `scope-zh-CN.png` from the browser output to `docs/hide-en-US.png` and `docs/hide-zh-CN.png`.
 

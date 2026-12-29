@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/wordmark-dark.png">
-    <img src="docs/readme/wordmark.png" width="208" alt="boldlet">
-  </picture>
+  <img src="docs/readme/wordmark.png" width="238" alt="boldlet">
 </h1>
 
 <p align="center">boldlet is a Chrome extension that highlights phrases and marks connected speech in English articles.</p>
@@ -15,9 +12,7 @@
 </p>
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="docs/readme/ferry-en-dark-small.png">
   <source media="(max-width: 700px)" srcset="docs/readme/ferry-en-small.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/ferry-en-dark.png">
   <img src="docs/readme/ferry-en.png" width="100%" alt="The opening of The last ferry, before and after. Phrases such as last ferry and slipped away stand out. A blue line marks the t that can drop out before ferry.">
 </picture>
 
