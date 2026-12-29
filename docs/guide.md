@@ -1,0 +1,48 @@
+[boldlet](../README.md) / **English** / [简体中文](guide.zh-CN.md)
+
+# Reading with boldlet
+
+Open an English article and click the **b** at the edge of the page. The toolbar icon opens the same panel. On a new installation, **Auto-apply** is on and **Connected speech** is off.
+
+## Start with one paragraph
+
+Try **Phrases** at **Balanced** weight and **80%** contrast. Change one setting at a time while keeping your place in the text.
+
+| Setting | What changes |
+| --- | --- |
+| Phrases | **last ferry** stays together as a unit. |
+| Words | In last **ferry**, only the main word stands out. |
+| Word starts | In **fer**ry, the spelling guides the break. Short words can stay whole. |
+| Weight | Light, Balanced and Strong change stroke thickness in the same places. |
+| Contrast | Move left for less difference in tone. At 0%, only the stroke weight differs. |
+
+Contrast is shared by the toolbar, open pages and the reader. The offline demo remembers its own value. **Show original** affects only the toolbar preview. Use **Pause here** to turn off automatic formatting on the current site.
+
+For a longer comparison, open **Getting started → Reader → Compare styles**. Read each passage and choose **Comfortable**, **Neutral** or **Tiring**. The results show one sentence in all four styles, including the original. Your settings only change if you select **Apply style**. A comfort rating can help you choose a layout. It cannot establish an improvement in reading speed or recall.
+
+## In the reader
+
+Choose **Open reader → Appearance**. The guide’s **Try a sample** opens *The last ferry* with the panel already visible. Choose the typeface, text size, line height, letter spacing, word spacing and paper. You can keep that layout with emphasis turned off.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../extension/guide/reader-night-en-US.png">
+  <img src="../extension/guide/reader-en-US.png" width="820" alt="The sample article with the Appearance panel open and contrast set to 80%">
+</picture>
+
+Try selecting **slipped away** in the first paragraph. Click **Hide in article**, recall the missing words from context and click **Reveal** to check. **Done** clears the exercise. You can select one to five words. Matches stay in this tab.
+
+For pronunciation practice, turn on **Connected speech**. Hover over a blue line for a cue. You can leave just the lines on in the reader. Copying preserves the original text. The lines follow the system’s reduced motion setting.
+
+## When to apply your settings
+
+- **Only this page** — With Auto-apply off or a site paused, press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows. **Restore original** or a reload ends this temporary change. Reassign a conflicting shortcut at `chrome://extensions/shortcuts`.
+- **Hide the floating button** — Hover or focus the half-visible [**b**](../extension/guide/launcher.png). Drag to move it or click [**×**](hide-en-US.png) to hide it until this page reloads, until Chrome restarts, or on all pages. Restore **Floating button** from the toolbar at any time. Hiding it leaves formatting in place.
+- **Language and theme** — Choose **中文 / EN** for the interface, and light, dark or system for the theme. Light mode remembers white or ivory. The theme applies to boldlet screens. Websites keep their own backgrounds.
+
+## If a page looks unchanged
+
+Refresh a tab that was already open when you installed or updated the extension. Check **Auto-apply** and the site’s pause setting. To update an unpacked copy, put the new files in the same folder, then click **Reload** at `chrome://extensions`.
+
+The extension needs access to ordinary HTTP and HTTPS pages to format English in the main document, including text added as you scroll. Mixed-language passages and text split across links can be missed. Links, colored text and text over photos can retain their original colors.
+
+[How the reading cues work](research.md) / [Installation](../README.md#install-in-chrome)
