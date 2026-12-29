@@ -6,12 +6,12 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
 process.env.PW_CHROMIUM_ATTACH_TO_OTHER = "1";
-assert.ok(process.env.BOLDLET_FROM, "Set BOLDLET_FROM to an extracted release from 0.3.0 through 0.7.0");
+assert.ok(process.env.BOLDLET_FROM, "Set BOLDLET_FROM to an extracted release from 0.3.0 through 0.8.0");
 const from = resolve(process.env.BOLDLET_FROM);
 const target = resolve(process.env.BOLDLET_DIR || "extension");
 const manifest = path => JSON.parse(readFileSync(resolve(path,"manifest.json"),"utf8"));
 const previous = manifest(from).version;
-assert.ok(["0.3.0","0.4.0","0.5.0","0.6.0","0.7.0"].includes(previous));
+assert.ok(["0.3.0","0.4.0","0.5.0","0.6.0","0.7.0","0.8.0"].includes(previous));
 const next = manifest(target);
 assert.deepEqual(next.permissions,manifest(from).permissions);
 const output = resolve(process.env.BOLDLET_OUTPUT || "output/playwright");
