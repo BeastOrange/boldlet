@@ -205,6 +205,57 @@ async function checkOfflineLesson() {
   assert.ok(await page.evaluate(() => [...document.fonts].some(face =>
     face.family === "Newsreader" && face.status === "loaded")));
   assert.deepEqual(failures,[]);
+
+  const playback = $(".playback");
+  const sentence = async () => (await $(".lesson-line").innerText()).replace(/\s+/g," ").trim();
+  const geometry = () => page.evaluate(() => [".lesson-line strong","#appearance",".prose"].map(selector => {
+    const { x,y,width,height } = document.querySelector(selector).getBoundingClientRect();
+    return [x,y,width,height];
+  }));
+  const bounds = await geometry();
+  const original = await $(".prose").innerText();
+  assert.equal(await playback.getAttribute("data-action"),"pause");
+  assert.equal(await sentence(),"The ferry slipped away at dusk.");
+  await page.waitForFunction(() => document.getAnimations().some(a => a.animationName === "read-pass" && a.currentTime > 100));
+  await playback.click();
+  const progress = () => page.evaluate(async () => {
+    const clock = document.getAnimations().find(a => a.animationName === "read-pass");
+    if (!clock) return null;
+    await clock.ready;
+    return clock.currentTime;
+  });
+  const elapsed = await progress();
+  assert.ok(elapsed > 0,"pause should retain the progress line");
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await progress(),elapsed);
+  await playback.press("Space");
+  assert.ok(await progress() >= elapsed);
+  await $('#lesson[data-step="1"]').waitFor({timeout:8000});
+  assert.deepEqual(await geometry(),bounds);
+  await $('#lesson[data-step="2"] .playback[data-action="replay"]').waitFor({timeout:8000});
+  await page.waitForFunction(() => !document.querySelector("#lesson").getAnimations({subtree:true}).length);
+  assert.equal(await sentence(),"My guest slipped away early.");
+  assert.deepEqual(await geometry(),bounds);
+  assert.equal(await $(".prose").innerText(),original);
+  await playback.press("Space");
+  assert.equal(await $("#lesson").getAttribute("data-step"),"0");
+  await $("#research summary").press("Enter");
+  await $("#research[open] a").first().waitFor();
+  assert.equal(await playback.getAttribute("data-action"),"play");
+  await $("[data-lang=en]").click();
+  assert.match(await $("#research[open]").innerText(),/Repeated reading/);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await playback.waitFor({state:"hidden"});
+  await $('#lesson-steps [aria-pressed]').last().press("Space");
+  assert.equal(await sentence(),"My guest slipped away early.");
+  assert.equal(await $("#lesson").evaluate(node => node.getAnimations({subtree:true}).length),0);
+  await $("#research summary").press("Enter");
+  assert.equal(await $("#research[open]").count(),0);
+  await page.goto(url+"#research");
+  await $("#research[open] summary").waitFor();
+  assert.ok(await playback.isHidden());
+  assert.deepEqual(failures,[]);
+  console.log("Checked offline fonts, playback, keyboard, reduced motion and research on file://");
   await page.close();
 }
 

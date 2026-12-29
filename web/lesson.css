@@ -48,15 +48,12 @@
 [data-step="0"] .ink { clip-path: inset(-.1em -.05em); }
 .lesson:not([data-step="2"]) .context > :last-child,
 [data-step="2"] .context > :first-child,
-.lesson-notes p {
+[data-step="0"] .lesson-notes p:not(:nth-child(1)),
+[data-step="1"] .lesson-notes p:not(:nth-child(2)),
+[data-step="2"] .lesson-notes p:not(:nth-child(3)) {
+  --fade: 90ms ease-out;
   opacity: 0;
   visibility: hidden;
-}
-[data-step="0"] .lesson-notes p:nth-child(1),
-[data-step="1"] .lesson-notes p:nth-child(2),
-[data-step="2"] .lesson-notes p:nth-child(3) {
-  visibility: visible;
-  opacity: 1;
 }
 
 #lesson-steps {
@@ -143,8 +140,10 @@
   .ink { transition: clip-path 250ms ease-out; }
   [data-step="0"] .ink { animation: mark-phrase 360ms ease-out; }
   @keyframes mark-phrase { from { clip-path: inset(-.1em 101% -.1em -.05em); } }
+  /* Let the old words clear before the new ones appear in the same space. */
   .context > span, .lesson-notes p {
-    transition: opacity 220ms ease-out, transform 220ms ease-out, visibility 220ms;
+    --fade: 160ms ease-out 90ms;
+    transition: opacity var(--fade), transform var(--fade), visibility var(--fade);
   }
   .lesson:not([data-step="2"]) .context > :last-child, [data-step="2"] .context > :first-child {
     transform: translateY(.1em);
@@ -168,6 +167,10 @@
     }
     #research[open]::details-content { block-size: auto; }
   }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  /* Cancel transitions already in flight when the OS setting changes. */
+  .lesson *, #research::details-content { transition-property: none; }
 }
 @media (forced-colors: active) {
   [data-step="0"] .lesson-line strong { text-decoration: underline; }

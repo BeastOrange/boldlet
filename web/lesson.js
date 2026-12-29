@@ -22,7 +22,8 @@
   }
   playback.onclick = () => {
     const action = playback.dataset.action;
-    show(action === "replay" ? 0 : step,action !== "pause");
+    if (action === "pause") return pause();
+    show(action === "replay" ? 0 : step,true);
   };
   controls.addEventListener("animationend",event => {
     if (event.animationName === "read-pass" && event.target === steps[step] &&
