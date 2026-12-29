@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "boldlet",
-  "version": "0.7.0",
+  "version": "0.8.0",
+  "homepage_url": "https://beastorange.github.io/boldlet/",
   "default_locale": "en",
   "description": "__MSG_description__",
   "minimum_chrome_version": "112",
