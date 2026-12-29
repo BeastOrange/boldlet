@@ -5,7 +5,7 @@
 <p align="center"><strong>读原文，学英语，逐步加快阅读速度。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip"><strong>下载扩展 ZIP</strong></a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip"><strong>下载扩展 ZIP</strong></a> &nbsp;
   <a href="https://beastorange.github.io/boldlet/zh.html">在线试读</a> &nbsp;
   <a href="#练习背后的研究">研究依据</a> &nbsp;
   <a href="README.md" lang="en">English</a>
@@ -38,7 +38,7 @@
 
 无需安装就可以[在线对比四种排版](https://beastorange.github.io/boldlet/compare-zh.html#styles)。想离线练习，可以解压[离线试读包](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip)，打开 `zh.html`。
 
-1. 把 `boldlet-0.8.0.zip` 解压到准备长期保留的文件夹。
+1. 把 `boldlet-0.9.0.zip` 解压到准备长期保留的文件夹。
 2. 打开 `chrome://extensions`，开启「开发者模式」，点击[「加载未打包的扩展程序」](extension/guide/install-zh-CN.png)，选择直接包含 `manifest.json` 的文件夹。克隆了仓库可以直接选 [`extension/`](extension/)。
 3. 在指南里点「试读文章」，或直接打开一篇英文文章。安装前打开的网页需要刷新一次。
 
@@ -56,7 +56,7 @@ boldlet 会查本机的美式英语发音词典，自动比对相邻单词的首
 
 ## 把喜欢的段落做成卡片
 
-**卡片功能已包含在 [0.9.0 源码](extension/) 中。** 0.8.0 下载包还没有这个功能。
+无需安装扩展，也可以[在线制作阅读卡片](https://beastorange.github.io/boldlet/zh.html#card)。
 
 选中几行英文，打开扩展面板，点击[「制作卡片」](docs/guide.zh-CN.md#制作阅读卡片)。编辑摘录和出处，选择方图、竖图或长图。可以保留原文，也可以加粗、标记连读或隐藏字标。确认预览后，保存或复制图片。
 

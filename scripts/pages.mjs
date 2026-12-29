@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import octicons from "@primer/octicons";
 
 // Pin the published extension asset, independently of the development version.
-const download = "https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip";
+const download = "https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip";
 
 const pages = {
   index: {

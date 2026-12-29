@@ -5,7 +5,7 @@
 <p align="center"><strong>Learn English and practice reading faster with articles you enjoy.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip"><strong>Download ZIP</strong></a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip"><strong>Download ZIP</strong></a> &nbsp;
   <a href="https://beastorange.github.io/boldlet/">Try online</a> &nbsp;
   <a href="#the-research-behind-the-exercise">Research</a> &nbsp;
   <a href="README.zh-CN.md" lang="zh-CN">中文</a>
@@ -38,7 +38,7 @@
 
 Try the [four reading styles](https://beastorange.github.io/boldlet/compare.html#styles) without installing anything. To practice offline, unzip the [offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) and open `index.html`.
 
-1. Unzip `boldlet-0.8.0.zip` into a folder you’ll keep.
+1. Unzip `boldlet-0.9.0.zip` into a folder you’ll keep.
 2. Go to `chrome://extensions`, enable **Developer mode** and click [**Load unpacked**](extension/guide/install-en-US.png). Select the folder containing `manifest.json`. If you cloned this repository, select [`extension/`](extension/) directly.
 3. Choose **Try a sample** in the guide or open an English article. Refresh any tabs you opened before installing.
 
@@ -56,7 +56,7 @@ boldlet checks adjacent words against a local US English pronunciation dictionar
 
 ## Save a passage as an image
 
-**Available in [the 0.9.0 source](extension/).** The 0.8.0 download predates reading cards.
+[Make a reading card in your browser](https://beastorange.github.io/boldlet/#card) without installing the extension.
 
 Select a few lines, open boldlet and choose [**Make card**](docs/guide.md#make-a-reading-card). Edit the quote and source, then choose a square, portrait or story frame. Keep the words plain, emphasize a phrase or mark connected speech. The wordmark is optional. Save or copy the PNG when the preview looks right.
 
