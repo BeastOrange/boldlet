@@ -412,5 +412,5 @@ globalThis.Boldlet = (() => {
     }
   }
 
-  return Object.freeze({ defaults, modes, strengths, settings, fragment, reweight, replaceInk, inkView, inkCleanup, relabel, inView, hideLines, keepLines });
+  return Object.freeze({ defaults, modes, strengths, strokes, blue, settings, fragment, reweight, replaceInk, inkView, inkCleanup, relabel, inView, hideLines, keepLines });
 })();
