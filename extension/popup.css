@@ -21,7 +21,9 @@ h2, .switch { font-size: 14px; font-weight: 550; }
 .toggles { margin-bottom: 3px; gap: 14px; }
 .toggles .switch { gap: 8px; }
 .toggles .switch:lang(en) { font-size: 12px; }
-#reader { width: 100%; margin-block: 4px 2px; min-height: 40px; }
+.tools { padding-block: 4px 2px; }
+.tools .btn { min-height: 40px; padding-inline: 10px; flex: 1; }
+.tools .btn:hover { border-color: var(--edge); }
 .site { min-height: 40px; }
 #site { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #pause { white-space: nowrap; }
