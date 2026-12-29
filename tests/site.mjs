@@ -2,6 +2,7 @@ import { chooseFont, checkFontMenu } from "./font.mjs";
 import { checkDemoDisplay, checkPaper, letterLines } from "./display.mjs";
 import { checkGuide } from "./guide.mjs";
 import { exerciseLines } from "./lines.mjs";
+import { checkInkMotion } from "./ink-motion.mjs";
 import { checkRecall } from "./recall.mjs";
 import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
@@ -39,6 +40,7 @@ try {
   assert.equal(await page.evaluate(()=>document.fonts.check("400 23px Newsreader")),true);
   await checkFontMenu(page,"white","system");
   await page.screenshot({path:out+"/site-desktop.png",fullPage:true});
+  await checkInkMotion(page,".prose");
   await exerciseLines(page,".prose",on=>$("[name=linking]").setChecked(on));
   const repository = "https://github.com/BeastOrange/boldlet";
   const github = page.getByRole("link", {name:"GitHub", exact:true});

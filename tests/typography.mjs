@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { inkSettled } from "./ink-motion.mjs";
 
 // Route the typeface and all its tokens locally. Neither fixture needs a server.
 export async function routeFixture(page, html) {
@@ -45,6 +46,7 @@ export async function proof(page, save, locale, output) {
     if (mode !== "plain") {
       await save({enabled:true, mode, strength:"balanced"});
       await page.waitForFunction(expected => document.querySelector("#live [data-boldlet] span")?.textContent === expected,expected[0]);
+      await inkSettled(page,"#live");
     }
     const spans = page.locator("#live [data-boldlet] > span");
     assert.deepEqual(await spans.allTextContents(), expected);

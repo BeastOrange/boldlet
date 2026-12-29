@@ -8,6 +8,7 @@ import { checkContrast, checkInk, checkPaper } from "./display.mjs";
 import { checkLauncher } from "./launcher.mjs";
 import { checkGuide } from "./guide.mjs";
 import { watchLines, checkDirection, exerciseLines } from "./lines.mjs";
+import { checkInkMotion, inkSettled } from "./ink-motion.mjs";
 import { checkPageInk } from "./page-ink.mjs";
 import { checkShortcut } from "./shortcut.mjs";
 import { checkRecall } from "./recall.mjs";
@@ -202,6 +203,7 @@ test("open the real popup, compare the sample, then pause and resume this host",
   await popup.waitForFunction(() => document.querySelector("footer").getBoundingClientRect().bottom <= innerHeight);
   await popup.emulateMedia({ colorScheme: "light" });
   assert.equal(await popup.locator("#linking").isChecked(), false);
+  await checkInkMotion(popup,"#example");
   await watchLines(popup,"#example");
   await popup.locator("#linking").click();
   await popup.locator("[data-boldlet-sound]").first().waitFor();
@@ -409,6 +411,67 @@ test("draw and retract only visible speech marks, with mid-stroke reversal and r
   } finally {
     await tab.close();
     await save({linking:false});
+  }
+});
+
+test("ordinary pages only animate visible ink and leave speech cues and host text intact", async () => {
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(4000);
+  try {
+    await save({enabled:true, mode:"groups", strength:"balanced", linking:true});
+    await tab.setViewportSize({width:900,height:480});
+    const short = "<p>The rescue team sent support to a small town last night.</p>";
+    const long = '<p id="long">' + "The small village sent support to the next town last night. ".repeat(180) + '</p>';
+    const story = short.repeat(60) + long + short.repeat(60);
+    await routeFixture(tab,'<!doctype html><html lang="en"><style>#long{max-width:36em;font:18px/1.6 Georgia}</style><article>'+story+'</article></html>');
+    await tab.bringToFront();
+    await tab.locator("p:last-child [data-boldlet-sound]").first().waitFor();
+    await tab.locator("p:first-child").evaluate(node => node.scrollIntoView());
+    await tab.waitForFunction(() => !document.querySelector("article").getAnimations({subtree:true}).length);
+    const article = tab.locator("article");
+    const layout = () => article.evaluate(el => [el.innerText,el.offsetHeight,
+      [...el.querySelectorAll("[data-boldlet-sound]")].map(node => node.textContent)]);
+    const initial = await layout();
+    for (const patch of [{mode:"words"}, {strength:"strong"}]) {
+      await save(patch);
+      await tab.waitForFunction(() => document.getAnimations().some(a => a.id === "boldlet-ink"));
+      const runs = await article.evaluate(el => el.getAnimations({subtree:true}).map(a => {
+        const box = a.effect.target.closest("p").getBoundingClientRect();
+        return a.id === "boldlet-ink" && box.top < innerHeight && box.bottom > 0;
+      }));
+      assert.ok(runs.length > 0 && runs.length <= 96 && runs.every(Boolean));
+      assert.deepEqual(await layout(),initial);
+      await inkSettled(tab,"article");
+      assert.deepEqual(await layout(),initial);
+    }
+    // This paragraph alone fills multiple screens. A budget spent at the
+    // beginning of the paragraph would leave the current lines motionless.
+    await tab.locator("#long").evaluate(node => node.scrollIntoView({block:"center"}));
+    assert.ok((await tab.locator("#long").boundingBox()).y < -480);
+    for (const patch of [{mode:"starts"}, {strength:"balanced"}]) {
+      await save(patch);
+      await tab.waitForFunction(() => document.getAnimations().some(a => a.id === "boldlet-ink"));
+      const onscreen = await tab.locator("#long").evaluate(el => el.getAnimations({subtree:true}).map(a => {
+        const box = a.effect.target.getBoundingClientRect();
+        return [box.top,box.bottom];
+      }));
+      const offscreen = onscreen.filter(([top,bottom]) => top >= 480 || bottom <= 0);
+      assert.deepEqual(offscreen,[],JSON.stringify(patch));
+      assert.ok(onscreen.length > 0 && onscreen.length <= 96);
+      assert.ok(onscreen.some(([top]) => top < 120) && onscreen.some(([,bottom]) => bottom > 360));
+      if (patch.mode) await inkSettled(tab,"article");
+    }
+    await tab.emulateMedia({reducedMotion:"reduce"});
+    await inkSettled(tab,"article");
+    await save({mode:"groups", strength:"light"});
+    await tab.waitForFunction(() => document.querySelector("p:last-child [data-boldlet-ink]")?.style.webkitTextStrokeWidth === "0.014em");
+    assert.equal(await article.evaluate(el => el.getAnimations({subtree:true}).length),0);
+    await save({enabled:false});
+    await tab.locator("article [data-boldlet]").first().waitFor({state:"detached"});
+    assert.equal(await article.innerHTML(),story);
+  } finally {
+    await tab.close();
+    await save({enabled:true, mode:"groups", strength:"balanced", linking:false});
   }
 });
 
@@ -763,6 +826,20 @@ test("installed guide uses actual screenshots, switches languages and opens a sa
   assert.equal(await guide.locator("#adjust").getAttribute("aria-expanded"),"true");
   await guide.locator("[data-lang][aria-pressed=false]").click();
   await guide.close();
+});
+
+test("reader animates mode and weight changes without moving text", async () => {
+  const sample = await browser.newPage();
+  sample.setDefaultTimeout(4000);
+  try {
+    await save({linking:false,readerPrefs:{mode:"groups",strength:"balanced",emphasis:true}});
+    await sample.setViewportSize({width:1140,height:830});
+    await sample.goto(origin+"/reader.html?sample");
+    await sample.evaluate(() => document.fonts.ready);
+    await checkInkMotion(sample,".prose");
+  } finally {
+    await sample.close();
+  }
 });
 
 test("display preferences migrate, synchronize across extension tabs and leave host pages alone", async () => {

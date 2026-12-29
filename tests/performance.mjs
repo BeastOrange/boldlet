@@ -4,9 +4,10 @@ import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
 const root = resolve(process.env.BOLDLET_DIR || "extension");
+const output = resolve(process.env.BOLDLET_OUTPUT || "output/playwright");
 const chrome = process.env.CHROMIUM_PATH || chromium.executablePath();
 const mac = process.platform === "darwin";
-const browser = await chromium.launchPersistentContext(resolve("output/playwright/perf-" + Date.now()), {
+const browser = await chromium.launchPersistentContext(resolve(output, "perf-" + Date.now()), {
   channel:"chromium", headless:true, viewport:{width:1200,height:860},
   executablePath: mac ? resolve("tests/chromium-macos.sh") : chrome,
   ignoreDefaultArgs: mac ? ["about:blank"] : [],
@@ -72,12 +73,13 @@ try {
   });
   const times = {};
   async function measure(name, operation, ready) {
-    await page.evaluate(watch => window.start(watch), name.startsWith("speech"));
+    const ink = name === "weight" || name === "words";
+    await page.evaluate(watch => window.start(watch), ink || name.startsWith("speech"));
     await operation();
     await page.waitForFunction(ready, null, {timeout:45000});
     const result = await page.evaluate(async includeMotion => {
       const elapsed = performance.now()-window.began;
-      // Include the entire pen stroke in frame, gap and long-task observations.
+      // Include the entire pen or emphasis transition in frame and task observations.
       // Keep the time to the last DOM update as a separate measurement.
       if (includeMotion) await new Promise(resolve=>setTimeout(resolve,270));
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -85,7 +87,8 @@ try {
       return {ms:Math.round(elapsed), maxFrameMs:Math.round(window.gap), longTasks:observed.length,
         longestMs:Math.round(Math.max(0,...observed)), mutations:window.mutations, blankFrames:window.blankFrames,
         firstStroke:window.firstStroke, strokes:window.strokes, shift:window.shift};
-    }, name==="speechOn");
+    }, ink || name==="speechOn");
+    if (ink) assert.equal(result.blankFrames,0,name + " must keep emphasis painted");
     times[name] = result;
   }
   const count = dense ? 14 : 420;
