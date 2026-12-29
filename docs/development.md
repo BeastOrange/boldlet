@@ -160,6 +160,8 @@ npm run package
 
 The installation screenshots ship only in the static site. The browser suite in `output/playwright/` also produces diagnostic screenshots at its own device scale. Keep those separate from the 2× guide assets.
 
+Run `npm run capture:docs` to render the README comparison and link previews with the bundled font, emphasis parser and pronunciation dictionary. Review the results in `output/docs/`. Copy `ferry-*.png` and `wordmark*.png` into `docs/readme/`, and `share-*.png` into `web/`. The capture checks for intact blue lines on the 1280 × 640 previews. The website build uses the reviewed files without a browser.
+
 For the README menu screenshots, copy `scope-en-US.png` and `scope-zh-CN.png` from the browser output to `docs/hide-en-US.png` and `docs/hide-zh-CN.png`.
 
 The `gh-pages` branch holds only the generated site. Repository visibility and hosting are separate decisions. A branch alone does not create a hosted site.
