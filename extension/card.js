@@ -21,7 +21,7 @@ globalThis.BoldletCards = (() => {
       await script("language.js");
     }
     if (linking && !BoldletSpeech.ready) {
-      if (globalThis.BoldletSite) await script("vendor/sounds.js");
+      if (globalThis.BoldletSite) await script("sounds.js");
       else if (!await BoldletSpeech.load()) throw new Error("dictionary");
     }
   }
@@ -32,6 +32,35 @@ globalThis.BoldletCards = (() => {
     return { paper:color("paper"), ink:color("ink"), muted:color("muted"), line:color("line"),
       body:color("reading-ink"), mark:color("emphasis-ink") };
   };
+
+  function diskPNG(canvas) {
+    // file:// pages cannot start a separate script worker in Chromium.
+    // This fallback runs only on explicit export. It never makes a request.
+    const bytes = atob(canvas.toDataURL("image/png").split(",")[1]);
+    const buffer = new Uint8Array(bytes.length);
+    for (let i=0; i<bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
+    return new Blob([buffer], {type:"image/png"});
+  }
+
+  async function exportPNG(canvas, ratio) {
+    let blob;
+    if (location.protocol === "file:") {
+      blob = diskPNG(canvas);
+    } else {
+      const bitmap = await createImageBitmap(canvas);
+      let worker;
+      try {
+        worker = new Worker("card-png.js");
+        const encoded = new Promise((resolve,reject) => {
+          worker.onerror = () => reject(new Error("worker"));
+          worker.onmessage = ({data}) => data ? resolve(data) : reject(new Error("encoding"));
+        });
+        worker.postMessage(bitmap,[bitmap]);
+        blob = await encoded;
+      } finally { bitmap.close(); worker?.terminate(); }
+    }
+    return new File([blob],"boldlet-" + ratio.replace(":", "x") + ".png",{type:"image/png"});
+  }
 
   function editor(root, {text = "", source = "", settings, font, close, tooLong = false}) {
     const zh = BoldletUI.zh;
@@ -106,6 +135,10 @@ globalThis.BoldletCards = (() => {
     const result = find(".card-options [role=status]");
     const download = find("[data-save]"), clipboard = find("[data-copy]"), send = find("[data-share]");
     clipboard.hidden = !(navigator.clipboard?.write && globalThis.ClipboardItem);
+    try {
+      const sample = new File([], "boldlet.png", {type:"image/png"});
+      send.hidden = !(navigator.share && navigator.canShare?.({files:[sample]}));
+    } catch { send.hidden = true; }
     find("[data-close]").onclick = close;
     find("[name=card-paper][value=" + BoldletUI.paper + "]").checked = true;
     const choice = key => find("[name=card-" + key + "]:checked").value;
@@ -120,7 +153,7 @@ globalThis.BoldletCards = (() => {
     passage.value = text;
     attribution.value = source;
     const cache = new Map();
-    let revision = 0, pending, file, customSource = false;
+    let revision = 0, pending, encode, customSource = false;
     function message(value) {
       canvas.hidden = true;
       placeholder.hidden = false;
@@ -153,11 +186,10 @@ globalThis.BoldletCards = (() => {
           strength:style.strength, ...analyzed, colors });
         canvas.hidden = false;
         placeholder.hidden = true;
-        const png = await new Promise(resolve => canvas.toBlob(resolve,"image/png"));
-        if (!current()) return;
-        if (!png) throw new Error("png");
-        file = new File([png],"boldlet-" + ratio.replace(":", "x") + ".png",{type:"image/png"});
-        send.hidden = !(navigator.share && navigator.canShare?.({files:[file]}));
+        // Previewing a frame does not need PNG compression. Encode once on
+        // demand and discard that promise immediately when the draft changes.
+        let image;
+        encode = () => image ??= exportPNG(canvas,ratio).catch(err => { image = null; throw err; });
         download.disabled = clipboard.disabled = send.disabled = false;
         if (style.emphasis && !analyzed.ranges.length) {
           result.textContent = t("No words to emphasize in this passage.","这段文字没有匹配的英文加粗位置。");
@@ -180,7 +212,7 @@ globalThis.BoldletCards = (() => {
       for (const input of root.querySelectorAll(".card-emphasis .segment input")) input.disabled = !emphasis.checked;
       const seq = ++revision;
       clearTimeout(pending);
-      file = null;
+      encode = null;
       download.disabled = clipboard.disabled = send.disabled = true;
       result.textContent = "";
       const count = passage.value.trim().length;
@@ -189,34 +221,47 @@ globalThis.BoldletCards = (() => {
       pending = setTimeout(() => update(seq),event?.target.matches("textarea,[type=text]") ? 110 : 0);
     }
     root.addEventListener("input", refresh);
-    download.onclick = () => {
-      if (!file) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(file);
-      link.download = file.name;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+    download.onclick = async () => {
+      const seq = revision;
+      if (!encode) return;
+      try {
+        const file = await encode();
+        if (seq !== revision) return;
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(file);
+        link.download = file.name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 15000);
+      } catch {
+        if (seq === revision) result.textContent = t("Could not save the image. Try again.","保存失败，请重试。");
+      }
     };
     clipboard.onclick = async () => {
       const seq = revision;
-      if (!file) return;
+      if (!encode) return;
       try {
-        await navigator.clipboard.write([new ClipboardItem({"image/png":file})]);
+        // Hand the clipboard a promise during the click, while activation is valid.
+        await navigator.clipboard.write([new ClipboardItem({"image/png":encode()})]);
         if (seq === revision) result.textContent = t("Image copied.","图片已复制。");
       } catch {
         if (seq === revision) result.textContent = t("Copy unavailable. Save the PNG instead.","无法复制，请保存图片。");
       }
     };
     send.onclick = async () => {
-      if (!file) return;
-      try { await navigator.share({files:[file]}); }
-      catch (err) {
-        if (err.name !== "AbortError") result.textContent = t("Sharing unavailable. Save the PNG instead.","无法分享，请保存图片。");
+      const seq = revision;
+      if (!encode) return;
+      try {
+        const file = await encode();
+        if (seq === revision) await navigator.share({files:[file]});
+      } catch (err) {
+        if (seq === revision && err.name !== "AbortError") {
+          result.textContent = t("Sharing unavailable. Save the PNG instead.","无法分享，请保存图片。");
+        }
       }
     };
     refresh();
     if (!text) passage.focus();
-    return () => { revision++; clearTimeout(pending); cache.clear(); file = null; };
+    return () => { revision++; clearTimeout(pending); cache.clear(); encode = null; };
   }
 
   function bind(button, prose, settings, title) {
