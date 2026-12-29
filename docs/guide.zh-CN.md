@@ -2,7 +2,11 @@
 
 # 用 boldlet 读英文
 
-打开一篇英文文章，点击网页边缘的 **b**。浏览器工具栏图标也能打开同一个面板。首次安装时「自动应用」默认开启，「连读与省音」默认关闭。
+**Edge**　打开 [Microsoft Edge 加载项商店](https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn)，点击「获取」，再选「添加扩展」。
+
+**Chrome**　按 [ZIP 安装步骤](../README.zh-CN.md#安装到-chrome)加载扩展。保留解压后的文件夹，方便手动更新。
+
+打开一篇英文文章，或刷新安装前打开的文章，再点击网页边缘的 **b**。浏览器工具栏图标也能打开同一个面板。首次安装时「自动应用」默认开启，「连读与省音」默认关闭。
 
 ## 先读同一段话
 
@@ -51,14 +55,14 @@
 
 ## 在网页上使用
 
-- **只处理当前页**。关闭自动应用或暂停某个网站后，Mac 按 <kbd>Option</kbd> + <kbd>R</kbd>，Windows 按 <kbd>Alt</kbd> + <kbd>R</kbd>。点击「恢复本页原文」或刷新即可结束本次应用。快捷键冲突时，可在 `chrome://extensions/shortcuts` 重新指定。
+- **只处理当前页**。关闭自动应用或暂停某个网站后，Mac 按 <kbd>Option</kbd> + <kbd>R</kbd>，Windows 按 <kbd>Alt</kbd> + <kbd>R</kbd>。点击「恢复本页原文」或刷新即可结束本次应用。快捷键冲突时，可在 Edge 的 `edge://extensions/shortcuts` 或 Chrome 的 `chrome://extensions/shortcuts` 重新指定。
 - **隐藏悬浮球**。鼠标移到露出一半的 [**b**](../extension/guide/launcher.png) 上，或用键盘聚焦即可展开。拖动可换边，点[「×」](hide-zh-CN.png) 可选「当前页面关闭」「仅本次关闭」或「所有页面关闭」。前两项分别在刷新该页、重启浏览器后恢复。随时可从工具栏重新打开「悬浮球」。隐藏悬浮球不会取消加粗。
 - **切换界面语言和主题**。用「中文 / EN」切换界面。主题可选明亮、深色或跟随系统。明亮模式会记住白色或米色。主题覆盖 boldlet 的界面，普通网页保留自己的背景色。
 
 ## 如果网页没有变化
 
-安装或更新前打开的标签页需要刷新一次。检查「自动应用」和当前网站的暂停状态。更新已解压的扩展时，将新版文件放回原文件夹，在 `chrome://extensions` 点击「重新加载」。
+安装或更新前打开的标签页需要刷新一次。检查「自动应用」和当前网站的暂停状态。手动更新 Chrome 版时，将新版文件放回原文件夹，在 `chrome://extensions` 点击「重新加载」。
 
 扩展需要访问普通 HTTP 和 HTTPS 网页，以排版主文档里的英文，包括滚动时新增的内容。混合语言段落和跨链接的句子可能漏判。链接、彩色文字和图片上的文字可能保留原色。
 
-[阅读标记原理](research.zh-CN.md) / [安装说明](../README.zh-CN.md#安装到-chrome)
+[阅读标记原理](research.zh-CN.md) / [安装说明](../README.zh-CN.md#安装扩展)
