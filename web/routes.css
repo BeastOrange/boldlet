@@ -22,6 +22,42 @@ html:not([data-paper]) #styles section h3 { margin-bottom: 10px; }
   #styles section .btn { grid-row: 1; }
   #styles .prose { grid-column: 1 / -1; }
 }
+/* Both destinations are ordinary links, including before the page scripts run. */
+.install-links { display: flex; align-items: center; gap: 8px; }
+.install-links .btn { min-height: 38px; }
+#edge-store { display: inline-flex; align-items: center; gap: 6px; }
+#edge-store svg { width: 16px; height: 16px; }
+.edge-setup { padding-bottom: 24px; margin-bottom: 24px; border-bottom: var(--hair); }
+.copy:has(#download[hidden]) .edge-setup { display: none; }
+.copy:has(#download:not([hidden])) :is(h1, #edge-store) {
+  font: 520 30px/1.18 var(--book);
+  letter-spacing: -.025em;
+}
+.copy:has(#download:not([hidden])) :is(h1, #edge-store):lang(zh) {
+  font: 600 24px/1.35 var(--ui);
+  letter-spacing: -.02em;
+}
+.edge-setup #edge-store { text-decoration: none; gap: 8px; min-height: 36px; }
+.edge-setup #edge-store svg { height: 20px; width: 20px; }
+.edge-setup p, .copy:has(#download:not([hidden])) #instructions { margin-top: 10px; }
+.copy:has(#download:not([hidden])) #instructions p { text-wrap: pretty; }
+.edge-setup p { text-wrap: balance; }
+.copy:has(#download:not([hidden])) .actions { margin-top: 20px; }
+@media(max-width: 780px) {
+  .install-links .btn { padding-inline: 11px; min-height: 36px; }
+  .install-links .install-verb { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+}
+@media(max-width: 400px) {
+  .install-links { gap: 6px; }
+  .install-links .btn { padding-inline: 8px; }
+  .install-links #edge-store svg { display: none; }
+}
+@media(max-width: 360px) {
+  .wrap nav.row { gap: 6px; }
+  .wrap #github { width: 28px; }
+  .install-links .btn { padding-inline: 6px; }
+}
+
 /* Show the static installation step until the guide has populated its controls. */
 .window:not([data-step]), .window[data-step] + .install-shot, a#next:not([href]),
 html[data-paper] #next:not([href]) + #compare-styles { display: none; }

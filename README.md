@@ -5,7 +5,8 @@
 <p align="center"><strong>Learn English and practice reading faster with articles you enjoy.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip"><strong>Download ZIP</strong></a> &nbsp;
+  <a href="https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn"><strong>Get for Edge</strong></a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip">Chrome ZIP</a> &nbsp;
   <a href="https://beastorange.github.io/boldlet/">Try online</a> &nbsp;
   <a href="#the-research-behind-the-exercise">Research</a> &nbsp;
   <a href="README.zh-CN.md" lang="zh-CN">中文</a>
@@ -34,15 +35,24 @@
 
 [Study methods, findings and limitations](docs/research.md)
 
-## Install in Chrome
+## Installation
 
 Try the [four reading styles](https://beastorange.github.io/boldlet/compare.html#styles) without installing anything. To practice offline, unzip the [offline demo](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip) and open `index.html`.
 
-1. Unzip `boldlet-0.9.0.zip` into a folder you’ll keep.
-2. Go to `chrome://extensions`, enable **Developer mode** and click [**Load unpacked**](extension/guide/install-en-US.png). Select the folder containing `manifest.json`. If you cloned this repository, select [`extension/`](extension/) directly.
-3. Choose **Try a sample** in the guide or open an English article. Refresh any tabs you opened before installing.
+### Install in Edge
 
-**Updates are manual.** Extract the [latest extension ZIP](https://github.com/BeastOrange/boldlet/releases/latest) into the same folder. Click **Reload** on boldlet in `chrome://extensions`, then refresh your article.
+In desktop Edge, open [boldlet on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn). Select **Get**, then **Add extension**.
+
+### Install in Chrome
+
+1. Download the [Chrome ZIP](https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip) and unzip it into a folder you’ll keep.
+2. Go to `chrome://extensions`, enable **Developer mode** and click [**Load unpacked**](extension/guide/install-en-US.png). Select the folder containing `manifest.json`. If you cloned this repository, select [`extension/`](extension/) directly.
+
+**Update the Chrome extension manually.** Extract the [latest extension ZIP](https://github.com/BeastOrange/boldlet/releases/latest) into the same folder. Click **Reload** on boldlet in `chrome://extensions`, then refresh your article.
+
+## Start reading
+
+Choose **Try a sample** in the guide or open an English article. Refresh any tabs you opened before installing.
 
 Click the **b** at the edge of the page to open [settings](extension/guide/action-en-US.png). If you prefer to choose when to use boldlet, turn off **Auto-apply**. Press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows to apply your settings to one page.
 
@@ -64,7 +74,7 @@ Select a few lines, open boldlet and choose [**Make card**](docs/guide.md#make-a
 
 boldlet processes English text on your device. It saves preferences and paused sites locally. No account, analytics or remote AI service is involved.
 
-It works on ordinary web pages in desktop Chrome 112+ and compatible Chromium browsers. It skips editors, code and navigation. Built-in PDF viewers and embedded frames are outside its scope.
+It works on ordinary web pages in desktop Microsoft Edge, Chrome 112+ and compatible Chromium browsers. It skips editors, code and navigation. Built-in PDF viewers and embedded frames are outside its scope.
 
 [User guide](docs/guide.md) / [Reader and vocabulary practice](docs/guide.md#in-the-reader) / [Privacy](https://beastorange.github.io/boldlet/privacy.html) / [Build and test](docs/development.md)
 

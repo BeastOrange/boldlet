@@ -43,19 +43,24 @@ try {
   await checkInkMotion(page,".prose");
   await exerciseLines(page,".prose",on=>$("[name=linking]").setChecked(on));
   const repository = "https://github.com/BeastOrange/boldlet";
+  const edgeStore = "https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn";
   const github = page.getByRole("link", {name:"GitHub", exact:true});
-  await page.context().route(repository, route => route.fulfill({body:"Repository",contentType:"text/html"}));
-  async function visitRepository() {
-    assert.equal(await github.getAttribute("href"), repository);
-    assert.ok(await github.locator(".octicon-mark-github").isVisible());
+  for (const target of [repository,edgeStore]) {
+    await page.context().route(target, route => route.fulfill({body:"External page",contentType:"text/html"}));
+  }
+  async function visitExternal(link,href) {
+    assert.equal(await link.getAttribute("href"),href);
     const destination = page.waitForEvent("popup",{timeout:4000});
-    await github.click();
+    await link.click();
     const tab = await destination;
-    await tab.waitForURL(repository,{timeout:4000});
+    await tab.waitForURL(href,{timeout:4000});
     assert.equal(await tab.evaluate(()=>window.opener),null);
+    assert.equal(await tab.evaluate(()=>document.referrer),"");
     await tab.close();
   }
-  await visitRepository();
+  assert.ok(await github.locator(".octicon-mark-github").isVisible());
+  await visitExternal(github,repository);
+  await visitExternal(page.getByRole("link",{name:"Get for Edge"}),edgeStore);
   await checkRecall(page,out);
   const wordLines = () => $(".prose").evaluate(letterLines);
   await checkDemoDisplay(page, out, wordLines);
@@ -155,11 +160,16 @@ try {
   await $("[data-modal=why]").click();
   await $("dialog[open]").waitFor();
   await page.keyboard.press("Escape");
-  await visitRepository();
+  assert.ok(await github.locator(".octicon-mark-github").isVisible());
+  await visitExternal(github,repository);
+  await visitExternal(page.getByRole("link",{name:"安装到 Edge"}),edgeStore);
   await $("#get").click();
   await $("#download").waitFor();
   assert.ok((await $("#download").getAttribute("href")).includes("/boldlet/releases"));
+  await visitExternal($("#edge-store"),edgeStore);
   for (const screen of ["install","action","launcher","reader"]) {
+    await $(".window[data-step="+screen+"]").waitFor();
+    assert.equal(await $("#edge-store").isVisible(),screen==="install");
     for (const width of [320,600,601,760,761,940,941,1060,1280,1795,390]) {
       await page.setViewportSize({width,height:width===1280 ? 720 : 844});
       await checkGuide(page,screen,{zoom:width===390});

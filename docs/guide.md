@@ -2,7 +2,11 @@
 
 # Reading with boldlet
 
-Open an English article and click the **b** at the edge of the page. The toolbar icon opens the same panel. On a new installation, **Auto-apply** is on and **Connected speech** is off.
+**Edge** — Open [boldlet on Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn). Select **Get**, then **Add extension**.
+
+**Chrome** — Follow the [ZIP installation steps](../README.md#install-in-chrome). Keep the unpacked folder for updates.
+
+Open an English article or refresh an existing tab. Click the **b** at the edge of the page. The toolbar icon opens the same panel. On a new installation, **Auto-apply** is on and **Connected speech** is off.
 
 ## Start with one paragraph
 
@@ -51,14 +55,14 @@ Save the PNG, copy it, or choose a destination in the system share sheet when av
 
 ## When to apply your settings
 
-- **Only this page** — With Auto-apply off or a site paused, press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows. **Restore original** or a reload ends this temporary change. Reassign a conflicting shortcut at `chrome://extensions/shortcuts`.
-- **Hide the floating button** — Hover or focus the half-visible [**b**](../extension/guide/launcher.png). Drag to move it or click [**×**](hide-en-US.png) to hide it until this page reloads, until Chrome restarts, or on all pages. Restore **Floating button** from the toolbar at any time. Hiding it leaves formatting in place.
+- **Only this page** — With Auto-apply off or a site paused, press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows. **Restore original** or a reload ends this temporary change. Change shortcuts at `edge://extensions/shortcuts` in Edge or `chrome://extensions/shortcuts` in Chrome.
+- **Hide the floating button** — Hover or focus the half-visible [**b**](../extension/guide/launcher.png). Drag to move it or click [**×**](hide-en-US.png) to hide it until this page reloads, until the browser restarts, or on all pages. Restore **Floating button** from the toolbar at any time. Hiding it leaves formatting in place.
 - **Language and theme** — Choose **中文 / EN** for the interface, and light, dark or system for the theme. Light mode remembers white or ivory. The theme applies to boldlet screens. Websites keep their own backgrounds.
 
 ## If a page looks unchanged
 
-Refresh a tab that was already open when you installed or updated the extension. Check **Auto-apply** and the site’s pause setting. To update an unpacked copy, put the new files in the same folder, then click **Reload** at `chrome://extensions`.
+Refresh a tab that was already open when you installed or updated the extension. Check **Auto-apply** and the site’s pause setting. To update the unpacked Chrome copy, put the new files in the same folder, then click **Reload** at `chrome://extensions`.
 
 The extension needs access to ordinary HTTP and HTTPS pages to format English in the main document, including text added as you scroll. Mixed-language passages and text split across links can be missed. Links, colored text and text over photos can retain their original colors.
 
-[How the reading cues work](research.md) / [Installation](../README.md#install-in-chrome)
+[How the reading cues work](research.md) / [Installation](../README.md#installation)

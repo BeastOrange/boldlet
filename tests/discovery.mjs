@@ -18,6 +18,7 @@ const pairs = [
   ["connected-speech.html","connected-speech-zh.html"], ["privacy.html","privacy-zh.html"],
 ];
 const files = pairs.flat();
+const edgeStore = "https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn";
 const hosted = file => file === "index.html" ? "" : file;
 const papers = [
   "https://www.sciencedirect.com/science/article/pii/0010028574900152",
@@ -29,6 +30,9 @@ const papers = [
 for (const readme of ["README.md", "README.zh-CN.md"]) {
   const text = readFileSync(readme, "utf8");
   for (const url of papers) assert.ok(text.includes(url), readme + " is missing " + url);
+}
+for (const file of ["README.md","README.zh-CN.md","docs/guide.md","docs/guide.zh-CN.md"]) {
+  assert.ok(readFileSync(file,"utf8").includes(edgeStore),file+" must link to the published Edge extension");
 }
 assert.deepEqual(readdirSync(root).filter(file => file.endsWith(".html")).sort(),[...files].sort());
 for (const invalid of ["http://test/","https://test/?x","https://test/#a","https://user@test/"]) {
@@ -51,6 +55,10 @@ async function inspect(page) {
       h1:all("h1").map(node => node.textContent.trim()),
       main:document.querySelector("main").innerText.trim().length,
       anchors:all("a[href]").map(a => a.href),
+      store:all("a[href*='microsoftedge.microsoft.com']").map(a => ({
+        href:a.href, external:a.target==="_blank" && a.relList.contains("noopener") && a.relList.contains("noreferrer"),
+        local:a.hasAttribute("data-local"), label:a.textContent.trim()
+      })),
       papers:all("#research a").map(a => a.href),
       lesson:document.querySelector("#lesson-title")?.textContent,
       paragraphs:all(".prose p").length,
@@ -63,6 +71,16 @@ async function checkWidth(page,file,width) {
   await page.evaluate(() => document.fonts.ready);
   const size = await page.evaluate(() => [document.documentElement.scrollWidth,innerWidth]);
   assert.equal(size[0],size[1],file+" exceeds "+width+"px by "+(size[0]-size[1]));
+  if (await page.locator(".install-links").count()) {
+    const fits = await page.locator(".install-links").evaluate(group => {
+      const [chrome,edge] = Array.from(group.children, a => a.getBoundingClientRect());
+      const tagline = document.querySelector('.identity > span');
+      const wrapped = tagline && tagline.offsetHeight > parseFloat(getComputedStyle(tagline).lineHeight) + 1;
+      return !wrapped && chrome.height === edge.height && chrome.top === edge.top && chrome.right < edge.left &&
+        chrome.width > 40 && edge.width > 40 && edge.right <= innerWidth;
+    });
+    assert.ok(fits,file+" install links do not fit at "+width);
+  }
   if (file === "index.html" || file === "zh.html") {
     const sentence = await page.locator(".lesson-line").evaluate(line => {
       const word = line.querySelector("strong").getBoundingClientRect();
@@ -115,13 +133,21 @@ function assertMetadata(item,pair,zh) {
   assert.equal(item.h1.length,1,file);
   assert.ok(item.h1[0].length && item.main > 60,file+" must be readable");
   assert.ok(item.anchors.length > 0,file);
+  assert.equal(item.store.length,1,file+" should have one Edge store link");
+  assert.equal(item.store[0].href,edgeStore,file);
+  assert.ok(item.store[0].external && !item.store[0].local,file+" must not forward reading preferences");
+  assert.match(item.store[0].label,zh ? /安装到 Edge/ : /Get for Edge/,file);
+  if (["index.html","guide.html"].includes(pair[0])) {
+    assert.match(item.title,/Edge/);
+    assert.match(item.title,/Chrome/);
+  }
   if (pair[0] === "index.html") {
     assert.match(item.lesson, zh ? /先读懂，再练速度/ : /meaning first, then speed/i);
     assert.deepEqual(item.papers,papers);
   }
   for (const href of item.anchors) {
     if (!href.startsWith(host)) {
-      if (item.papers.includes(href) && papers.includes(href)) continue;
+      if (href === edgeStore || (item.papers.includes(href) && papers.includes(href))) continue;
       assert.match(href,/^https:\/\/(github\.com|pubmed\.ncbi\.nlm\.nih\.gov|docs\.github\.com)\//);
       continue;
     }
@@ -142,6 +168,7 @@ async function checkGuideStart() {
     try {
       await page.goto(host+name,{waitUntil:"commit"});
       await page.locator("#download").waitFor();
+      await page.locator(`a[href="${edgeStore}"]`).waitFor();
       assert.equal(await page.locator("#next").isVisible(),false,"an empty Next button is not actionable");
       const shot = page.locator("main img:visible").first();
       await shot.waitFor();
@@ -175,6 +202,13 @@ async function checkPages(javaScriptEnabled) {
     if (javaScriptEnabled) await page.locator("[data-theme=system]").waitFor();
     const item = await inspect(page);
     assertMetadata(item,pair,zh);
+    if (pair[0] !== "compare.html") assert.ok(await page.locator(`a[href="${edgeStore}"]`).isVisible(),name);
+    if (!["guide.html","compare.html"].includes(pair[0])) {
+      const chrome = page.locator("#get");
+      assert.ok(await chrome.isVisible(),name);
+      assert.match(await chrome.innerText(), /Chrome/);
+      assert.equal(new URL(await chrome.getAttribute("href"),host).pathname, "/preview/"+pairs[1][+zh]);
+    }
     if (!javaScriptEnabled) {
       assert.ok(item.anchors.includes(host+pair[+!zh]),name+" needs a language link");
       assert.equal(await page.locator("[data-theme]").count(),0);
@@ -216,7 +250,7 @@ async function checkPages(javaScriptEnabled) {
       assert.equal(await page.locator("#practice").isVisible(),javaScriptEnabled);
     }
     findings.push({name,js:javaScriptEnabled,heading:item.h1[0],main:item.main,paragraphs:item.paragraphs,title:item.title,description:item.description});
-    for (const width of [320,390,768,1120]) {
+    for (const width of [320,360,390,601,768,781,991,1041,1120]) {
       await checkWidth(page,name,width);
       if (width===1120 || width===390) {
         await page.screenshot({path:output+"/"+name.split(".")[0]+(javaScriptEnabled?"":"-static")+"-"+width+".png",fullPage:true});
