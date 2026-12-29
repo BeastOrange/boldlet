@@ -20,7 +20,7 @@ textarea { margin: 8px 0 12px; resize: vertical; border: .5px solid var(--swatch
 #reading { white-space: pre-wrap; margin-top: 0; }
 #feedback { font-size: 14px; }
 #feedback:empty { margin: 0; }
-#tips, .pairs { display: grid; grid-template-columns: minmax(146px, 1fr) 3fr; align-items: baseline; gap: 16px 24px; margin-block: 20px 26px; }
+#tips, .pairs { display: grid; grid-template-columns: minmax(200px, 1fr) 2.3fr; align-items: baseline; gap: 16px 24px; margin-block: 20px 26px; }
 dt { font: 500 26px/1.3 var(--book); overflow-wrap: anywhere; }
 dd { margin: 0; }
 .note { font-size: 14px; }

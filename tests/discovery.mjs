@@ -226,6 +226,15 @@ async function checkTool(disk) {
   assert.match(await $("#tips").innerText(),/一次/);
   await $("[data-theme=dark]").click();
   await page.screenshot({path:output+"/cues-zh-dark.png",fullPage:true});
+  await checkWidth(page,"cue labels",1120);
+  assert.ok(await $("#tips dt").evaluateAll(nodes => nodes.every(node =>
+    node.clientHeight < parseFloat(getComputedStyle(node).lineHeight) * 1.5)));
+  await $("#edit").click();
+  await $("#sentence").fill("Do you send support to cities?");
+  await $("#check").click();
+  assert.deepEqual(await $("#tips dt").allTextContents(),["send support","support to"]);
+  assert.deepEqual(await $("#reading [data-boldlet-sound]").evaluateAll(nodes =>
+    nodes.map(el => el.dataset.boldletSound)),["-d","t"]);
   await $("#edit").click();
   await $("#sentence").fill("that thing");
   await $("#check").click();
