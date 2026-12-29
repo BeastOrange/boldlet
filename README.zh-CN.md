@@ -2,23 +2,23 @@
   <img src="docs/readme/wordmark.png" width="238" alt="boldlet">
 </h1>
 
-<p align="center">boldlet 是一款 Chrome 英文阅读插件，支持词组、整词和词首加粗，也能标出连读与省音。</p>
+<p align="center">读原文，学英语，逐步加快阅读速度。</p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>下载扩展</strong></a> &nbsp;&nbsp;
-  <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">离线试读</a> &nbsp;&nbsp;
-  <a href="docs/guide.zh-CN.md">使用指南</a> &nbsp;&nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>下载扩展</strong></a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">离线试读</a> &nbsp;
+  <a href="docs/guide.zh-CN.md">使用指南</a> &nbsp;
   <a href="README.md" lang="en">English</a>
 </p>
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/readme/ferry-zh-small.png">
-  <img src="docs/readme/ferry-zh.png" width="100%" alt="《The last ferry》原文和词组版对照。加粗的词组包括 last ferry 和 slipped away，蓝线标出了 last 和 ferry 之间可能省略的 t 音。">
+  <img src="docs/readme/ferry-zh.png" width="100%" alt="先按词组读，再试着读快一点。The last ferry of the evening slipped away from the pier with a bicycle, two passengers and a crate of oranges.">
 </picture>
 
-同一句话，选「词组」会突出 **slipped away**，选「整词」会突出 **slipped**，选「词首」则只加粗 **slip**ped 的前四个字母。
+**slipped away** 在这里意为「悄然驶离」。把这两个词一起读，再接上 *from the pier*。[试着读一整段](docs/guide.zh-CN.md#练习阅读速度)
 
-解压「离线试读」包，打开 `index.html`。点「试读对比」读四篇短文，只选阅读感受，不计时、不答题。
+安装 Chrome 扩展前，可以先解压「离线试读」包，打开 `index.html`。点「试读对比」体验四种排版，不计时、不答题。
 
 ## 安装到 Chrome
 

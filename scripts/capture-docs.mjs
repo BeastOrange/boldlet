@@ -40,8 +40,8 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <body>
   <div id="name" class="brand"><b>bold</b>let</div>
   <div id="sample">
-    <section><div class="label" id="before"></div><p id="original"></p></section>
-    <section><div class="label" id="after"></div><p id="marked" class="prose"></p></section>
+    <section><div class="label" id="first"></div><p id="marked" class="prose"></p></section>
+    <section><div class="label" id="second"></div><p id="original"></p></section>
   </div>
   <div id="cover">
     <header class="between"><div class="brand"><b>bold</b>let</div><div class="label"></div></header>
@@ -70,7 +70,7 @@ try {
     await document.fonts.ready;
   }, {text,dict});
   const snap = async (id,file) => tab.locator(id).screenshot({path:dest+"/"+file+".png"});
-  assert.equal(await tab.locator("#marked").textContent(),text);
+  assert.deepEqual(await tab.locator("#sample p").allTextContents(),[text,text]);
   assert.ok(await tab.locator("#marked [data-boldlet-sound]").count());
   assert.ok(await tab.locator("#marked [data-boldlet-ink]").count());
   assert.ok(await tab.evaluate(() => document.fonts.check("26px Newsreader")));
@@ -82,12 +82,12 @@ try {
   await snap("#name","wordmark");
   for (const language of ["en","zh"]) {
     await tab.evaluate(zh => {
-      document.querySelector("#before").textContent = zh?"原文":"Original";
-      document.querySelector("#after").textContent = zh?"词组加粗与连读提示":"Phrases and connected speech";
+      document.querySelector("#first").textContent = zh?"第一遍，按词组读懂句子":"First, read in phrases";
+      document.querySelector("#second").textContent = zh?"第二遍，试着读快一点":"Then read it a little faster";
     },language === "zh");
     for (const small of [false,true]) {
       await tab.locator("#sample").evaluate((el,value) => el.classList.toggle("small",value),small);
-      const [original,marked] = await tab.locator("#sample p").evaluateAll(nodes => nodes.map(n => n.clientHeight));
+      const [marked,original] = await tab.locator("#sample p").evaluateAll(nodes => nodes.map(n => n.clientHeight));
       assert.equal(original,marked);
       await snap("#sample","ferry-"+language+(small?"-small":""));
     }

@@ -2,23 +2,23 @@
   <img src="docs/readme/wordmark.png" width="238" alt="boldlet">
 </h1>
 
-<p align="center">boldlet is a Chrome extension that highlights phrases and marks connected speech in English articles.</p>
+<p align="center">Learn English and practice reading faster with articles you enjoy.</p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>Download ZIP</strong></a> &nbsp;&nbsp;
-  <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">Offline demo</a> &nbsp;&nbsp;
-  <a href="docs/guide.md">Guide</a> &nbsp;&nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>Download ZIP</strong></a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">Try offline</a> &nbsp;
+  <a href="docs/guide.md">Guide</a> &nbsp;
   <a href="README.zh-CN.md" lang="zh-CN">中文</a>
 </p>
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/readme/ferry-en-small.png">
-  <img src="docs/readme/ferry-en.png" width="100%" alt="The opening of The last ferry, before and after. Phrases such as last ferry and slipped away stand out. A blue line marks the t that can drop out before ferry.">
+  <img src="docs/readme/ferry-en.png" width="100%" alt="Read in phrases, then try again a little faster. The last ferry of the evening slipped away from the pier with a bicycle, two passengers and a crate of oranges.">
 </picture>
 
-In the sentence above, *Phrases* keeps **slipped away** together. *Words* picks out **slipped**. *Word starts* highlights the first four letters in **slip**ped.
+Here, **slipped away** means *left quietly*. Read the two words together, then add *from the pier*. [Try a full paragraph](docs/guide.md#practice-reading-faster)
 
-To try it before installing, unzip the **offline demo** and open `index.html`. Choose **Compare styles** to read four short passages and rate each one for comfort. There’s no timer or quiz.
+Before installing the Chrome extension, unzip the **offline demo** and open `index.html`. Choose **Compare styles** to try plain text, bold phrases, whole words and word starts. There’s no timer or quiz.
 
 ## Install in Chrome
 
