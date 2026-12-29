@@ -57,16 +57,12 @@ dialog a { margin-top: 14px; display: block; width: fit-content; }
 .example-link { font-weight: 550; }
 @media(max-width: 1040px) {
   .wrap { --rail: 290px; --gutter: 28px; --start: 0px; --end: 36px; }
-}
-@media(max-width: 990px) {
   .identity span { display: none; }
 }
 @media(max-width: 780px) {
   .wrap { --end: 0px; }
   header > div { height: 70px; }
-  #platform { display: none; }
   nav.row { gap: 14px; }
-  #get { padding-inline: 11px; gap: 4px; min-height: 36px; }
   main { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 0 28px; }
   aside { position: relative; min-height: 60px; padding: 0; border: none; border-bottom: var(--hair); }
   .controls > .switch:first-child { width: max-content; gap: 14px; min-height: 60px; }
@@ -84,7 +80,6 @@ dialog a { margin-top: 14px; display: block; width: fit-content; }
 }
 @media(max-width: 390px) {
   nav.row { gap: 10px; }
-  #get svg { display: none; }
   .brand { font-size: 26px; }
   #github { margin-inline: 0; }
 }

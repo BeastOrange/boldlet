@@ -5,20 +5,31 @@ import octicons from "@primer/octicons";
 
 // Pin the published extension asset, independently of the development version.
 const download = "https://github.com/BeastOrange/boldlet/releases/download/v0.9.0/boldlet-0.9.0.zip";
+const edgeStore = "https://microsoftedge.microsoft.com/addons/detail/hkekhkdclfbgbngdoicajlmpdkjhdhhn";
+
+// Store links stay external. Only the local Chrome guide inherits display preferences.
+const edgeLink = (button = false) => `<a id="edge-store"${button ? ' class="btn primary"' : ""} href="${edgeStore}" target="_blank" rel="noopener noreferrer">
+    <span><span class="install-verb" data-zh="安装到 ">Get for </span>Edge</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+  </a>`;
+const installLinks = `<div class="install-links">
+  <a data-local class="btn" id="get" href="guide.html"><span><span class="install-verb" data-zh="安装到 ">Install in </span>Chrome</span></a>
+  ${edgeLink(true)}
+</div>`;
 
 const pages = {
   index: {
-    title: ["boldlet — English reading practice for Chrome", "boldlet 英文阅读插件 | 学词组，练习阅读速度"],
+    title: ["boldlet — English reading practice for Edge and Chrome", "boldlet 英文阅读插件 | 在 Edge 和 Chrome 中练习阅读速度"],
     description: [
-      "Learn English phrases and practice reading faster in Chrome. Read with and without bold text, try connected speech cues and explore the research behind the exercise.",
-      "用英文原文学词组，练习阅读速度。先借助加粗提示，再读原文。试用 boldlet 的词组、整词、词首加粗与连读提示，了解五篇阅读研究的发现和局限。"
+      "Learn English phrases and practice reading faster in Edge or Chrome. Read with and without bold text, try connected speech cues and explore the research behind the exercise.",
+      "在 Edge 或 Chrome 中用英文原文学词组，练习阅读速度。先借助加粗提示，再读原文。试用 boldlet 的词组、整词、词首加粗与连读提示，了解五篇阅读研究的发现和局限。"
     ],
   },
   guide: {
-    title: ["How to install and use boldlet in Chrome", "如何在 Chrome 安装和使用 boldlet 英文阅读插件"],
+    title: ["Install boldlet in Microsoft Edge or Chrome", "在 Microsoft Edge 或 Chrome 中安装 boldlet 英文阅读插件"],
     description: [
-      "Install the unpacked Chrome extension, choose a reading style, apply it with Option+R or Alt+R, and set the typeface and spacing in the reader.",
-      "下载并解压 boldlet，按照截图在 Chrome 中加载扩展，设置加粗和连读提示，用 Option+R 或 Alt+R 应用偏好，在阅读器中调整排版。"
+      "Install boldlet from Microsoft Edge Add-ons or load the unpacked extension in Chrome. Try phrase emphasis, shortcuts and reader settings.",
+      "从 Microsoft Edge 加载项商店安装 boldlet，或跟随截图在 Chrome 中加载解压后的扩展。了解词组加粗、快捷键和阅读器排版。"
     ],
   },
   compare: {
@@ -146,6 +157,13 @@ function guide(zh) {
     .replace('rel="noopener" hidden>', 'rel="noopener">')
     .replace('<span></span><svg',`<span>${zh?"下载安装包":"Get the ZIP"}</span><svg`)
     .replace('href="compare.html"></a>',`href="compare.html">${zh?"试读对比":"Compare styles"}</a>`)
+    .replace("</section>", "</section></div>")
+    .replace('<section class="copy" aria-labelledby="step">',`<div class="copy">
+      <section class="edge-setup" aria-labelledby="edge-store">
+        ${edgeLink()}
+        <p data-zh="在商店选「获取」，再选「添加扩展」。">In Microsoft Edge Add-ons, select Get, then Add extension.</p>
+      </section>
+      <section aria-labelledby="step">`)
     .replace('</main>',`<figure class="install-shot">
       <div class="bar" aria-hidden="true">
         <span class="lights"><i></i><i></i><i></i></span>
@@ -210,6 +228,8 @@ export function writePages(dest,base,story) {
         .replace('  <script src="display.js"></script>',"  <!-- site-head -->")
         .replace(/  <title>.*<\/title>\n/,"")
         .replace("<!-- site-head -->",head(base,page,zh))
+        .replace("<!-- install-links -->",installLinks)
+        .replace("<!-- edge-store -->",edgeLink())
         .replace("</head>",'  <link rel="stylesheet" href="routes.css">\n</head>')
         .replace(/data-zh="([^"]*)"([^>]*)>([^<]*)</g,(_,cn,attrs,en) =>
           `data-other="${zh ? en : cn}"${attrs}>${zh ? cn : en}<`)

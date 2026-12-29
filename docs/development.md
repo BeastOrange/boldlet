@@ -192,6 +192,6 @@ npm run site
 
 The second command rebuilds with the default base in a shell without an exported override. [Discovery checks](../tests/discovery.mjs) cover every HTML file with scripts off and on, reciprocal language links, resource paths, the sitemap, responsive screenshots and the checker’s first dictionary load. Set `BOLDLET_OUTPUT` to isolate screenshots and test profiles. These are local checks. They cannot verify an HTTP deployment or search indexing.
 
-Keep the verified extension ZIP address in `scripts/pages.mjs` and both READMEs in sync. Update all three together after verifying a new release asset. The source archive and the demo are separate from the extension.
+Keep the Edge Add-ons link in `scripts/pages.mjs`, both READMEs and both user guides in sync. Link directly to the published listing without `data-local` so display preferences stay on the site. For Chrome, pin the verified release ZIP in `scripts/pages.mjs` and both READMEs. The source archive and the demo are separate from the extension.
 
 The `gh-pages` branch holds only the generated site. Repository visibility and hosting are separate decisions. A branch alone does not create a hosted site.
