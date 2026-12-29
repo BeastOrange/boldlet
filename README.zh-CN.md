@@ -2,12 +2,12 @@
   <img src="docs/readme/wordmark.png" width="238" alt="boldlet">
 </h1>
 
-<p align="center">读原文，学英语，逐步加快阅读速度。</p>
+<p align="center"><strong>读原文，学英语，逐步加快阅读速度。</strong></p>
 
 <p align="center">
   <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>下载扩展</strong></a> &nbsp;
   <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">离线试读</a> &nbsp;
-  <a href="docs/guide.zh-CN.md">使用指南</a> &nbsp;
+  <a href="#练习背后的研究">研究依据</a> &nbsp;
   <a href="README.md" lang="en">English</a>
 </p>
 
@@ -16,11 +16,27 @@
   <img src="docs/readme/ferry-zh.png" width="100%" alt="先按词组读，再试着读快一点。The last ferry of the evening slipped away from the pier with a bicycle, two passengers and a crate of oranges.">
 </picture>
 
-**slipped away** 在这里意为「悄然驶离」。把这两个词一起读，再接上 *from the pier*。[试着读一整段](docs/guide.zh-CN.md#练习阅读速度)
+**先借助提示，再独立阅读。** boldlet 在英文网页上标出词组。第一遍，把 **slipped&nbsp;away** 合起来理解为「悄然驶离」。第二遍，关掉加粗，在读懂的前提下稍微加快速度。最后换一句英文，练习自己认出这个词组。
 
-安装 Chrome 扩展前，可以先解压「离线试读」包，打开 `index.html`。点「试读对比」体验四种排版，不计时、不答题。
+*A fishing boat slipped away into the morning mist.* [试着读一整段](docs/guide.zh-CN.md#练习阅读速度)
+
+## 练习背后的研究
+
+[LaBerge 与 Samuels（1974）](https://www.sciencedirect.com/science/article/pii/0010028574900152 "Toward a theory of automatic information processing in reading") 提出了**阅读自动化理论**。认词越熟练，读者就越能专注于整句话的意思。
+
+**为什么按词组读？** [Li 等（2022）](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.845590/full "Insights Into the Processing of Collocations During L2 English Reading: Evidence From Eye Movements") 记录了 38 名中文母语者阅读英文时的眼动。读者在 *black&nbsp;coffee* 这类常见搭配上的注视时间，比在 *bitter&nbsp;coffee* 这类较少见的组合上更短。
+
+**标记有什么用？** [Boers 等（2017）](https://onlinelibrary.wiley.com/doi/abs/10.1111/ijal.12141 "Typographic enhancement of multiword units in second language text") 发现，学习者事后更容易认出文中画过下划线的词组。boldlet 借鉴这一思路，用加粗提示哪些词可以一起读。
+
+**为什么重读？** [Chang 与 Millett（2013）](https://files.eric.ed.gov/fulltext/EJ1015754.pdf "Improving reading rates and comprehension through timed repeated reading") 分析了 26 名英语学习者的计时练习。13 周后，每篇默读五遍的学生比只读一遍的学生提速更多。学生自行选择是否参加重读组。
+
+**加粗词首能提速吗？** [Snell（2024）](https://pubmed.ncbi.nlm.nih.gov/38723450/ "No, Bionic Reading does not work") 对比了 100 段文字，发现词首加粗与普通排版的阅读时间没有显著差异。这些研究都没有直接测试 boldlet 或这套两遍练习。
+
+[查看实验方法、其他研究与证据局限](docs/research.zh-CN.md)
 
 ## 安装到 Chrome
+
+想先体验，可以解压「离线试读」包，打开 `index.html`。点「试读对比」体验四种排版，不计时、不答题。
 
 1. 把 `boldlet-0.7.0.zip` 解压到准备长期保留的文件夹。
 2. 打开 `chrome://extensions`，开启「开发者模式」，点击[「加载未打包的扩展程序」](extension/guide/install-zh-CN.png)，选择直接包含 `manifest.json` 的文件夹。克隆了仓库可以直接选 [`extension/`](extension/)。
@@ -42,7 +58,7 @@ boldlet 会查本机的美式英语发音词典，自动比对相邻单词的首
 
 支持桌面版 Chrome 112 及以上版本和兼容的 Chromium 浏览器。扩展在普通网页上跳过编辑区、代码和导航栏，不处理浏览器内置 PDF 查看器和内嵌框架中的文字。
 
-[阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [仿生阅读研究与加粗原理](docs/research.zh-CN.md) / [构建与测试](docs/development.md)
+[使用指南](docs/guide.zh-CN.md) / [阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [构建与测试](docs/development.md)
 
 ## 许可
 
