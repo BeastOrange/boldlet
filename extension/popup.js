@@ -29,6 +29,7 @@ function render(retracted = false, key) {
   pause.disabled = !manual && !options.enabled;
   pause.textContent = message(manual ? "restore" : paused ? "resume" : "pause");
   reader.disabled = !tabId;
+  byId("make-card").disabled = false;
   compare.querySelector("span").textContent = message(plain ? "bold" : "original");
   if (options.linking && !marks && !loading) {
     loading = BoldletSpeech.load().then(ready => {
@@ -174,5 +175,6 @@ pause.onclick = async () => {
   render();
 };
 reader.onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("reader.html?tab=" + tabId) });
+byId("make-card").onclick = () => chrome.tabs.create({url:chrome.runtime.getURL("card.html" + (tabId ? "?tab=" + tabId : ""))});
 byId("guide").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("guide.html") });
 init().catch(() => error("loadError"));

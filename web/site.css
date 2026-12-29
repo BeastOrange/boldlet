@@ -24,6 +24,14 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--rail)
 #category { border-left: .5px solid var(--line); padding-left: 18px; }
 .arrows { gap: 0; }
 .arrows button, #close { width: 40px; height: 40px; }
+.arrows #make-card { width: auto; margin-right: 10px; }
+.arrows #make-card svg { width: 18px; height: 18px; }
+@media(max-width: 550px) {
+  .arrows #make-card { width: 32px; margin-right: 2px; }
+  #make-card span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .folio > .row:first-child { gap: 10px; }
+  #category { padding-left: 10px; }
+}
 .arrows button:hover { color: var(--ink); }
 .arrows svg { width: 21px; height: 21px; }
 #story-title {

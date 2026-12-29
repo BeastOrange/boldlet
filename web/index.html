@@ -14,6 +14,9 @@
   <script defer src="core.js"></script>
   <script defer src="vendor/font-select.js"></script>
   <script defer src="type.js"></script>
+  <link rel="stylesheet" href="card.css">
+  <script defer src="card-layout.js"></script>
+  <script defer src="card.js"></script>
   <script defer src="recall.js"></script>
   <script defer src="site.js"></script>
 </head>
@@ -42,6 +45,7 @@
         <div class="folio between">
           <div class="row"><span id="number">01 / 03</span><span id="category">Fiction</span></div>
           <div class="arrows row">
+            <button type="button" id="make-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7.5 9.5h9m-9 5h5"/></svg><span data-zh="制作卡片">Make card</span></button>
             <button type="button" id="prev" aria-label="Previous passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
             <button type="button" id="next" aria-label="Next passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
           </div>

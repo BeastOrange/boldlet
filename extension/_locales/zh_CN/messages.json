@@ -44,6 +44,9 @@
   "strong": {
     "message": "较强"
   },
+  "card": {
+    "message": "制作卡片"
+  },
   "reader": {
     "message": "打开阅读器"
   },

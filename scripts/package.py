@@ -15,6 +15,7 @@ files = {
     "manifest.json", "LICENSE.txt",
     manifest["action"]["default_popup"],
     "compare.html", "compare.js", "compare.css", "trials.js",
+    "card.html", "card-page.js", "card.js", "card-png.js", "card-layout.js", "card.css",
     "popup.css",
     "popup.js",
     manifest["background"]["service_worker"], "commands.js", "passages.json", "guide.html", "guide.css", "guide.js",

@@ -953,3 +953,75 @@ test("compare four unseen passages without changing settings until an explicit c
     await tab.close();
   }
 });
+
+test("make a card from an ordinary web selection on request, never from a form", async () => {
+  const url = "https://reading.test/excerpt";
+  const tab = await browser.newPage();
+  const excerpt = "The rescue team sent support to a small town last night.";
+  await tab.route(url, route => route.fulfill({contentType:"text/html",
+    body:'<html lang=en><article><p>' + excerpt + '</p></article><div contenteditable="true">Do not send this</div></html>'}));
+  const local = () => controls.evaluate(() => chrome.storage.local.get(null));
+  try {
+    await save({mode:"starts",strength:"strong",linking:true,contrast:72});
+    await tab.goto(url);
+    await tab.locator("article [data-boldlet-sound]").first().waitFor({timeout:5000});
+    const before = await local();
+    await tab.bringToFront();
+    await tab.locator("article p").evaluate(p => getSelection().selectAllChildren(p));
+    const opened = browser.waitForEvent("page",{timeout:5000});
+    await controls.evaluate(() => chrome.action.openPopup());
+    const popup = await opened;
+    const next = browser.waitForEvent("page",{timeout:5000});
+    await popup.locator("#make-card:enabled").click({timeout:5000});
+    const card = await next;
+    card.setDefaultTimeout(5500);
+    await card.setViewportSize({width:1200,height:800});
+    await card.locator("[data-save]:enabled").waitFor();
+    assert.equal(await card.locator("textarea").inputValue(),excerpt);
+    assert.equal(await card.locator("[type=text]").inputValue(),"");
+    assert.match(card.url(),/\/card\.html\?tab=\d+$/);
+    assert.equal(await card.locator("canvas").evaluate(c => c.width),1440);
+    assert.ok(await card.locator("canvas").evaluate(c => {
+      const pixels = new Uint32Array(c.getContext("2d").getImageData(0,0,c.width,c.height).data.buffer);
+      return pixels.some(pixel => pixel === 0xffff840a);
+    }),"connected speech is blue");
+    await card.screenshot({path:output + "/card-tab-" + locale + ".png"});
+    const [image] = await Promise.all([card.waitForEvent("download"),card.locator("[data-save]").click()]);
+    assert.equal(image.suggestedFilename(),"boldlet-3x4.png");
+    const bytes = await readFile(await image.path());
+    assert.equal(bytes.readUInt32BE(16),1440);
+    assert.equal(bytes.readUInt32BE(20),await card.locator("canvas").evaluate(c => c.height));
+    await tab.locator("[contenteditable]").evaluate(el => { el.focus(); getSelection().selectAllChildren(el); });
+    await card.reload();
+    await card.locator("textarea").waitFor();
+    assert.equal(await card.locator("textarea").inputValue(),"");
+    assert.equal(await card.isDisabled("[data-save]"),true);
+    assert.deepEqual(await local(),before);
+    await card.close();
+  } finally {
+    await tab.close();
+    await controls.evaluate(() => chrome.storage.local.clear());
+  }
+});
+
+test("reader cards keep the sample sidebar and article intact when dismissed", async () => {
+  const view = await browser.newPage();
+  view.setDefaultTimeout(5000);
+  try {
+    await view.goto(origin + "/reader.html?sample");
+    await view.locator(".prose [data-boldlet-ink]").first().waitFor();
+    const selected = await view.locator(".prose p").nth(1).evaluate(p => {
+      getSelection().selectAllChildren(p);
+      return p.textContent;
+    });
+    await view.locator("#make-card").click();
+    await view.locator("[data-save]:enabled").waitFor();
+    assert.equal(await view.locator("textarea").inputValue(),selected);
+    assert.equal(await view.locator(".card-editor [type=text]").inputValue(),await view.locator("h1").innerText());
+    await view.keyboard.press("Escape");
+    await view.locator(".card-editor").waitFor({state:"detached"});
+    assert.ok(await view.locator("#controls").isVisible());
+    assert.equal(await view.locator(".prose p").nth(1).textContent(),selected);
+    assert.ok(await view.locator("#make-card").evaluate(el => document.activeElement === el));
+  } finally { await view.close(); }
+});

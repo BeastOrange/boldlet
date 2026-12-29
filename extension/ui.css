@@ -5,15 +5,13 @@
   font-display: swap;
   src: url("./vendor/newsreader.woff2") format("woff2");
 }
-:root {
+:root, .card-palette {
   --night-paper: #16161d;
   --paper: var(--white);
   --ink: var(--gray-12);
   --reading-mid: var(--night-7);
   --reading-limit: var(--gray-11);
   --mark-limit: var(--night-1);
-  --bl-low: 100%;
-  --bl-high: 60%;
   --reading-start: color-mix(in srgb, var(--ink), var(--reading-mid) var(--bl-low));
   --reading-ink: color-mix(in srgb, var(--reading-start), var(--reading-limit) var(--bl-high));
   --emphasis-ink: color-mix(in srgb, var(--ink), var(--mark-limit) var(--bl-low));
@@ -28,6 +26,10 @@
   --selected: var(--ink);
   --inverse: var(--paper);
   color-scheme: light;
+}
+:root {
+  --bl-low: 100%;
+  --bl-high: 60%;
   --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --book: Newsreader, Georgia, serif;
   --hair: .5px solid var(--line);
@@ -37,7 +39,7 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
-:root[data-paper=cream] {
+:root[data-paper=cream], .card-palette[data-paper=cream] {
   --paper: var(--amber-2);
   --ink: var(--sand-12);
   --muted: var(--sand-11);
@@ -47,7 +49,7 @@
   --off: var(--sand-9);
   --subtle: var(--amber-1);
 }
-:root[data-paper=night] {
+:root[data-paper=night], .card-palette[data-paper=night] {
   color-scheme: dark;
   --paper: var(--night-paper);
   --ink: var(--night-12);
@@ -140,7 +142,7 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 .prose:has([data-boldlet-ink]), .sample #example:has([data-boldlet-ink]) { color: var(--reading-ink); }
 .prose h2, [data-boldlet-ink] { color: var(--emphasis-ink); }
 @media (prefers-contrast: more) {
-  :root { --reading-ink: var(--ink); }
+  :root, .card-palette { --reading-ink: var(--ink); }
 }
 .scale output { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
 .scale input[type=range] { appearance: none; display: block; width: 100%; height: 30px; background: transparent; }

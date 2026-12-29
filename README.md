@@ -54,6 +54,12 @@ Turn on **Connected speech** and hover over the blue line in *last ferry*. In qu
 
 boldlet checks adjacent words against a local US English pronunciation dictionary. The marks suggest possible readings. [See how the cues work](docs/research.md#connected-speech).
 
+## Save a passage as an image
+
+**Available in [the 0.9.0 source](extension/).** The 0.8.0 download predates reading cards.
+
+Select a few lines, open boldlet and choose [**Make card**](docs/guide.md#make-a-reading-card). Edit the quote and source, then choose a square, portrait or story frame. Keep the words plain, emphasize a phrase or mark connected speech. The wordmark is optional. Save or copy the PNG when the preview looks right.
+
 ## Privacy and compatibility
 
 boldlet processes English text on your device. It saves preferences and paused sites locally. No account, analytics or remote AI service is involved.

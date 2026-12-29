@@ -144,8 +144,9 @@ The content script reads `vendor/sounds.json` directly with credentials omitted 
 
 - `npm run vendor` copies the project license and regenerates the local tagger, pronunciation index, spelling patterns, article extractor, typeface picker, font, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
 - `npm run icons` typesets the wordmark in the bundled Newsreader font. The small square toolbar icons use the full seven letters.
-- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The stories have precomputed emphasis and speech ranges. Only the separate connected speech checker loads the full pronunciation index, after a request to mark a sentence. It works offline.
+- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The stories have precomputed emphasis and speech ranges. The connected speech checker and card editor share the same local pronunciation index. They load it only when the reader asks for speech cues. The card editor analyzes custom text locally, even from a file URL.
 - `npm run test:site` rebuilds the site and checks a simulated HTTPS deployment under a subdirectory. To check direct disk access as well, run `SITE_URL="file://$PWD/dist/site/index.html" npm run test:site` in a path without spaces.
+- `node tests/cards.mjs` checks the built editor on disk and a simulated HTTPS origin. It exports all three PNG sizes and checks typography, optional speech cues, local preferences and the absence of requests containing the passage.
 - For an ordinary HTTP test page, start `python3 -m http.server 8080 --bind 127.0.0.1` from the repository root and open [the comparison fixture](http://127.0.0.1:8080/demo/). The first passage is deliberately excluded from formatting.
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
 

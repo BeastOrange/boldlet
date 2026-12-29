@@ -1,6 +1,6 @@
 {
   "name": "boldlet",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "English reading in Chromium with adjustable phrase, word and word-start emphasis.",
@@ -18,7 +18,7 @@
     "site": "node scripts/site.mjs",
     "capture:guide": "node scripts/capture.mjs",
     "capture:docs": "node scripts/capture-docs.mjs",
-    "test:site": "npm run site && node tests/site.mjs && node tests/discovery.mjs"
+    "test:site": "npm run site && node tests/site.mjs && node tests/discovery.mjs && node tests/cards.mjs"
   },
   "devDependencies": {
     "@base-ui/react": "1.10.0",

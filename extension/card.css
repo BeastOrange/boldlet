@@ -1,0 +1,93 @@
+.card-page { min-height: 100svh; display: grid; place-items: center; padding: 4vw; background: var(--subtle); }
+.card-editor {
+  width: min(990px, 94vw); max-width: none; padding: 0; margin: auto;
+  font: 14px/1.45 var(--ui); color: var(--ink); background: var(--paper);
+  border: var(--hair); border-radius: 12px; overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.card-editor { max-height: 94svh; }
+dialog.card-editor::backdrop { background: var(--night-1); opacity: .42; }
+body:has(dialog.card-editor[open]) { overflow: hidden; }
+.card-head { padding: 12px 20px 12px 26px; border-bottom: var(--hair); }
+.card-head h2 { font: 600 16px/1.4 var(--ui); letter-spacing: normal; }
+.card-head h2:focus { outline: none; }
+.card-head button { height: 34px; width: 34px; border-radius: 6px; }
+.card-head button:hover { background: var(--subtle); color: var(--ink); }
+.card-grid { display: grid; grid-template-columns: minmax(0,1fr) 360px; }
+.card-composition {
+  display: grid; grid-template-rows: 1fr auto; gap: 18px;
+  padding: 28px 28px 20px; min-width: 0; background: var(--subtle);
+}
+.card-sheet { position: relative; display: grid; place-items: center; min-width: 0; }
+.card-sheet canvas {
+  position: absolute; inset: 0; margin: auto; display: block;
+  width: auto; height: auto; max-width: 100%; max-height: 100%;
+  outline: .5px solid var(--line);
+}
+.card-ratios { justify-self: center; display: flex; align-items: center; gap: 4px; }
+.card-ratios label { position: relative; }
+.card-ratios input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.card-ratios span {
+  color: var(--muted); display: flex; justify-content: center; align-items: center;
+  gap: 8px; font-size: 14px; font-weight: 500; min-width: 80px; height: 34px;
+  border: .5px solid transparent; border-radius: 7px; font-variant-numeric: tabular-nums;
+}
+.card-ratios i { display: block; height: 16px; aspect-ratio: 1; border: .5px solid currentColor; border-radius: 2px; }
+.card-ratios [value="3:4"] + span i { aspect-ratio: 3 / 4; }
+.card-ratios [value="9:16"] + span i { aspect-ratio: 9 / 16; }
+.card-ratios input:hover + span { color: var(--ink); }
+.card-ratios input:checked + span { border-color: var(--edge); color: var(--ink); background: var(--paper); }
+.card-ratios input:focus-visible + span { outline: 2px solid var(--accent); }
+.card-emphasis { display: grid; gap: 8px; border-top: var(--hair); padding-top: 12px; }
+.card-emphasis .segment:has(:disabled) { opacity: .55; }
+.card-sheet [role=status] { color: var(--muted); max-width: 32ch; text-align: center; }
+.card-options {
+  min-width: 0; display: flex; flex-direction: column; gap: 13px;
+  padding: 18px 24px 20px; border-left: var(--hair); font-weight: 500;
+}
+.card-options .segment { font-size: 14px; }
+.card-options .segment span { min-height: 33px; }
+.card-options .card-field { display: grid; gap: 6px; }
+.card-field small { font-size: 12px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.card-field textarea, .card-field input {
+  font: 400 14px/1.5 var(--ui); color: var(--ink); background: var(--paper);
+  width: 100%; min-width: 0; padding: 8px 11px; border: .5px solid var(--edge); border-radius: 7px; cursor: text;
+}
+.card-field textarea { min-height: 78px; max-height: 32svh; resize: vertical; }
+.card-field textarea[aria-invalid=true] { border-color: var(--danger); }
+.card-field input::placeholder, .card-field textarea::placeholder { color: var(--muted); }
+.card-paper { display: flex; gap: 12px; }
+.card-paper input {
+  appearance: none; border: .5px solid var(--swatch-edge);
+  width: 28px; height: 28px; border-radius: 50%; background: var(--white);
+}
+.card-paper input[value=cream] { background: var(--amber-2); }
+.card-paper input[value=night] { background: var(--night-paper); }
+.card-paper input:checked { outline: .5px solid var(--ink); outline-offset: 3px; }
+.card-paper input:focus-visible { outline: 2px solid var(--accent); }
+.card-options .switch { min-height: 28px; }
+.card-actions { margin-top: auto; border-top: var(--hair); padding-top: 16px; gap: 8px; }
+.card-actions .btn { flex: 1; padding: 0 10px; }
+.card-actions [data-share] { flex: none; }
+.card-options [role=status]:empty { display: none; }
+.card-options [role=status] { color: var(--muted); font-size: 12px; }
+@media(min-width: 761px) {
+  .card-grid { min-height: min(71svh, 670px); }
+  .card-composition { align-self: start; position: sticky; top: 0; height: min(100%, 82svh, 760px); }
+  .card-sheet { min-height: min(360px, 65svh); }
+}
+@media(max-width: 760px) {
+  .card-page { padding: 0; }
+  .card-editor { width: 100%; border: 0; border-radius: 0; }
+  dialog.card-editor { max-height: 100svh; height: 100svh; }
+  .card-head { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 8px 12px 8px 18px; }
+  .card-grid { grid-template-columns: 1fr; }
+  .card-composition { padding: 16px 16px 12px; gap: 12px; }
+  .card-sheet { height: min(46svh, 450px); }
+  .card-composition:has([value="1:1"]:checked) .card-sheet { height: min(46svh, 88vw, 450px); }
+  .card-options { padding: 18px; border-left: 0; border-top: var(--hair); gap: 13px; }
+  .card-field textarea { min-height: 78px; }
+}
+@media(forced-colors: active) {
+  .card-paper input { appearance: auto; }
+}

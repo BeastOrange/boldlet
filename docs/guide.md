@@ -41,6 +41,14 @@ Try selecting **slipped away** in the first paragraph. Click **Hide in article**
 
 For pronunciation practice, turn on **Connected speech**. Hover over a blue line for a cue. You can leave just the lines on in the reader. Copying preserves the original text. The lines follow the system’s reduced motion setting.
 
+## Make a reading card
+
+Select a passage on a web page and choose **Make card** in the popup. In the reader or demo, use **Make card** above the article. If nothing is selected, the reader starts with the first paragraph. You can replace the text and add a source.
+
+Choose a square (1:1), portrait (3:4) or story (9:16). **Bold text** and **Underline connected speech** work independently. Adjust the emphasis, paper and wordmark without changing your reading preferences. The card contains only the text and styling you see in its preview.
+
+Save the PNG, copy it, or choose a destination in the system share sheet when available. If a passage doesn't fit, shorten it or try a taller frame. boldlet doesn't keep your draft after you close the editor.
+
 ## When to apply your settings
 
 - **Only this page** — With Auto-apply off or a site paused, press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows. **Restore original** or a reload ends this temporary change. Reassign a conflicting shortcut at `chrome://extensions/shortcuts`.

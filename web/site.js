@@ -60,6 +60,7 @@ function localize(chinese) {
   recall?.localize();
   Boldlet.relabel($(".prose"), zh);
   category();
+  $("#make-card").title = zh ? "制作卡片" : "Make card";
   for (const key of ["prev", "next", "close"]) $("#" + key).setAttribute("aria-label", copy(key));
   $("aside").setAttribute("aria-label", copy("panel"));
   panel = BoldletType.controls($(".controls"), {
@@ -96,4 +97,8 @@ $("[data-modal=why]").onclick = event => {
   $("dialog").showModal();
 };
 $("#close").onclick = () => $("dialog").close();
-BoldletUI.ready.then(() => BoldletUI.mount(localize));
+BoldletUI.ready.then(() => {
+  BoldletUI.mount(localize);
+  const open = BoldletCards.bind($("#make-card"),$(".prose"),() => panel.get(),() => samples[current].title);
+  if (location.hash === "#card") open();
+});

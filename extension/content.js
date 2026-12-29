@@ -74,6 +74,20 @@
       refresh().then(() => respond({manual}), () => respond({error:"settings"}));
       return true;
     }
+    if (message.type === "boldlet:excerpt") {
+      // The card tab asks once after a click, never on selectionchange.
+      const selection = getSelection();
+      const editable = node => (node?.nodeType === Node.ELEMENT_NODE ? node : node?.parentElement)
+        ?.closest("input,textarea,[contenteditable],[role=textbox]");
+      if (!selection || selection.isCollapsed || editable(document.activeElement) ||
+          editable(selection.anchorNode) || editable(selection.focusNode)) {
+        respond({text:""});
+        return;
+      }
+      const text = selection.toString().trim();
+      respond(text.length > 4096 ? {tooLong:true} : {text});
+      return;
+    }
     if (message.type === "boldlet:extract") {
       extractBoldletArticle().then(respond, () => respond({ error: "empty" }));
       return true;
