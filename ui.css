@@ -100,20 +100,41 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 .switch input:checked { background: var(--selected); }
 .switch input:checked::after { background: var(--inverse); transform: translateX(14px); }
 .segment {
+  --gap: 2px;
   display: flex;
   min-width: 0;
-  gap: 2px;
+  gap: var(--gap);
   padding: 2px;
   border-radius: 8px;
   border: var(--hair);
   background: var(--paper);
 }
-.segment label { flex: 1; position: relative; }
+.segment label { flex: 1; min-width: 0; position: relative; }
 .segment input { position: absolute; width: 100%; height: 100%; inset: 0; opacity: 0; }
 .segment span { display: grid; place-items: center; min-height: 31px; border-radius: 5px; color: var(--muted); font-weight: 500; border: .5px solid transparent; }
 .segment input:hover + span { color: var(--ink); }
 .segment input:checked + span { color: var(--ink); font-weight: 600; border-color: var(--swatch-edge); }
 .segment input:focus-visible + span { outline: 2px solid var(--blue-8); }
+/* Use the first radio's actual box as the track unit, even inside a fieldset.
+   The frame only exists after a choice is checked, so opening prefs never slides. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .segment { isolation: isolate; }
+  .segment input:checked + span { border-color: transparent; }
+  .segment span { transition: color 180ms ease-out; }
+  .segment:has(:checked) label:first-child::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    border: .5px solid var(--swatch-edge);
+    border-radius: 5px;
+    transform: translateX(calc(var(--index, 0) * (100% + var(--gap))));
+    transition: transform 240ms ease-out;
+  }
+  .segment:has(label:nth-child(2) :checked) { --index: 1; }
+  .segment:has(label:nth-child(3) :checked) { --index: 2; }
+}
 /* Two tones only in boldlet's own text. Keep ordinary words dark enough
    for continuous reading and preserve the font's natural advances. */
 .prose:has([data-boldlet-ink]), .sample #example:has([data-boldlet-ink]) { color: var(--reading-ink); }

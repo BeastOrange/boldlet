@@ -1,0 +1,34 @@
+body { min-height: 100svh; display: flex; flex-direction: column; }
+header, footer { margin-inline: auto; width: min(90%, 1120px); min-height: 78px; }
+header { border-block-end: var(--hair); }
+header .brand { font-size: 26px; }
+footer { border-block-start: var(--hair); color: var(--muted); padding-block: 12px; }
+footer a { display: flex; min-height: 38px; align-items: center; text-decoration: none; }
+nav.row, footer .row { gap: 22px; }
+main { width: min(88%, 700px); margin: clamp(38px, 7vh, 88px) auto; flex: 1; }
+h1 { font: 500 clamp(36px,5vw,52px)/1.1 var(--book); letter-spacing: -.04em; text-wrap: balance; }
+h1:lang(zh) { font: 600 clamp(30px,4vw,40px)/1.16 var(--ui); letter-spacing: -.02em; }
+h2, p, dd, .forward { font-size: 16px; line-height: 1.7; }
+h2, .forward { font-weight: 550; }
+p, .forward { margin-top: 12px; }
+p, dd { color: var(--muted); text-wrap: pretty; }
+.forward { display: inline-block; text-underline-offset: .22em; }
+section { border-block-start: var(--hair); margin-top: 32px; padding-block-start: 26px; }
+#practice { padding-top: 0; border: none; margin-top: 24px; }
+textarea, #reading { display: block; width: 100%; background: var(--paper); color: var(--ink); font: 400 26px/1.45 var(--book); overflow-wrap: anywhere; }
+textarea { margin: 8px 0 12px; resize: vertical; border: .5px solid var(--swatch-edge); border-radius: 7px; padding: 16px 18px; }
+#reading { white-space: pre-wrap; margin-top: 0; }
+#feedback { font-size: 14px; }
+#feedback:empty { margin: 0; }
+#tips, .pairs { display: grid; grid-template-columns: minmax(200px, 1fr) 2.3fr; align-items: baseline; gap: 16px 24px; margin-block: 20px 26px; }
+dt { font: 500 26px/1.3 var(--book); overflow-wrap: anywhere; }
+dd { margin: 0; }
+.note { font-size: 14px; }
+@media(max-width:660px) {
+  header.between { position: relative; min-height: 110px; align-items: flex-start; padding-top: 14px; }
+  .display-tools { position: absolute; top: 64px; inset-inline: 0; justify-content: space-between; }
+  footer.between, footer .row { flex-wrap: wrap; gap: 0 14px; }
+  #tips, .pairs { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  dd + dt { margin-top: 12px; }
+  header .brand, textarea, #reading, dt { font-size: 23px; }
+}

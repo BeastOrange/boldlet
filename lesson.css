@@ -1,0 +1,200 @@
+/* The specimen and the note follow the same columns as the article and its controls. */
+.lesson {
+  --indent: max(var(--start), (100% - 720px + var(--start) - var(--end)) / 2);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--rail);
+  row-gap: 6px;
+  align-items: start;
+  padding-block: clamp(26px,4vh,44px) clamp(18px,3vh,30px);
+  border-bottom: var(--hair);
+}
+.lesson-copy {
+  grid-column: 2;
+  padding-inline-start: var(--gutter);
+}
+/* A similar-width fallback keeps the title on one line while Newsreader loads. */
+#lesson-title { font: 550 23px/1.25 Newsreader, "Times New Roman", serif; letter-spacing: -.02em; }
+#lesson-title:lang(zh) { font-family: var(--ui); }
+.lesson-notes { margin-top: 8px; display: grid; color: var(--muted); line-height: 1.6; text-wrap: balance; }
+.lesson-notes p { grid-area: 1/1; }
+.lesson-demo {
+  container-type: inline-size;
+  grid-area: 1 / 1;
+  align-self: center;
+  margin-inline: var(--indent) var(--end);
+  min-width: 0;
+}
+.lesson-line {
+  white-space: nowrap;
+  font: 400 min(7.65cqw,58px)/1.25 var(--book);
+  letter-spacing: -.032em;
+  padding-block: 4px;
+}
+/* Both contexts reserve their own space. The phrase never moves or changes width. */
+.context { display: inline-grid; }
+.context:first-child { text-align: right; }
+.context > span { grid-area: 1 / 1; }
+.lesson-line strong { font-weight: inherit; position: relative; }
+.ink {
+  position: absolute;
+  inset-inline-start: 0;
+  pointer-events: none;
+  user-select: none;
+  color: var(--emphasis-ink);
+  -webkit-text-stroke: .028em currentColor;
+  clip-path: inset(-.1em 101% -.1em -.05em);
+}
+.ink::before { content: attr(data-text); }
+[data-step="0"] .lesson-line { color: var(--reading-ink); }
+[data-step="0"] .ink { clip-path: inset(-.1em -.05em); }
+.lesson:not([data-step="2"]) .context > :last-child,
+[data-step="2"] .context > :first-child,
+[data-step="0"] .lesson-notes p:not(:nth-child(1)),
+[data-step="1"] .lesson-notes p:not(:nth-child(2)),
+[data-step="2"] .lesson-notes p:not(:nth-child(3)) {
+  --fade: 90ms ease-out;
+  opacity: 0;
+  visibility: hidden;
+}
+
+#lesson-steps {
+  grid-area: 2 / 1;
+  margin-inline-start: var(--indent);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  column-gap: clamp(12px,2vw,30px);
+}
+#lesson-steps button { min-height: 44px; min-width: 44px; color: var(--muted); position: relative; }
+#lesson-steps button:hover, #lesson-steps button[aria-pressed=true] { color: var(--ink); }
+#lesson-steps button[aria-pressed=true]::before,
+#lesson-steps button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  height: .5px;
+  background: currentColor;
+  transform-origin: left;
+}
+#lesson-steps button[aria-pressed=true]::before { background: var(--line); }
+.playback { margin-inline: -9px -12px; }
+.playback > span { display: none; }
+.playback[data-action=play] .play, .playback[data-action=pause] .pause, .playback[data-action=replay] .replay { display: block; }
+.playback > span > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.playback svg { width: 18px; height: 18px; stroke-width: 2; }
+.playback .play svg { fill: currentColor; }
+.playback .pause svg { stroke-width: 3; }
+#research {
+  grid-area: 2 / 1 / 3 / -1;
+  scroll-margin-top: 14px;
+}
+#research summary {
+  width: fit-content;
+  margin-inline-start: calc(100% - var(--rail) + var(--gutter));
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 550;
+  min-height: 44px;
+}
+#research summary::-webkit-details-marker { display: none; }
+#research summary:hover, .studies a:hover { color: var(--accent); }
+#research summary svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+#research summary svg:last-child { width: 15px; height: 15px; }
+#research[open] summary svg:last-child { transform: rotate(180deg); }
+.paper-count { color: var(--muted); font-weight: 400; }
+.studies { padding-inline-start: var(--start); padding-top: 18px; }
+.studies ul { margin: 0; padding: 0; list-style: none; }
+.studies li {
+  border-top: var(--hair);
+  display: grid;
+  grid-template-columns: 18% 1fr calc(var(--rail) - var(--gutter));
+  align-items: baseline;
+  column-gap: 28px;
+  padding-block: 10px;
+}
+.studies h3 { font: inherit; font-weight: 600; }
+.studies p { line-height: 1.65; text-wrap: pretty; }
+.studies > p { margin-block: 12px 6px; color: var(--muted); }
+.studies a {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  text-decoration: none;
+}
+.studies a span { text-decoration: underline; text-decoration-color: var(--swatch-edge); }
+.studies a::after { content: "↗"; font-size: 1em; }
+.lesson noscript {
+  grid-area: 2 / 1;
+  order: 1;
+  margin-inline: var(--indent) var(--end);
+  color: var(--muted);
+  line-height: 1.55;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .lesson-line, #lesson-steps button { transition: color 250ms ease-out; }
+  .ink { transition: clip-path 250ms ease-out; }
+  [data-step="0"] .ink { animation: mark-phrase 360ms ease-out; }
+  @keyframes mark-phrase { from { clip-path: inset(-.1em 101% -.1em -.05em); } }
+  /* Let the old words clear before the new ones appear in the same space. */
+  .context > span, .lesson-notes p {
+    --fade: 160ms ease-out 90ms;
+    transition: opacity var(--fade), transform var(--fade), visibility var(--fade);
+  }
+  .lesson:not([data-step="2"]) .context > :last-child, [data-step="2"] .context > :first-child {
+    transform: translateY(.1em);
+  }
+  /* This progress line is also the clock. Pause and resume keep the same position. */
+  #lesson-steps[data-timed] button[aria-pressed=true]::after {
+    animation: read-pass 4.2s linear paused both;
+  }
+  #lesson-steps button[aria-pressed=true]:nth-child(3)::after { animation-duration: 3.4s; }
+  #lesson-steps .playback[data-action=pause] ~ button[aria-pressed=true]::after { animation-play-state: running; }
+  @keyframes read-pass { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  #research summary svg:last-child { transition: transform 250ms ease-out; }
+  #research[open] .studies { animation: notes-in 250ms ease-out; }
+  @keyframes notes-in { from { opacity: 0; transform: translateY(-5px); } }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    #research::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 250ms ease-out, content-visibility 250ms allow-discrete;
+    }
+    #research[open]::details-content { block-size: auto; }
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  /* Cancel transitions already in flight when the OS setting changes. */
+  .lesson *, #research::details-content { transition-property: none; }
+}
+@media (forced-colors: active) {
+  [data-step="0"] .lesson-line strong { text-decoration: underline; }
+  #lesson-steps button[aria-pressed=true] { text-decoration: underline; }
+}
+@media (max-width: 960px) {
+  .studies li { grid-template-columns: 1fr auto; column-gap: 12px; padding-block: 4px 16px; align-items: center; }
+  .studies p { grid-area: 2 / 1 / 3 / -1; }
+  .studies a { grid-area: 1 / 2; }
+}
+@media (max-width: 780px) {
+  .lesson { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 25px 12px; }
+  .lesson-copy { display: contents; }
+  .lesson-demo { align-self: stretch; margin-block-start: 14px; }
+  html[data-paper] .lesson:has(#lesson-steps[hidden]) .lesson-demo { margin-bottom: 44px; }
+  .lesson-line { font-size: min(7.65cqw,44px); }
+  .lesson-notes { order: 1; margin: 6px 0 0; }
+  #research { order: 2; }
+  #research summary { margin-inline-start: 0; }
+  .studies { padding-top: 6px; }
+}
+@media (max-width: 430px) {
+  .studies li { display: block; padding-block: 16px 0; }
+  .studies p { margin-top: 4px; }
+  .studies a { max-width: 100%; }
+}

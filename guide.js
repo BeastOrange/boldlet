@@ -81,7 +81,7 @@ function paragraph(pair) {
 
 function render() {
   if (viewer.open) viewer.close();
-  document.title = local(["Getting started", "使用指南"]) + " | boldlet";
+  if (installed) document.title = local(["Getting started", "使用指南"]) + " | boldlet";
   const home = installed ? "reader.html?sample" : BoldletUI.localLink("./index.html#appearance");
   $(".brand").href = home;
   const index = Math.max(0,steps.findIndex(s => "#" + s.id === location.hash));

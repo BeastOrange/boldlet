@@ -7,8 +7,9 @@ main { width: min(88%, 670px); margin: clamp(28px, 6vh, 84px) auto 10vh; }
 .progress { min-height: 36px; white-space: pre; }
 #previous { width: 36px; height: 36px; }
 #previous svg { width: 20px; height: 20px; }
-h1 { font: 500 clamp(36px,5vw,50px)/1.12 var(--book); letter-spacing: -.035em; text-wrap: balance; margin-block: 14px 30px; outline: none !important; }
-h1:lang(zh) { font-family: var(--ui); font-weight: 600; letter-spacing: -.02em; }
+#step { font: inherit; }
+#trial-title { font: 500 clamp(36px,5vw,50px)/1.12 var(--book); letter-spacing: -.035em; text-wrap: balance; margin-block: 14px 30px; outline: none !important; }
+#trial-title:lang(zh) { font-family: var(--ui); font-weight: 600; letter-spacing: -.02em; }
 .prose { max-width: 55ch; }
 #content > .btn { margin-top: 32px; }
 .comfort { border-top: var(--hair); margin-top: 36px; padding-top: 20px; display: flex; gap: 12px; justify-content: space-between; align-items: center; }

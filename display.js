@@ -2,6 +2,7 @@
 globalThis.BoldletUI = (() => {
   const root = document.documentElement;
   const installed = location.protocol === "chrome-extension:";
+  const site = installed ? null : globalThis.BoldletSite;
   const system = matchMedia("(prefers-color-scheme: dark)");
   const quiet = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const browserLanguage = installed ? chrome.i18n.getUILanguage() : navigator.language;
@@ -78,6 +79,7 @@ globalThis.BoldletUI = (() => {
   function localLink(href) {
     if (installed) return href;
     const url = new URL(href, location.href);
+    if (site) return site.link(url, state, contrast);
     url.searchParams.set("lang", state.language);
     url.searchParams.set("theme", state.theme);
     url.searchParams.set("light", state.light);
@@ -131,6 +133,7 @@ globalThis.BoldletUI = (() => {
       button.setAttribute("aria-label", label);
     }
     onLanguage(zh);
+    site?.translate(zh);
   }
 
   function update(next, save = false) {
@@ -173,7 +176,7 @@ globalThis.BoldletUI = (() => {
       try { saved = JSON.parse(localStorage.getItem(key)); } catch { /* Local files can deny storage. */ }
       paintContrast(params.get("contrast") ? Number(params.get("contrast")) : saved?.contrast);
       state = validate({
-        language: params.get("lang") ?? saved?.language,
+        language: params.get("lang") ?? site?.language ?? saved?.language,
         theme: params.get("theme") ?? saved?.theme,
         light: params.get("light") ?? saved?.light,
       });
@@ -182,7 +185,8 @@ globalThis.BoldletUI = (() => {
         let prefs;
         try { prefs = JSON.parse(event.newValue); } catch { return; }
         paintContrast(prefs?.contrast);
-        update(prefs);
+        // A tab opened at a particular locale URL keeps its language.
+        update(site ? {...prefs, language:state.language} : prefs);
       });
     }
     localize();

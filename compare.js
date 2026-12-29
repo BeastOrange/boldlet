@@ -48,8 +48,8 @@
     const story = stories[index];
     const mode = modes[index];
     $("#step").textContent = t("Compare styles", "试读对比") + "  " + String(index + 1).padStart(2, "0") + " / 04";
-    $("h1").lang = "en";
-    $("h1").textContent = story.title;
+    $("#trial-title").lang = "en";
+    $("#trial-title").textContent = story.title;
     const prose = el("article", "", "prose");
     prose.lang = "en";
     story.paragraphs.forEach((_, i) => prose.append(paragraph(story, i, mode)));
@@ -92,7 +92,7 @@
 
   function finish() {
     $("#step").textContent = t("Compare styles", "试读对比");
-    $("h1").textContent = t("Reading comfort", "阅读感受");
+    $("#trial-title").textContent = t("Reading comfort", "阅读感受");
     const list = el("div", "", "results");
     modes.forEach((mode, i) => {
       const row = el("section");
@@ -122,16 +122,16 @@
   }
 
   function render(advance = false) {
-    document.title = t("Compare reading styles", "试读对比") + " | boldlet";
+    if (installed) document.title = t("Compare reading styles", "试读对比") + " | boldlet";
     $("#back").textContent = installed ? t("Back to guide", "返回指南") : t("Back to demo", "返回展示页");
     $("#previous").hidden = index === 0 || Boolean(applied);
     $("#previous").title = t("Previous passage", "上一篇");
     $("#previous").setAttribute("aria-label", $("#previous").title);
-    $("h1").lang = document.documentElement.lang;
+    $("#trial-title").lang = document.documentElement.lang;
     content.replaceChildren();
     if (applied) {
       $("#step").textContent = t("Preferences saved", "偏好已保存");
-      $("h1").textContent = t(...names[applied]);
+      $("#trial-title").textContent = t(...names[applied]);
       content.append(el("p", t("Applied to web pages and new reader tabs. Paused sites are unchanged.",
         "已用于网页和新打开的阅读器，暂停过的网站保持原设置。")));
       const link = el("a", t("Try a sample", "试读示例文章"), "btn primary");
@@ -140,7 +140,7 @@
     } else if (index === stories.length) finish();
     else read();
     if (advance) {
-      $("h1").focus({ preventScroll: true });
+      $("#trial-title").focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }
@@ -152,6 +152,6 @@
   }
   BoldletUI.mount(() => render());
 })().catch(() => {
-  document.querySelector("h1").textContent = document.documentElement.lang === "zh-CN"
+  document.querySelector("#trial-title").textContent = document.documentElement.lang === "zh-CN"
     ? "试读加载失败，请刷新页面。" : "Reload to try again.";
 });

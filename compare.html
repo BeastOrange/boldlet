@@ -3,33 +3,86 @@
 <head>
   <meta charset="utf-8">
   <script src="contrast.js"></script>
+  <title data-other="英文加粗试读对比 | 原文、词组、整词与词首 | boldlet">Compare English reading styles and word emphasis | boldlet</title>
+  <meta name="description" content="Read four short English passages and rate each layout for comfort. Compare the original with bold phrases, whole words and word starts. No timer or quiz." data-other="试读四篇英文短文，只选阅读感受，不计时也不出题。把原文、词组、整词和词首加粗放在一起比较，找出舒服的英文阅读方式。">
+  <link rel="canonical" href="https://beastorange.github.io/boldlet/compare.html" data-other="https://beastorange.github.io/boldlet/compare-zh.html">
+  <link rel="alternate" hreflang="en" href="https://beastorange.github.io/boldlet/compare.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beastorange.github.io/boldlet/compare-zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://beastorange.github.io/boldlet/compare.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="boldlet">
+  <meta property="og:locale" content="en_US" data-other="zh_CN">
+  <meta property="og:locale:alternate" content="zh_CN" data-other="en_US">
+  <meta property="og:title" content="Compare English reading styles and word emphasis | boldlet" data-other="英文加粗试读对比 | 原文、词组、整词与词首 | boldlet">
+  <meta property="og:description" content="Read four short English passages and rate each layout for comfort. Compare the original with bold phrases, whole words and word starts. No timer or quiz." data-other="试读四篇英文短文，只选阅读感受，不计时也不出题。把原文、词组、整词和词首加粗放在一起比较，找出舒服的英文阅读方式。">
+  <meta property="og:url" content="https://beastorange.github.io/boldlet/compare.html" data-other="https://beastorange.github.io/boldlet/compare-zh.html">
+  <meta property="og:image" content="https://beastorange.github.io/boldlet/share-compare-en.png" data-other="https://beastorange.github.io/boldlet/share-compare-zh.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="The last ferry slipped away. Compare plain text, bold phrases, whole words and word starts." data-other="The last ferry slipped away. 同一句话的原文、词组、整词与词首加粗对照。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <script src="routes.js"></script>
   <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compare reading styles | boldlet</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="type.css">
   <link rel="stylesheet" href="compare.css">
   <script defer src="core.js"></script>
   <script defer src="trials.js"></script>
   <script defer src="compare.js"></script>
+  <link rel="stylesheet" href="routes.css">
 </head>
 <body>
   <header class="between">
-    <a data-local class="brand" href="guide.html"><b>bold</b>let</a>
+    <a data-local class="brand" href="index.html"><b>bold</b>let</a>
     <div class="row">
-      <a data-local id="back" href="guide.html"></a>
-      <div class="display-tools"></div>
+      <a data-local id="back" href="index.html">Back to demo</a>
+      <div class="display-tools"><a href="compare-zh.html" lang="zh-CN">中文</a></div>
     </div>
   </header>
   <main>
     <div class="between progress">
-      <p id="step"></p>
+      <h1 id="step">Compare English reading styles</h1>
       <button id="previous" type="button" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
       </button>
     </div>
-    <h1 tabindex="-1"></h1>
+    <h2 id="trial-title" tabindex="-1">Which words should stand out?</h2>
     <div id="content"></div>
-  </main>
+  <a href="#styles" id="show-styles" data-other="查看同一句话的四种排版">Compare one sentence in four styles</a>
+<div class="comparison" id="styles" tabindex="-1">
+  <h2 data-other="同一句话的四种排版">One sentence, four reading styles</h2>
+  <p data-other="以 slipped away 为例，「词组」突出整个短语，「整词」突出动词，「词首」只突出 slip。">In “slipped away,” you can follow the whole expression, pick out the verb, or use the first letters to recognize the word.</p>
+  <section>
+      <h3 id="style-plain" data-other="原文">Original</h3>
+      <p class="prose" lang="en">The last ferry of the evening slipped away from the pier with a bicycle, two passengers and a crate of oranges.</p>
+      <a class="btn" data-local href="index.html?style=plain#appearance" aria-describedby="style-plain" data-other="试读文章">Read a passage</a>
+    </section>
+<section>
+      <h3 id="style-groups" data-other="词组">Phrases</h3>
+      <p class="prose" lang="en">The <b data-boldlet-ink>last ferry</b> of the evening <b data-boldlet-ink>slipped away</b> from the pier with a bicycle, <b data-boldlet-ink>two passengers</b> and a <b data-boldlet-ink>crate of oranges</b>.</p>
+      <a class="btn" data-local href="index.html?style=groups#appearance" aria-describedby="style-groups" data-other="试读文章">Read a passage</a>
+    </section>
+<section>
+      <h3 id="style-words" data-other="整词">Words</h3>
+      <p class="prose" lang="en">The last <b data-boldlet-ink>ferry</b> of the evening <b data-boldlet-ink>slipped</b> away from the pier with a bicycle, two <b data-boldlet-ink>passengers</b> and a crate of <b data-boldlet-ink>oranges</b>.</p>
+      <a class="btn" data-local href="index.html?style=words#appearance" aria-describedby="style-words" data-other="试读文章">Read a passage</a>
+    </section>
+<section>
+      <h3 id="style-starts" data-other="词首">Word starts</h3>
+      <p class="prose" lang="en">The <b data-boldlet-ink>last</b> <b data-boldlet-ink>fer</b>ry of the <b data-boldlet-ink>even</b>ing <b data-boldlet-ink>slip</b>ped <b data-boldlet-ink>away</b> from the <b data-boldlet-ink>pier</b> with a <b data-boldlet-ink>bicy</b>cle, two <b data-boldlet-ink>pas</b>sengers and a <b data-boldlet-ink>crate</b> of <b data-boldlet-ink>or</b>anges.</p>
+      <a class="btn" data-local href="index.html?style=starts#appearance" aria-describedby="style-starts" data-other="试读文章">Read a passage</a>
+    </section>
+  <div class="evidence">
+    <h3 data-other="词首加粗能提高阅读速度吗？">Does bolding the first letters help you read faster?</h3>
+    <p data-other="仿生阅读（Bionic Reading）用词首加粗引导视线。boldlet 按英文拼写选择加粗位置。">Bionic Reading uses bold word starts to guide the eye. In boldlet, spelling helps determine the break. Short words can stay whole.</p>
+    <p data-other="Snell 在 2024 年比较了 100 段文字，两种排版的阅读用时没有显著差异。这里的试读只记录你的感受。">In a 2024 comparison of 100 paragraphs, Snell found no significant difference in reading time between Bionic Reading and ordinary text. The comparison here measures only your preference.</p>
+    <a href="https://pubmed.ncbi.nlm.nih.gov/38723450/" target="_blank" rel="noopener" data-other="阅读研究摘要">Read the study abstract</a>
+    <a data-local href="guide.html" data-other="在 Chrome 安装 boldlet">Install boldlet in Chrome</a>
+  </div>
+  <a href="#step" id="resume" data-other="返回试读对比">Back to the passages</a>
+</div>
+</main>
 </body>
 </html>

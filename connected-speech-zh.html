@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="contrast.js"></script>
+  <title data-other="English connected speech checker and examples | boldlet">英语连读与省音标注工具 | 英文例句练习 | boldlet</title>
+  <meta name="description" content="输入一句英文，在浏览器中标出相邻辅音和可能的省音。用 support to、last night 等例句练习英语连读，了解为什么看见两个 t 也不一定连读。" data-other="Enter an English sentence to mark shared consonants and possible dropped sounds. Practice support to and last night with local US English pronunciation cues.">
+  <link rel="canonical" href="https://beastorange.github.io/boldlet/connected-speech-zh.html" data-other="https://beastorange.github.io/boldlet/connected-speech.html">
+  <link rel="alternate" hreflang="en" href="https://beastorange.github.io/boldlet/connected-speech.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beastorange.github.io/boldlet/connected-speech-zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://beastorange.github.io/boldlet/connected-speech.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="boldlet">
+  <meta property="og:locale" content="zh_CN" data-other="en_US">
+  <meta property="og:locale:alternate" content="en_US" data-other="zh_CN">
+  <meta property="og:title" content="英语连读与省音标注工具 | 英文例句练习 | boldlet" data-other="English connected speech checker and examples | boldlet">
+  <meta property="og:description" content="输入一句英文，在浏览器中标出相邻辅音和可能的省音。用 support to、last night 等例句练习英语连读，了解为什么看见两个 t 也不一定连读。" data-other="Enter an English sentence to mark shared consonants and possible dropped sounds. Practice support to and last night with local US English pronunciation cues.">
+  <meta property="og:url" content="https://beastorange.github.io/boldlet/connected-speech-zh.html" data-other="https://beastorange.github.io/boldlet/connected-speech.html">
+  <meta property="og:image" content="https://beastorange.github.io/boldlet/share-speech-zh.png" data-other="https://beastorange.github.io/boldlet/share-speech-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="蓝线标出 support to 的两个 t 和 last night 中可能省略的 t。" data-other="Blue lines mark the two t sounds in support to and the optional t in last night.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <script src="routes.js"></script>
+  <script src="display.js"></script>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="info.css">
+  <script defer src="core.js"></script>
+  <script defer src="speech.js"></script>
+  <script defer src="info.js"></script>
+  <link rel="stylesheet" href="routes.css">
+</head>
+<body>
+  <header class="between">
+    <a data-local class="brand" href="zh.html" aria-label="boldlet"><b>bold</b>let</a>
+    <nav class="row">
+      <div class="display-tools"><a href="connected-speech.html" lang="en">English</a></div>
+      <a data-local href="guide-zh.html" class="btn primary" data-other="Install in Chrome">安装到 Chrome</a>
+    </nav>
+  </header>
+  <main>
+    <h1 data-other="English connected speech">英语连读与省音</h1>
+    <p id="practice-intro" data-other="Try an English sentence to see where consonants can join or drop out in quick speech.">输入一句英文，看看哪些辅音可以连在一起读，哪些音在快读时可能省略。</p>
+    <noscript><p data-other="Blue lines mark shared consonants and sounds that may drop out.">蓝线标出相邻的辅音和可能省略的音。</p></noscript>
+    <section id="practice" hidden>
+      <div id="editor">
+        <textarea id="sentence" aria-labelledby="practice-intro" lang="en" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="280" rows="3">We stopped talking when a black cat passed by.</textarea>
+      </div>
+      <div id="result" hidden>
+        <p id="reading" lang="en" tabindex="-1"></p>
+        <dl id="tips"></dl>
+      </div>
+      <div class="between">
+        <button class="btn primary" type="button" id="check" data-other="Mark sounds">标出连读与省音</button>
+        <button class="btn primary" type="button" id="edit" data-other="Edit sentence" hidden>编辑句子</button>
+        <button id="example" type="button" data-other="Use example" hidden>使用例句</button>
+      </div>
+      <p id="feedback" role="status"></p>
+    </section>
+    <section>
+      <h2 data-other="When two sounds meet">连读和省音有什么区别？</h2>
+      <dl class="pairs">
+        <dt lang="en">suppor<u>t t</u>o</dt>
+        <dd data-other="Both words meet at /t/. Hold your tongue in place and release once.">两个词交界处都是 /t/，舌尖可以保持在原处，最后只松开一次。</dd>
+        <dt lang="en">las<u>t n</u>ight</dt>
+        <dd data-other="In fast speech, the /t/ between /s/ and /n/ can drop out. You may hear it clearly in slower speech.">在 /s/ 和 /n/ 之间，/t/ 有时会省略。慢读时也可以清楚地读出它。</dd>
+        <dt lang="en">that thing</dt>
+        <dd data-other="The th in thing is /θ/. There is no second /t/ to join, so the words stay unmarked.">第二个 t 属于 th，读作 /θ/。这里没有两个相邻的 /t/，所以不画蓝线。</dd>
+      </dl>
+      <p class="note" data-other="The cues use a US English pronunciation dictionary. Accent, pace and pauses can change what you hear. Your sentence stays on this device.">标注依据是美式英语发音词典。口音、语速和停顿都会影响实际读法。句子只在本机处理。</p>
+      <a id="cue-demo" class="forward" data-local href="zh.html?speech=1#appearance" data-other="Try connected speech in an article">在文章里试用连读提示</a>
+    </section>
+  </main>
+  <footer class="between">
+    <a data-local href="zh.html" data-other="Try the reader">试读英文</a>
+    <div class="row">
+      <a data-local href="compare-zh.html" data-other="Compare styles">试读对比</a>
+      <a data-local href="privacy-zh.html" data-other="Privacy">隐私</a>
+      <a href="https://github.com/BeastOrange/boldlet">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

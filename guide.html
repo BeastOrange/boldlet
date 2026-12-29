@@ -3,32 +3,52 @@
 <head>
   <meta charset="utf-8">
   <script src="contrast.js"></script>
+  <title data-other="如何在 Chrome 安装和使用 boldlet 英文阅读插件">How to install and use boldlet in Chrome</title>
+  <meta name="description" content="Install the unpacked Chrome extension, choose a reading style, apply it with Option+R or Alt+R, and set the typeface and spacing in the reader." data-other="下载并解压 boldlet，按照截图在 Chrome 中加载扩展，设置加粗和连读提示，用 Option+R 或 Alt+R 应用偏好，在阅读器中调整排版。">
+  <link rel="canonical" href="https://beastorange.github.io/boldlet/guide.html" data-other="https://beastorange.github.io/boldlet/guide-zh.html">
+  <link rel="alternate" hreflang="en" href="https://beastorange.github.io/boldlet/guide.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beastorange.github.io/boldlet/guide-zh.html">
+  <link rel="alternate" hreflang="x-default" href="https://beastorange.github.io/boldlet/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="boldlet">
+  <meta property="og:locale" content="en_US" data-other="zh_CN">
+  <meta property="og:locale:alternate" content="zh_CN" data-other="en_US">
+  <meta property="og:title" content="How to install and use boldlet in Chrome" data-other="如何在 Chrome 安装和使用 boldlet 英文阅读插件">
+  <meta property="og:description" content="Install the unpacked Chrome extension, choose a reading style, apply it with Option+R or Alt+R, and set the typeface and spacing in the reader." data-other="下载并解压 boldlet，按照截图在 Chrome 中加载扩展，设置加粗和连读提示，用 Option+R 或 Alt+R 应用偏好，在阅读器中调整排版。">
+  <meta property="og:url" content="https://beastorange.github.io/boldlet/guide.html" data-other="https://beastorange.github.io/boldlet/guide-zh.html">
+  <meta property="og:image" content="https://beastorange.github.io/boldlet/share-en.png" data-other="https://beastorange.github.io/boldlet/share-zh.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="An English passage with last ferry and slipped away emphasized and a blue pronunciation cue." data-other="英文短文中加粗了 last ferry 和 slipped away，蓝线标出发音提示。">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <script src="routes.js"></script>
   <script src="display.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Getting started | boldlet</title>
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="guide.css">
   <script defer src="guide.js"></script>
+  <link rel="stylesheet" href="routes.css">
 </head>
 <body>
   <header>
-    <a data-local class="brand" href="./"><b>bold</b>let</a>
+    <a data-local class="brand" href="index.html#appearance"><b>bold</b>let</a>
     <nav aria-label="Steps"></nav>
-    <div class="display-tools"></div>
+    <div class="display-tools"><a href="guide-zh.html" lang="zh-CN">中文</a></div>
   </header>
   <main>
     <section class="copy" aria-labelledby="step">
-      <h1 id="step" tabindex="-1"></h1>
-      <div id="instructions"></div>
+      <h1 id="step" tabindex="-1">Install boldlet in Chrome</h1>
+      <div id="instructions"><p>Unzip the download. Open chrome://extensions, enable Developer mode, click Load unpacked and choose the folder containing manifest.json.</p><p>Refresh an English article. Open the toolbar icon or the floating b to choose emphasis, contrast and connected speech cues.</p><p>Press Option+R or Alt+R to apply your settings. Open the reader and choose Appearance for type, spacing and background.</p></div>
       <div class="row actions">
-        <a class="btn primary" id="download" href="https://github.com/BeastOrange/boldlet/releases/latest" target="_blank" rel="noopener" hidden>
-          <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        <a class="btn primary" id="download" href="https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip" target="_blank" rel="noopener">
+          <span>Get the ZIP</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
         </a>
         <a class="btn primary" id="sample" hidden></a>
         <a id="next" class="btn primary">
           <span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </a>
-        <a data-local id="compare-styles" href="compare.html"></a>
+        <a data-local id="compare-styles" href="compare.html">Compare styles</a>
       </div>
     </section>
     <button class="window" type="button" aria-haspopup="dialog">
@@ -45,7 +65,10 @@
         <img class="excerpt" alt="" hidden>
       </span>
     </button>
-  </main>
+  <noscript><picture>
+      <source media="(max-width:600px)" srcset="guide/install-small-en-US.png">
+      <img class="install-shot" src="guide/install-en-US.png" alt="Developer mode and Load unpacked in Chrome">
+    </picture></noscript></main>
   <dialog>
     <button class="close" type="button" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
