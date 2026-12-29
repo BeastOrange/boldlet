@@ -22,6 +22,7 @@
   BoldletUI.mount(chinese => {
     zh = chinese;
     if (!progress.hidden) progress.textContent = t(...status);
+    $("#make-card").title = $("#make-card span").textContent = t("Make card","制作卡片");
     $("#exit").textContent = t("Close reader","关闭阅读器");
     $("#adjust span").textContent = t("Appearance", "排版");
     controls.setAttribute("aria-label", t("Appearance", "排版"));
@@ -41,6 +42,7 @@
   }
   adjust.onclick = () => panel(controls.hidden);
   document.onkeydown = event => {
+    if ($(".card-editor")) return;
     if (event.key === "Escape" && !event.defaultPrevented && !controls.hidden &&
         !$(".font-menu[data-open]") && !$(".font-trigger[aria-expanded=true]")) panel(false);
   };
@@ -133,6 +135,8 @@
     });
   }
   showControls({...initial, linking});
+  $("#make-card").hidden = false;
+  BoldletCards.bind($("#make-card"), prose, () => options.get(), () => isSample ? source.title : "");
   if (isSample) panel(true);
   chrome.storage.local.onChanged.addListener(changes => {
     if (changes.linking && options.get().linking !== Boolean(changes.linking.newValue)) {
