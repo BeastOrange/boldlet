@@ -171,13 +171,16 @@ The [page generator](../scripts/pages.mjs) writes the following files. Open eith
 | Page | English | 简体中文 |
 | --- | --- | --- |
 | Reader demo | `index.html` | `zh.html` |
+| Research behind the exercise | `index.html#research` | `zh.html#research` |
 | Side-by-side reading samples | `compare.html#styles` | `compare-zh.html#styles` |
 | Four passages and comfort ratings | `compare.html` | `compare-zh.html` |
 | Connected speech checker | `connected-speech.html` | `connected-speech-zh.html` |
 | Installation and shortcuts | `guide.html` | `guide-zh.html` |
 | Privacy | `privacy.html` | `privacy-zh.html` |
 
-Without scripts the demo has the opening passage, the comparison page has all four styles, and the checker has worked examples. The interactive tools enhance these pages. A deep link to a style, such as `zh.html?style=starts#appearance`, has the same canonical address as the default demo. Use `?speech=1#appearance` to opt into the pronunciation sample. Practice text never belongs in a link.
+The [opening exercise](../web/lesson.html) shows a phrase in context, removes the emphasis for a second reading and changes the sentence. It plays once. Readers can pause, replay or choose a step without changing the article below. With reduced motion or forced colors, readers choose each step manually. Keep the five study links in sync with both READMEs. The site tests check the links, playback, keyboard controls and the position of the phrase across steps.
+
+Without scripts the demo includes both example sentences, the expandable research list and the opening passage. The comparison page has all four styles, and the checker has worked examples. A deep link to a style, such as `zh.html?style=starts#appearance`, has the same canonical address as the default demo. Use `?speech=1#appearance` to opt into the pronunciation sample. Practice text never belongs in a link.
 
 `BOLDLET_SITE_URL` is the HTTPS directory used in canonical URLs, language alternates, social previews and `sitemap.xml`. The default is `https://beastorange.github.io/boldlet/`. If the destination changes, set this variable before building and testing. Internal links and resources stay relative so the same files work on disk.
 

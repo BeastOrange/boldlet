@@ -35,6 +35,8 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--rail)
 .prose { max-width: 55ch; }
 aside { border-left: var(--hair); padding: 0 0 0 var(--gutter); }
 #customize { display: none; }
+/* Reserve the selector's row until its first render. */
+.controls .font-line:empty::before { content: ""; height: 36px; }
 .controls .ranges { gap: 12px; }
 footer { flex-wrap: wrap; padding-block: 12px; min-height: 78px; border-top: var(--hair); color: var(--muted); }
 footer .row { flex-wrap: wrap; gap: 0 28px; }
@@ -58,7 +60,7 @@ dialog a { margin-top: 14px; display: block; width: fit-content; }
   nav.row { gap: 14px; }
   #get { padding-inline: 11px; gap: 4px; min-height: 36px; }
   main { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 0 0 28px; }
-  aside { position: relative; padding: 0; border: none; border-bottom: var(--hair); }
+  aside { position: relative; min-height: 60px; padding: 0; border: none; border-bottom: var(--hair); }
   .controls > .switch:first-child { width: max-content; gap: 14px; min-height: 60px; }
   #customize { display: flex; position: absolute; right: 0; top: 0; height: 60px; }
   #customize[aria-expanded=false] + .controls > :not(:first-child) { display: none; }

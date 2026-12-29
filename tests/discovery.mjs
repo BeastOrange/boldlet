@@ -116,7 +116,7 @@ function assertMetadata(item,pair,zh) {
   assert.ok(item.h1[0].length && item.main > 60,file+" must be readable");
   assert.ok(item.anchors.length > 0,file);
   if (pair[0] === "index.html") {
-    assert.match(item.lesson, zh ? /读/ : /read/i);
+    assert.match(item.lesson, zh ? /先读懂，再练速度/ : /meaning first, then speed/i);
     assert.deepEqual(item.papers,papers);
   }
   for (const href of item.anchors) {
@@ -164,7 +164,14 @@ async function checkPages(javaScriptEnabled) {
       assert.equal(await research.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]').count(),5);
       assert.match(await research.innerText(),zh ? /没有直接/ : /did not test/);
       assert.equal(await page.locator("#lesson-steps").isVisible(),javaScriptEnabled);
-      for (const width of [320,390,768,1120]) await checkWidth(page,name,width);
+      for (const width of [320,390,768,781,1120]) {
+        await checkWidth(page,name,width);
+        if (!javaScriptEnabled) {
+          const hint = await page.locator(".lesson noscript").boundingBox();
+          const row = await research.locator("li").first().boundingBox();
+          assert.ok(hint.y+hint.height < row.y,"reading hint overlaps research at "+width);
+        }
+      }
       await research.locator("summary").click();
       for (const alternate of pairs.slice(1)) assert.ok(item.anchors.includes(host+alternate[+zh]),alternate[+zh]);
     }

@@ -12,9 +12,10 @@
   grid-column: 2;
   padding-inline-start: var(--gutter);
 }
-#lesson-title { font: 550 23px/1.25 var(--book); letter-spacing: -.02em; }
+/* A similar-width fallback keeps the title on one line while Newsreader loads. */
+#lesson-title { font: 550 23px/1.25 Newsreader, "Times New Roman", serif; letter-spacing: -.02em; }
 #lesson-title:lang(zh) { font-family: var(--ui); }
-.lesson-notes { margin-top: 8px; display: grid; color: var(--muted); line-height: 1.6; text-wrap: pretty; }
+.lesson-notes { margin-top: 8px; display: grid; color: var(--muted); line-height: 1.6; text-wrap: balance; }
 .lesson-notes p { grid-area: 1/1; }
 .lesson-demo {
   container-type: inline-size;
@@ -185,6 +186,7 @@
   .lesson { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 25px 12px; }
   .lesson-copy { display: contents; }
   .lesson-demo { align-self: stretch; margin-block-start: 14px; }
+  html[data-paper] .lesson:has(#lesson-steps[hidden]) .lesson-demo { margin-bottom: 44px; }
   .lesson-line { font-size: min(7.65cqw,44px); }
   .lesson-notes { order: 1; margin: 6px 0 0; }
   #research { order: 2; }
