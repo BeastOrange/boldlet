@@ -3,6 +3,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import octicons from "@primer/octicons";
 
+// Pin the published extension asset, independently of the development version.
+const download = "https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip";
+
 const pages = {
   index: {
     title: ["boldlet — English reading extension for Chrome", "boldlet 英文阅读插件 | 词组、整词和词首加粗"],
@@ -85,6 +88,7 @@ function head(base,page,zh) {
   <meta property="og:image:alt" ${attr("content",alt)}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
+  <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <script src="routes.js"></script>
   <script src="display.js"></script>`;
 }
@@ -92,7 +96,7 @@ function head(base,page,zh) {
 function emphasis(text,ranges) {
   let from = 0, html = "";
   for (const [a,b] of ranges) {
-    html += escape(text.slice(from,a)) + `<span data-boldlet-ink>${escape(text.slice(a,b))}</span>`;
+    html += escape(text.slice(from,a)) + `<b data-boldlet-ink>${escape(text.slice(a,b))}</b>`;
     from = b;
   }
   return html + escape(text.slice(from));
@@ -125,10 +129,14 @@ function guide(zh) {
     .replace('href="./"','href="index.html#appearance"')
     .replace('tabindex="-1"></h1>',`tabindex="-1">${install}</h1>`)
     .replace('<div id="instructions"></div>',`<div id="instructions">${instructions.map(line => "<p>"+line+"</p>").join("")}</div>`)
+    .replace("https://github.com/BeastOrange/boldlet/releases/latest",download)
     .replace('rel="noopener" hidden>', 'rel="noopener">')
     .replace('<span></span><svg',`<span>${zh?"下载安装包":"Get the ZIP"}</span><svg`)
     .replace('href="compare.html"></a>',`href="compare.html">${zh?"试读对比":"Compare styles"}</a>`)
-    .replace('</main>',`<noscript><img class="install-shot" src="guide/install-${zh?"zh-CN":"en-US"}.png" alt="${zh?"Chrome 扩展程序页面的开发者模式与加载按钮":"Developer mode and Load unpacked in Chrome"}"></noscript></main>`);
+    .replace('</main>',`<noscript><picture>
+      <source media="(max-width:600px)" srcset="guide/install-small-${zh?"zh-CN":"en-US"}.png">
+      <img class="install-shot" src="guide/install-${zh?"zh-CN":"en-US"}.png" alt="${zh?"Chrome 扩展程序页面的开发者模式与加载按钮":"Developer mode and Load unpacked in Chrome"}">
+    </picture></noscript></main>`);
 }
 
 function compare(story,zh) {

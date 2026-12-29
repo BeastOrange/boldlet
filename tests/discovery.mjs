@@ -117,6 +117,13 @@ async function checkPages(javaScriptEnabled) {
       if (pair[0]==="compare.html") assert.equal(await page.locator(".comparison section").count(),4);
       if (pair[0]==="guide.html") assert.ok(await page.locator("#download").isVisible());
     }
+    if (pair[0]==="guide.html") {
+      const download = await page.locator("#download").getAttribute("href");
+      assert.match(download,/^https:\/\/github\.com\/BeastOrange\/boldlet\/releases\/download\/v([\d.]+)\/boldlet-\1\.zip$/);
+      for (const readme of ["README.md","README.zh-CN.md"]) {
+        assert.ok(readFileSync(readme,"utf8").includes(download),readme+" links to a different release");
+      }
+    }
     if (pair[0]==="index.html") {
       assert.equal(item.paragraphs,3);
       assert.match(item.h1[0],/boldlet/i);
@@ -153,11 +160,11 @@ async function checkStyles() {
   await page.goto(host+"zh.html");
   await $("[data-modal=why]").click();
   await $("dialog .example-link").click();
-  await $("#styles[open] .evidence").waitFor();
+  await $("#styles:target .evidence").waitFor();
   assert.equal(new URL(page.url()).hash,"#styles");
   await $("[data-lang=en]").click();
   assert.equal(page.url(),host+"compare.html#styles");
-  assert.match(await $("#styles summary").innerText(),/four reading styles/);
+  assert.match(await $("#styles h2").innerText(),/four reading styles/);
   for (const width of [320,390,600,601,768,1120]) {
     await checkWidth(page,"styles",width);
     const paragraphs = await $("#styles .prose").all();
@@ -167,6 +174,10 @@ async function checkStyles() {
   }
   assert.equal(new Set(await $("#styles section p").allTextContents()).size,1);
   assert.equal(await $("#styles section").count(),4);
+  await $("#resume").click();
+  await $("#styles").waitFor({state:"hidden"});
+  await $("#show-styles").click();
+  await $("#styles").waitFor();
   for (const mode of ["plain","groups","words","starts"]) {
     await page.goto(host+"compare-zh.html#styles");
     const link = $('#styles a[href*="style='+mode+'"]');

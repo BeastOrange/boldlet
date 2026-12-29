@@ -1,10 +1,13 @@
 /* The first paint and script-free view share the reader's default weight. */
-[data-boldlet-ink]:not([style]) { -webkit-text-stroke: .027em currentColor; }
+b[data-boldlet-ink] { font-weight: inherit; -webkit-text-stroke: .027em currentColor; }
 .pairs u { text-decoration: underline #0a84ff .09em; text-underline-offset: .14em; }
 #styles { margin-block-start: 36px; scroll-margin-block-start: 24px; }
-#content:has(.results) + #styles { display: none; }
-#styles summary { cursor: pointer; padding-block: 8px; font-weight: 500; }
-#styles summary:hover, #styles > p, .evidence p { color: var(--muted); }
+#styles:focus { outline: none; }
+#show-styles, #resume { display: inline-block; margin-top: 24px; color: var(--muted); }
+#show-styles:hover, #resume:hover { color: var(--accent); }
+#content:has(.results) + #show-styles, #show-styles:has(+ :target),
+html[data-paper] #styles:not(:target), html:not([data-paper]) :is(#show-styles,#resume) { display: none; }
+#styles > p, .evidence p { color: var(--muted); }
 #styles h3 { font-size: 14px; font-weight: 600; }
 #styles > p, .evidence p, .evidence a { line-height: 1.65; margin-top: 12px; }
 #styles section, .evidence { border-top: var(--hair); margin-top: 24px; padding-top: 24px; }
@@ -22,7 +25,7 @@ html:not([data-paper]) #styles section h3 { margin-bottom: 10px; }
 .install-shot { max-width: 100%; }
 .fallback { margin-top: 24px; color: var(--muted); }
 html:not([data-paper]) {
-  & :is(aside, .arrows, .window, #next, #styles section .btn, .bar, #number) { display: none; }
+  & :is(aside, .arrows, .window, #next, #styles section .btn, .bar, #number, #practice-intro, #cue-demo) { display: none; }
   & main.wrap { display: block; max-width: 780px; }
   & .folio { margin-block: 28px; }
   & #category { padding: 0; border: none; }

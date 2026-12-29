@@ -1,6 +1,7 @@
 body { min-height: 100svh; display: flex; flex-direction: column; }
 header, footer { margin-inline: auto; width: min(90%, 1120px); min-height: 78px; }
 header { border-block-end: var(--hair); }
+header .brand { font-size: 26px; }
 footer { border-block-start: var(--hair); color: var(--muted); padding-block: 12px; }
 footer a { display: flex; min-height: 38px; align-items: center; text-decoration: none; }
 nav.row, footer .row { gap: 22px; }
@@ -29,5 +30,5 @@ dd { margin: 0; }
   footer.between, footer .row { flex-wrap: wrap; gap: 0 14px; }
   #tips, .pairs { grid-template-columns: minmax(0,1fr); gap: 3px; }
   dd + dt { margin-top: 12px; }
-  textarea, #reading, dt { font-size: 23px; }
+  header .brand, textarea, #reading, dt { font-size: 23px; }
 }
