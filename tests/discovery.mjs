@@ -86,7 +86,9 @@ function assertMetadata(item,pair,zh) {
   assert.deepEqual(item.og,[item.title,item.description,canonical,zh?"zh_CN":"en_US"]);
   assert.equal(item.card,"summary_large_image");
   assert.ok(item.alt && item.image.startsWith(base));
-  assert.equal(item.image,base+"share-"+(file.startsWith("connected-")?"speech-":"")+(zh?"zh":"en")+".png");
+  const preview = file.startsWith("compare") ? "compare-" : file.startsWith("connected-") ? "speech-" : "";
+  assert.equal(item.image,base+"share-"+preview+(zh?"zh":"en")+".png");
+  if (preview === "compare-") assert.ok(item.alt.includes(zh?"同一句话":"Compare plain text"));
   const png = readFileSync(resolve(root,item.image.slice(base.length)));
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1280,640]);
   assert.ok(png.length < 1_000_000);

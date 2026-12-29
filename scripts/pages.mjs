@@ -58,16 +58,27 @@ export function siteBase(value = "https://beastorange.github.io/boldlet/") {
   return url;
 }
 
+const previews = {
+  index: {
+    prefix: "",
+    alt: ["An English passage with last ferry and slipped away emphasized and a blue pronunciation cue.", "英文短文中加粗了 last ferry 和 slipped away，蓝线标出发音提示。"],
+  },
+  compare: {
+    prefix: "compare-",
+    alt: ["The last ferry slipped away. Compare plain text, bold phrases, whole words and word starts.", "The last ferry slipped away. 同一句话的原文、词组、整词与词首加粗对照。"],
+  },
+  "connected-speech": {
+    prefix: "speech-",
+    alt: ["Blue lines mark the two t sounds in support to and the optional t in last night.", "蓝线标出 support to 的两个 t 和 last night 中可能省略的 t。"],
+  },
+};
+
 // A single pair of translations drives both static HTML and in-place switches.
 function head(base,page,zh) {
   const info = pages[page];
-  const speech = page === "connected-speech";
-  const langs = ["en","zh"];
   const urls = [canonical(base,page,false),canonical(base,page,true)];
-  const image = langs.map(lang => new URL(`share-${speech?"speech-":""}${lang}.png`,base).href);
-  const alt = speech ?
-    ["Blue lines mark the two t sounds in support to and the optional t in last night.", "蓝线标出 support to 的两个 t 和 last night 中可能省略的 t。"] :
-    ["An English passage with last ferry and slipped away emphasized and a blue pronunciation cue.", "英文短文中加粗了 last ferry 和 slipped away，蓝线标出发音提示。"];
+  const {prefix,alt} = previews[page] ?? previews.index;
+  const image = ["en","zh"].map(lang => new URL(`share-${prefix}${lang}.png`,base).href);
   const attr = (key,pair) => `${key}="${escape(pair[+zh])}" data-other="${escape(pair[+!zh])}"`;
   return `<title data-other="${escape(info.title[+!zh])}">${escape(info.title[+zh])}</title>
   <meta name="description" ${attr("content",info.description)}>

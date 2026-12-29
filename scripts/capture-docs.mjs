@@ -35,6 +35,8 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
     #cover .label{margin:0;font-weight:400}
     #cover p{flex:1;display:grid;align-content:center;font-size:34px;line-height:1.35;padding-bottom:6px}
     #cover.speech p{font-size:42px}
+    #cover dl{display:grid;grid-template-columns:1fr auto;align-items:baseline;align-content:space-evenly;flex:1;margin:0;padding:4px 0 8px}
+    #cover dd{margin:0;font:400 38px/1.2 var(--book);letter-spacing:-.006em;white-space:nowrap}
   </style></head>
   <body>
   <div id="name" class="brand"><b>bold</b>let</div>
@@ -91,6 +93,13 @@ try {
       }
     }
   }
+  async function cover(name) {
+    assert.ok(await tab.locator("#cover").evaluate(el =>
+      el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth));
+    const png = await snap("#cover",name);
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1280,640]);
+    assert.ok(statSync(dest+"/"+name+".png").size < 1_000_000);
+  }
   for (const speech of [false,true]) {
     for (const language of ["en","zh"]) {
       const name = "share-"+(speech?"speech-":"")+language;
@@ -112,13 +121,39 @@ try {
       assert.ok(await tab.locator("#cover [data-boldlet-sound]").count());
       assert.ok(await tab.locator("#cover [data-boldlet-sound]").evaluateAll(links =>
         links.every(link => link.getClientRects().length === 1)));
-      assert.ok(await tab.locator("#cover").evaluate(el => el.scrollHeight <= el.clientHeight));
-      const png = await snap("#cover",name);
-      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1280,640]);
-      assert.ok(statSync(dest+"/"+name+".png").size < 1_000_000);
+      await cover(name);
     }
   }
-  console.log("Captured 10 README images and 4 social previews under "+dest);
+  // Keep all four readings together when a link is shared without its surrounding post.
+  for (const language of ["en","zh"]) {
+    const variants = await tab.evaluate(zh => {
+      document.documentElement.dataset.paper = "cream";
+      const card = document.querySelector("#cover");
+      card.classList.remove("speech");
+      card.querySelector("header .label").textContent = zh?"同一句话的四种排版":"One sentence, four reading styles";
+      const labels = zh?["原文","词组","整词","词首"]:["Original","Phrases","Words","Word starts"];
+      const line = "The last ferry slipped away.";
+      const list = document.createElement("dl");
+      ["plain","groups","words","starts"].forEach((mode,i) => {
+        const term = document.createElement("dt");
+        term.className = "label";
+        term.textContent = labels[i];
+        const sample = document.createElement("dd");
+        sample.className = "prose";
+        const ranges = i ? BoldletEmphasis.ranges(line,{mode}) : [];
+        sample.append(Boldlet.fragment(line,ranges,"balanced"));
+        list.append(term,sample);
+      });
+      card.lastElementChild.replaceWith(list);
+      return Array.from(list.querySelectorAll("dd"),el => ({
+        text:el.textContent, marked:Array.from(el.querySelectorAll("[data-boldlet-ink]"),b => b.textContent),
+      }));
+    },language === "zh");
+    assert.equal(new Set(variants.map(v => v.text)).size,1);
+    assert.deepEqual(variants.map(v => v.marked),[[],["last ferry","slipped away"],["ferry","slipped"],["last","fer","slip","away"]]);
+    await cover("share-compare-"+language);
+  }
+  console.log("Captured 10 README images and 6 social previews under "+dest);
 } finally {
   await browser.close();
 }

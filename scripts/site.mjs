@@ -16,7 +16,8 @@ mkdirSync(dest + "/vendor", { recursive: true });
 mkdirSync(dest + "/guide", { recursive: true });
 for (const file of [
   "site.css", "site.js", "routes.js", "routes.css", "info.css", "info.js",
-  "share-en.png", "share-zh.png", "share-speech-en.png", "share-speech-zh.png",
+  "share-en.png", "share-zh.png", "share-compare-en.png", "share-compare-zh.png",
+  "share-speech-en.png", "share-speech-zh.png",
 ]) copyFileSync("web/" + file, dest + "/" + file);
 // The checker loads this file only after the reader requests pronunciation cues.
 writeFileSync(dest+"/sounds.js", "BoldletSpeech.init("+JSON.stringify(sounds)+");\n");
