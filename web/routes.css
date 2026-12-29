@@ -1,0 +1,16 @@
+/* The first paint and script-free view share the reader's default weight. */
+[data-boldlet-ink]:not([style]) { -webkit-text-stroke: .027em currentColor; }
+.pairs u { text-decoration: underline #0a84ff .09em; text-underline-offset: .14em; }
+.comparison > section { border-top: var(--hair); margin-top: 20px; padding-top: 20px; }
+.comparison > section h3 { font-size: 14px; margin-bottom: 8px; }
+.install-shot { max-width: 100%; }
+.fallback { margin-top: 24px; color: var(--muted); }
+html:not([data-paper]) {
+  & :is(aside, .arrows, .window, #next, [data-modal], .bar, #number) { display: none; }
+  & main.wrap { display: block; max-width: 780px; }
+  & .folio { margin-block: 28px; }
+  & #category { padding: 0; border: none; }
+  & .display-tools a { min-height: 36px; display: inline-flex; align-items: center; }
+  & header:has(.brand + nav:empty) { display: flex; justify-content: space-between; }
+  & .page { padding: 0; }
+}

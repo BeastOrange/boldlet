@@ -96,7 +96,7 @@ export async function checkDemoDisplay(page, output, wordLines) {
   const theme = choice => $(`[data-theme=${choice}]`).click();
   const swatch = choice => $(`[name=paper][value=${choice}]`).click();
   const screenshot = name => page.screenshot({path:output + "/theme-" + name + ".png", fullPage:true});
-  const geometry = async () => [await $("h1").boundingBox(), await $(".prose").boundingBox(), await wordLines()];
+  const geometry = async () => [await $("#story-title").boundingBox(), await $(".prose").boundingBox(), await wordLines()];
   await page.setViewportSize({width:893, height:937});
   await page.emulateMedia({colorScheme:"light", reducedMotion:"reduce"});
   await checkPaper(page, "white", "system");

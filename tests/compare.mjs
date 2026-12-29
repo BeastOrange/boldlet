@@ -17,7 +17,7 @@ export async function compareStyles(page, output, { installed, zh = false, apply
   const before = installed ? await state() : null;
   const suffix = installed ? "installed" : "site";
   await $("#compare-styles").click();
-  await page.waitForURL("**/compare.html*");
+  await page.waitForURL(url => url.pathname.endsWith(zh && !installed ? "/compare-zh.html" : "/compare.html"));
   await $("article.prose").waitFor();
   assert.equal(await $("html").getAttribute("lang"), zh ? "zh-CN" : "en");
   const feelings = zh ? ["舒适", "一般", "费力"] : ["Comfortable", "Neutral", "Tiring"];
@@ -29,7 +29,7 @@ export async function compareStyles(page, output, { installed, zh = false, apply
   for (let i = 0; i < 4; i++) {
     await $("article.prose").waitFor();
     assert.equal(await overflow(), false);
-    const title = await $("h1").innerText();
+    const title = await $("#trial-title").innerText();
     const story = trials.get(title);
     assert.ok(story, "unique trial " + title);
     trials.delete(title);
@@ -49,14 +49,14 @@ export async function compareStyles(page, output, { installed, zh = false, apply
     assert.equal(await $("form, input, details").count(), 0);
     if (i === 1) {
       await switchLanguage();
-      assert.equal(await $("h1").textContent(),title);
+      assert.equal(await $("#trial-title").textContent(),title);
       assert.equal(await choices.first().textContent(),zh ? "Comfortable" : "舒适");
       assert.deepEqual(await $(".prose span").allTextContents(), actual);
       await switchLanguage();
       await $("#previous").click();
       assert.equal(await choices.first().getAttribute("aria-pressed"),"true");
       await choices.last().click();
-      assert.equal(await $("h1").textContent(),title);
+      assert.equal(await $("#trial-title").textContent(),title);
     }
     await choices.nth(i % 3).click();
   }

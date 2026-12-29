@@ -1,7 +1,7 @@
 body { min-height: 100svh; display: flex; flex-direction: column; }
 .wrap { width: min(90%, 1220px); margin-inline: auto; }
 header > div { height: 90px; border-bottom: var(--hair); }
-.identity { gap: 24px; }
+.identity { font: inherit; gap: 24px; }
 .identity span { color: var(--muted); padding-inline-start: 24px; border-inline-start: var(--hair); }
 nav.row { gap: clamp(16px, 2vw, 30px); }
 nav a { text-decoration: none; font-weight: 500; min-height: 42px; display: flex; align-items: center; }
@@ -9,7 +9,7 @@ nav a { text-decoration: none; font-weight: 500; min-height: 42px; display: flex
 #github svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .brand { font-size: 30px; }
 main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; padding-block: clamp(28px,5.5vh,65px); }
-.page { padding: 0 clamp(42px,6.6vw,110px) 30px clamp(20px,3vw,52px); }
+.page { --size: 23px; padding: 0 clamp(42px,6.6vw,110px) 30px clamp(20px,3vw,52px); }
 .book { margin-inline: auto; max-width: 720px; }
 .folio { color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: clamp(28px,5vh,65px); }
 .folio > .row:first-child { gap: 18px; }
@@ -19,7 +19,7 @@ main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 330px; padd
 .arrows button, #close { width: 40px; height: 40px; }
 .arrows button:hover { color: var(--ink); }
 .arrows svg { width: 21px; height: 21px; }
-h1 {
+#story-title {
   font: 500 clamp(48px,5vw,76px)/1.07 var(--book);
   letter-spacing: -.045em;
   text-wrap: balance;
@@ -30,7 +30,7 @@ aside { border-left: var(--hair); padding: 0 0 0 44px; }
 #customize { display: none; }
 .controls .ranges { gap: 12px; }
 footer { flex-wrap: wrap; padding-block: 12px; min-height: 78px; border-top: var(--hair); color: var(--muted); }
-footer .row { gap: 28px; }
+footer .row { flex-wrap: wrap; gap: 0 28px; }
 footer button, footer a { font-weight: 400; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
 dialog { background: var(--paper); color: var(--ink); border: var(--hair); margin: auto; padding: 28px 32px 34px; width: min(94vw, 520px); }
 dialog::backdrop { background: var(--night-1); opacity: .25; }
@@ -58,7 +58,7 @@ dialog a { margin-top: 16px; display: inline-block; }
   #customize[aria-expanded=true] { color: var(--accent); }
   .page { padding: 18px 0; margin: 0; }
   .folio { margin-bottom: 24px; }
-  footer .row { gap: 14px; }
+  footer .row { gap: 0 14px; }
 }
 @media(max-width: 600px) {
   header > .between { position: relative; height: 108px; align-items: flex-start; padding-top: 13px; }

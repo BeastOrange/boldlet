@@ -1,0 +1,200 @@
+// Generate ordinary files that work under a GitHub Pages project path and
+// when opened directly from a downloaded folder.
+import { readFileSync, writeFileSync } from "node:fs";
+import octicons from "@primer/octicons";
+
+const pages = {
+  index: {
+    title: ["boldlet — English reading extension for Chrome", "boldlet 英文阅读插件 | 词组、整词和词首加粗"],
+    description: [
+      "Try boldlet on an English story. Compare phrase, word and word-start emphasis, adjust contrast and spacing, and turn on connected speech cues in Chrome.",
+      "直接在英文短文上试用 boldlet，比较词组、整词和词首加粗，调整对比度、字体和间距，或打开英语连读与省音提示。支持 Chrome 浏览器。"
+    ],
+  },
+  guide: {
+    title: ["How to install and use boldlet in Chrome", "如何在 Chrome 安装和使用 boldlet 英文阅读插件"],
+    description: [
+      "Install the unpacked Chrome extension, choose a reading style, apply it with Option+R or Alt+R, and set the typeface and spacing in the reader.",
+      "下载并解压 boldlet，按照截图在 Chrome 中加载扩展，设置加粗和连读提示，用 Option+R 或 Alt+R 应用偏好，在阅读器中调整排版。"
+    ],
+  },
+  compare: {
+    title: ["Compare English reading styles and word emphasis | boldlet", "英文加粗试读对比 | 原文、词组、整词与词首 | boldlet"],
+    description: [
+      "Read four short English passages and rate each layout for comfort. Compare the original with bold phrases, whole words and word starts. No timer or quiz.",
+      "试读四篇英文短文，只选阅读感受，不计时也不出题。把原文、词组、整词和词首加粗放在一起比较，找出舒服的英文阅读方式。"
+    ],
+  },
+  "connected-speech": {
+    title: ["English connected speech checker and examples | boldlet", "英语连读与省音标注工具 | 英文例句练习 | boldlet"],
+    description: [
+      "Enter an English sentence to mark shared consonants and possible dropped sounds. Practice support to and last night with local US English pronunciation cues.",
+      "输入一句英文，在浏览器中标出相邻辅音和可能的省音。用 support to、last night 等例句练习英语连读，了解为什么看见两个 t 也不一定连读。"
+    ],
+  },
+  privacy: {
+    title: ["Privacy in the boldlet extension and web demo", "boldlet 扩展与在线试读的隐私说明"],
+    description: [
+      "See how boldlet processes English text on your device, why it needs access to web pages, what settings it stores and how to clear them.",
+      "了解 boldlet 如何在设备上处理英文正文和练习句子，为什么扩展需要网页访问权限，以及哪些阅读偏好会保留、如何清除。"
+    ],
+  },
+};
+
+const escape = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const read = file => readFileSync(file,"utf8");
+const file = (page,zh) => (zh ? page === "index" ? "zh" : page+"-zh" : page)+".html";
+const canonical = (base,page,zh) => new URL(page === "index" && !zh ? "./" : file(page,zh),base).href;
+
+export function siteBase(value = "https://beastorange.github.io/boldlet/") {
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password || /[?#]/.test(url.href)) {
+    throw new Error("BOLDLET_SITE_URL must be an HTTPS directory without credentials, query or hash.");
+  }
+  if (!url.pathname.endsWith("/")) url.pathname += "/";
+  return url;
+}
+
+// A single pair of translations drives both static HTML and in-place switches.
+function head(base,page,zh) {
+  const info = pages[page];
+  const speech = page === "connected-speech";
+  const langs = ["en","zh"];
+  const urls = [canonical(base,page,false),canonical(base,page,true)];
+  const image = langs.map(lang => new URL(`share-${speech?"speech-":""}${lang}.png`,base).href);
+  const alt = speech ?
+    ["Blue lines mark the two t sounds in support to and the optional t in last night.", "蓝线标出 support to 的两个 t 和 last night 中可能省略的 t。"] :
+    ["An English passage with last ferry and slipped away emphasized and a blue pronunciation cue.", "英文短文中加粗了 last ferry 和 slipped away，蓝线标出发音提示。"];
+  const attr = (key,pair) => `${key}="${escape(pair[+zh])}" data-other="${escape(pair[+!zh])}"`;
+  return `<title data-other="${escape(info.title[+!zh])}">${escape(info.title[+zh])}</title>
+  <meta name="description" ${attr("content",info.description)}>
+  <link rel="canonical" ${attr("href",urls)}>
+  <link rel="alternate" hreflang="en" href="${urls[0]}">
+  <link rel="alternate" hreflang="zh-Hans" href="${urls[1]}">
+  <link rel="alternate" hreflang="x-default" href="${urls[0]}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="boldlet">
+  <meta property="og:locale" ${attr("content",["en_US","zh_CN"])}>
+  <meta property="og:locale:alternate" ${attr("content",["zh_CN","en_US"])}>
+  <meta property="og:title" ${attr("content",info.title)}>
+  <meta property="og:description" ${attr("content",info.description)}>
+  <meta property="og:url" ${attr("content",urls)}>
+  <meta property="og:image" ${attr("content",image)}>
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" ${attr("content",alt)}>
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <script src="routes.js"></script>
+  <script src="display.js"></script>`;
+}
+
+function emphasis(text,ranges) {
+  let from = 0, html = "";
+  for (const [a,b] of ranges) {
+    html += escape(text.slice(from,a)) + `<span data-boldlet-ink>${escape(text.slice(a,b))}</span>`;
+    from = b;
+  }
+  return html + escape(text.slice(from));
+}
+
+function home(story,zh) {
+  const passage = story.paragraphs.map(({text,variants}) => `<p>${emphasis(text,variants.groups)}</p>`).join("\n");
+  return read("web/index.html")
+    .replace("<!-- github-mark -->", octicons["mark-github"].toSVG({width:20,height:20}))
+    .replace("<!-- passage -->",passage)
+    .replace(">Fiction</span>",zh?">小说</span>":">Fiction</span>")
+    .replace("The last ferry</h2>",escape(story.title)+"</h2>")
+    .replace("</section>",`<noscript><p class="fallback">${zh
+      ? "boldlet 按词组加粗英文。打开试读对比，查看整词和词首加粗的区别。"
+      : "boldlet groups words into phrases. Compare styles to see the same sentence with whole words or word starts in bold."}</p></noscript></section>`);
+}
+
+function guide(zh) {
+  const install = zh ? "在 Chrome 安装 boldlet" : "Install boldlet in Chrome";
+  const instructions = zh ? [
+    "解压安装包。打开 chrome://extensions，开启「开发者模式」，点击「加载未打包的扩展程序」，选择包含 manifest.json 的文件夹。",
+    "刷新一篇英文文章，点击工具栏图标或网页边缘的 b，选择加粗方式、对比度和连读提示。",
+    "按 Option+R 或 Alt+R 应用设置。打开阅读器，在「排版」里调整字体、间距和背景。"
+  ] : [
+    "Unzip the download. Open chrome://extensions, enable Developer mode, click Load unpacked and choose the folder containing manifest.json.",
+    "Refresh an English article. Open the toolbar icon or the floating b to choose emphasis, contrast and connected speech cues.",
+    "Press Option+R or Alt+R to apply your settings. Open the reader and choose Appearance for type, spacing and background."
+  ];
+  return read("extension/guide.html")
+    .replace('href="./"','href="index.html#appearance"')
+    .replace('tabindex="-1"></h1>',`tabindex="-1">${install}</h1>`)
+    .replace('<div id="instructions"></div>',`<div id="instructions">${instructions.map(line => "<p>"+line+"</p>").join("")}</div>`)
+    .replace('rel="noopener" hidden>', 'rel="noopener">')
+    .replace('<span></span><svg',`<span>${zh?"下载安装包":"Get the ZIP"}</span><svg`)
+    .replace('href="compare.html"></a>',`href="compare.html">${zh?"试读对比":"Compare styles"}</a>`)
+    .replace('</main>',`<noscript><img class="install-shot" src="guide/install-${zh?"zh-CN":"en-US"}.png" alt="${zh?"Chrome 扩展程序页面的开发者模式与加载按钮":"Developer mode and Load unpacked in Chrome"}"></noscript></main>`);
+}
+
+function compare(story,zh) {
+  const text = story.paragraphs[0].text.split(". ")[0]+".";
+  const labels = zh ? ["原文","词组","整词","词首"] : ["Original","Phrases","Words","Word starts"];
+  const variants = ["plain",...Boldlet.modes].map((mode,i) => {
+    const ranges = i ? BoldletEmphasis.ranges(text,{mode}) : [];
+    return `<section><h3>${labels[i]}</h3><p class="prose" lang="en">${emphasis(text,ranges)}</p></section>`;
+  });
+  return read("extension/compare.html")
+    .replaceAll('href="guide.html"','href="index.html"')
+    .replace('id="back" href="index.html"></a>',`id="back" href="index.html">${zh?"返回展示页":"Back to demo"}</a>`)
+    .replace('id="step"></h1>',`id="step">${zh?"英文试读对比":"Compare English reading styles"}</h1>`)
+    .replace('tabindex="-1"></h2>',`tabindex="-1">${zh?"同一句话，四种排版":"One sentence, four styles"}</h2>`)
+    .replace('<div id="content"></div>',`<div id="content" class="comparison"><p>${zh
+      ? "先看原句，再试试按词组、整词或词首加粗。你可以在试读中只记录阅读感受，不用回答问题。"
+      : "Read the original, then try bold phrases, whole words or word starts. The interactive comparison asks only how each passage feels."}</p>
+      ${variants.join("\n")}</div>`);
+}
+
+function info(page) {
+  const speech = page === "connected-speech";
+  const content = read("web/"+page+".html").replace(/<dt lang="en">([^<]+)<\/dt>/g, (_,text) => {
+    const ranges = BoldletSpeech.ranges(text);
+    let from = 0, html = "";
+    for (const [a,b] of ranges) {
+      html += escape(text.slice(from,a))+"<u>"+escape(text.slice(a,b))+"</u>";
+      from = b;
+    }
+    return '<dt lang="en">'+html+escape(text.slice(from))+"</dt>";
+  });
+  return read("web/info.html")
+    .replace("<!-- content -->",content.trim())
+    .replace("<!-- tool-scripts -->",speech ? '<script defer src="core.js"></script>\n  <script defer src="speech.js"></script>' : "")
+    .replace("<!-- related -->",speech ? '<a data-local href="privacy.html" data-zh="隐私">Privacy</a>' :
+      '<a data-local href="connected-speech.html" data-zh="英语连读">Connected speech</a>');
+}
+
+export function writePages(dest,base,story) {
+  const urls = [];
+  for (const page of Object.keys(pages)) {
+    for (const zh of [false,true]) {
+      const template = page === "index" ? home(story,zh) : page === "guide" ? guide(zh) :
+        page === "compare" ? compare(story,zh) : info(page);
+      const lang = zh ? "zh-CN" : "en";
+      const html = template
+        .replace('<html lang="en"',`<html lang="${lang}"`)
+        .replace('  <script src="display.js"></script>',"  <!-- site-head -->")
+        .replace(/  <title>.*<\/title>\n/,"")
+        .replace("<!-- site-head -->",head(base,page,zh))
+        .replace("</head>",'  <link rel="stylesheet" href="routes.css">\n</head>')
+        .replace(/data-zh="([^"]*)"([^>]*)>([^<]*)</g,(_,cn,attrs,en) =>
+          `data-other="${zh ? en : cn}"${attrs}>${zh ? cn : en}<`)
+        .replace(/href="([\w-]+)\.html([#?][^"]*)?"/g,(_,entry,suffix="") =>
+          `href="${file(entry,zh)}${suffix}"`)
+        .replace('<div class="display-tools"></div>',`<div class="display-tools"><a href="${file(page,!zh)}" lang="${zh?"en":"zh-CN"}">${zh?"English":"中文"}</a></div>`);
+      if (!html.includes('rel="canonical"') || html.includes("<!-- site-") || html.includes("data-zh=")) {
+        throw new Error("Unfilled page template for "+page);
+      }
+      writeFileSync(dest+"/"+file(page,zh),html);
+      urls.push(`  <url><loc>${escape(canonical(base,page,zh))}</loc></url>`);
+    }
+  }
+  writeFileSync(dest+"/sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`);
+}

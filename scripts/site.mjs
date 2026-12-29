@@ -1,21 +1,26 @@
 // Publish only static examples and presentation controls. No content scripts,
 // browser permissions, private repository history or extension archive.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import octicons from "@primer/octicons";
+import { siteBase, writePages } from "./pages.mjs";
 import "../extension/vendor/english.js";
 import "../extension/vendor/tagger.js";
 import "../extension/emphasis.js";
 import "../extension/core.js";
 import "../extension/speech.js";
-BoldletSpeech.init(JSON.parse(readFileSync("extension/vendor/sounds.json","utf8")));
+const sounds = JSON.parse(readFileSync("extension/vendor/sounds.json","utf8"));
+BoldletSpeech.init(sounds);
+const base = siteBase(process.env.BOLDLET_SITE_URL);
 import "../extension/trials.js";
 const dest = "dist/site";
 mkdirSync(dest + "/vendor", { recursive: true });
 mkdirSync(dest + "/guide", { recursive: true });
-const mark = octicons["mark-github"].toSVG({width:20, height:20});
-writeFileSync(dest + "/index.html", readFileSync("web/index.html", "utf8").replace("<!-- github-mark -->", mark));
-for (const file of ["site.css", "site.js"]) copyFileSync("web/" + file, dest + "/" + file);
-for (const file of ["ui.css","contrast.js","display.js","core.js","recall.js","compare.html","compare.js","compare.css","type.css","type.js","guide.html","guide.css","guide.js","vendor/font-select.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+for (const file of [
+  "site.css", "site.js", "routes.js", "routes.css", "info.css", "info.js",
+  "share-en.png", "share-zh.png", "share-speech-en.png", "share-speech-zh.png",
+]) copyFileSync("web/" + file, dest + "/" + file);
+// The checker loads this file only after the reader requests pronunciation cues.
+writeFileSync(dest+"/sounds.js", "BoldletSpeech.init("+JSON.stringify(sounds)+");\n");
+for (const file of ["ui.css","contrast.js","display.js","core.js","recall.js","speech.js","compare.js","compare.css","type.css","type.js","guide.css","guide.js","vendor/font-select.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of [
@@ -47,6 +52,7 @@ for (const sample of samples) {
     return { text, variants, links:BoldletSpeech.ranges(text) };
   });
 }
+writePages(dest,base,samples[0]);
 writeFileSync(dest + "/samples.js", "const samples = " + JSON.stringify(samples) + ";\n");
 for (const story of BoldletTrials) {
   story.variants = {};

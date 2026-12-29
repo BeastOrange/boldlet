@@ -16,7 +16,7 @@ import "../extension/speech.js";
 BoldletSpeech.init(JSON.parse(await readFile("extension/vendor/sounds.json","utf8")));
 
 const root = resolve("dist/site");
-const out = resolve("output/playwright");
+const out = resolve(process.env.BOLDLET_OUTPUT || "output/playwright");
 await mkdir(out, {recursive:true});
 const url = process.env.SITE_URL || "https://boldlet.test/demo/";
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH, channel:"chromium"});
@@ -80,7 +80,7 @@ try {
   const samples = JSON.parse(await readFile("extension/passages.json"));
   for (let i=0;i<samples.length;i++) {
     const story = samples[i];
-    assert.equal(await $("h1").textContent(), story.title);
+    assert.equal(await $("#story-title").textContent(), story.title);
     const baseline = await wordLines();
     const speech = $("[name=linking]");
     const marks = $(".prose [data-boldlet-sound]");
@@ -179,6 +179,9 @@ try {
     }
     await $("#next").click();
   }
+  // The first passage now includes static marks before the settings hydrate.
+  await page.waitForURL(url => url.hash === "#appearance");
+  await $("#emphasis-toggle").waitFor();
   await $(".prose span").first().waitFor();
   assert.equal(await $("#customize").getAttribute("aria-expanded"),"true");
   assert.ok(await $("[name=contrast]").isVisible());

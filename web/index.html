@@ -3,11 +3,8 @@
 <head>
   <meta charset="utf-8">
   <script src="contrast.js"></script>
-  <script src="display.js"></script>
+  <!-- site-head -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>boldlet | English reading for Chrome</title>
-  <meta name="description" content="Try adaptive word emphasis on English passages. Change the typeface, size, spacing and background with a live preview of the boldlet reader.">
-  <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="ui.css">
   <link rel="stylesheet" href="type.css">
   <link rel="stylesheet" href="site.css">
@@ -21,16 +18,16 @@
 <body>
   <header>
     <div class="wrap between">
-      <div class="identity row">
-        <a data-local class="brand" href="./index.html" aria-label="boldlet"><b>bold</b>let</a>
-        <span data-text="intro">English reading for Chrome</span>
-      </div>
+      <h1 class="identity row">
+        <a data-local class="brand" href="index.html" aria-label="boldlet"><b>bold</b>let</a>
+        <span data-zh="Chrome 英文阅读扩展">English reading for Chrome</span>
+      </h1>
       <nav class="row">
-        <a data-local id="guide" href="guide.html#action" data-text="guide">Guide</a>
+        <a data-local id="guide" href="guide.html#action" data-zh="指南">Guide</a>
         <a id="github" href="https://github.com/BeastOrange/boldlet" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><!-- github-mark --></a>
         <div class="display-tools"></div>
         <a data-local class="btn primary" id="get" href="guide.html">
-          <span><span data-text="install">Install</span><span id="platform"> in Chrome</span></span>
+          <span><span data-zh="安装">Install</span><span id="platform" data-zh="到 Chrome"> in Chrome</span></span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
         </a>
       </nav>
@@ -46,32 +43,33 @@
             <button type="button" id="next" aria-label="Next passage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
           </div>
         </div>
-        <h1 lang="en" aria-live="polite">The last ferry</h1>
-        <div class="prose" lang="en"></div>
+        <h2 id="story-title" lang="en" aria-live="polite">The last ferry</h2>
+        <div class="prose" lang="en"><!-- passage --></div>
       </div>
     </section>
     <aside aria-label="Reading settings">
       <button type="button" id="customize" aria-expanded="false" aria-controls="adjustments">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>
-        <span data-text="appearance">Appearance</span>
+        <span data-zh="排版">Appearance</span>
       </button>
       <div class="controls" id="adjustments"></div>
     </aside>
   </main>
   <footer class="wrap between">
     <div class="row">
-      <a data-local id="compare-styles" data-text="compare" href="compare.html">Compare styles</a>
-      <button data-text="why" data-modal="why">How emphasis works</button>
+      <a data-local id="compare-styles" data-zh="试读对比" href="compare.html">Compare styles</a>
+      <a data-local href="connected-speech.html" data-zh="英语连读">Connected speech</a>
+      <button data-zh="加粗原理" data-modal="why">How emphasis works</button>
     </div>
     <div class="row">
-      <button data-text="privacy" data-modal="privacy">Privacy</button>
-      <a href="LICENSE.txt" data-text="license">License</a>
-      <a href="NOTICE.txt" data-text="credits">Credits</a>
+      <a data-local href="privacy.html" data-zh="隐私">Privacy</a>
+      <a href="LICENSE.txt" data-zh="许可">License</a>
+      <a href="NOTICE.txt" data-zh="致谢">Credits</a>
     </div>
   </footer>
   <dialog aria-labelledby="dialog-title">
     <div class="between"><h2 id="dialog-title"></h2><button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
-    <p></p><a id="study" href="https://pubmed.ncbi.nlm.nih.gov/42685589/" target="_blank" rel="noopener" data-text="study"></a>
+    <p></p><a id="study" href="https://pubmed.ncbi.nlm.nih.gov/42685589/" target="_blank" rel="noopener" data-zh="查看二语阅读研究">Read the study on second-language reading</a>
   </dialog>
 </body>
 </html>
