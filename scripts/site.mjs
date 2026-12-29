@@ -21,7 +21,7 @@ for (const file of [
 ]) copyFileSync("web/" + file, dest + "/" + file);
 // The checker loads this file only after the reader requests pronunciation cues.
 writeFileSync(dest+"/sounds.js", "BoldletSpeech.init("+JSON.stringify(sounds)+");\n");
-for (const file of ["ui.css","contrast.js","display.js","core.js","recall.js","speech.js","compare.js","compare.css","type.css","type.js","guide.css","guide.js","vendor/font-select.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
+for (const file of ["ui.css","contrast.js","display.js","core.js","card-layout.js","card.js","card.css","language.js","emphasis.js","vendor/english.js","vendor/tagger.js","recall.js","speech.js","compare.js","compare.css","type.css","type.js","guide.css","guide.js","vendor/font-select.js","vendor/colors.css","vendor/newsreader.woff2","icons/128.png"]) {
   copyFileSync("extension/" + file, dest + "/" + (file.startsWith("icons") ? "icon.png" : file));
 }
 for (const screen of [
@@ -42,8 +42,10 @@ for (const screen of ["launcher","launcher-small","excerpt"]) {
 copyFileSync("LICENSE", dest + "/LICENSE.txt");
 const licenses = readFileSync("extension/vendor/NOTICE.txt", "utf8");
 writeFileSync(dest + "/NOTICE.txt", licenses.split("Mozilla Readability")[0] +
-  "Radix Colors 3.0" + licenses.split("Radix Colors 3.0")[1] +
+  "Hyphen 1.14.1" + licenses.split("Hyphen 1.14.1")[1] +
   "\nOcticons\n\n" + readFileSync("node_modules/@primer/octicons/LICENSE", "utf8"));
+// A local script works on both HTTPS and file:// without cross-origin fetch.
+writeFileSync(dest + "/vendor/sounds.js", "BoldletSpeech.init(" + JSON.stringify(sounds) + ");\n");
 const samples = JSON.parse(readFileSync("extension/passages.json", "utf8"));
 for (const sample of samples) {
   // Precompute just the sample passages with the live extension engine.
