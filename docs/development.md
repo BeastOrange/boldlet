@@ -52,7 +52,7 @@ The button position and page dismissal live in the document until reload. A sess
 
 The [Base UI Select](https://base-ui.com/react/components/select) widget is built from [font-select.jsx](../scripts/font-select.jsx). Only the demo and the extension reader load that bundle. The GitHub mark is embedded at build time from Octicons. Both work offline.
 
-`displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo has separate `boldlet.display` local storage and carries these three choices and contrast in its internal links, so navigation still works with storage disabled. The theme runs only on boldlet pages.
+`displayPrefs` stores interface language, theme and the last light background in `chrome.storage.local`. The previous `readerPrefs.paper` setting is used only if the new record is absent. The stand-alone demo keeps its own `boldlet.display` preferences. The language in a page URL wins over saved preferences. File links carry the display choices. Hosted links carry nondefault settings so the demo can work even when storage is disabled. The theme runs only on boldlet pages.
 
 On macOS with permission to post events, add `BOLDLET_NATIVE_KEYS=1` to the browser suite to send a real Option+R only to the test browser. This optional check needs Swift and Chrome for Testing. The default suite checks the registered shortcut and invokes its handler directly.
 
@@ -144,7 +144,7 @@ The content script reads `vendor/sounds.json` directly with credentials omitted 
 
 - `npm run vendor` copies the project license and regenerates the local tagger, pronunciation index, spelling patterns, article extractor, typeface picker, font, Radix tokens and third-party notices from the locked packages. Review any change to `extension/vendor/` before committing.
 - `npm run icons` typesets the wordmark in the bundled Newsreader font. The small square toolbar icons use the full seven letters.
-- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The demo ships the built-in stories with precomputed emphasis and speech ranges. The demo requires no extension permissions and omits the full dictionary.
+- `npm run site` writes a stand-alone folder to `dist/site/`. Open `index.html` directly, including on a machine without Node. The stories have precomputed emphasis and speech ranges. Only the separate connected speech checker loads the full pronunciation index, after a request to mark a sentence. It works offline.
 - `npm run test:site` rebuilds the site and checks a simulated HTTPS deployment under a subdirectory. To check direct disk access as well, run `SITE_URL="file://$PWD/dist/site/index.html" npm run test:site` in a path without spaces.
 - For an ordinary HTTP test page, start `python3 -m http.server 8080 --bind 127.0.0.1` from the repository root and open [the comparison fixture](http://127.0.0.1:8080/demo/). The first passage is deliberately excluded from formatting.
 - `npm run package` writes `dist/boldlet-<version>.zip` from a runtime allowlist with stable timestamps. Unzip into a fresh folder and rerun the browser suite with `BOLDLET_DIR` set to it.
@@ -163,5 +163,31 @@ The installation screenshots ship only in the static site. The browser suite in 
 Run `npm run capture:docs` to render the README comparison and link previews with the bundled font, emphasis parser and pronunciation dictionary. Review the results in `output/docs/`. Copy `ferry-*.png` and `wordmark*.png` into `docs/readme/`, and `share-*.png` into `web/`. The capture checks for intact blue lines on the 1280 × 640 previews. The website build uses the reviewed files without a browser.
 
 For the README menu screenshots, copy `scope-en-US.png` and `scope-zh-CN.png` from the browser output to `docs/hide-en-US.png` and `docs/hide-zh-CN.png`.
+
+## Static site
+
+The [page generator](../scripts/pages.mjs) writes the following files. Open either language directly. A first visit does not require an extension, a server or a machine with Node.
+
+| Page | English | 简体中文 |
+| --- | --- | --- |
+| Reader demo | `index.html` | `zh.html` |
+| Side-by-side reading samples | `compare.html#styles` | `compare-zh.html#styles` |
+| Four passages and comfort ratings | `compare.html` | `compare-zh.html` |
+| Connected speech checker | `connected-speech.html` | `connected-speech-zh.html` |
+| Installation and shortcuts | `guide.html` | `guide-zh.html` |
+| Privacy | `privacy.html` | `privacy-zh.html` |
+
+Without scripts the demo has the opening passage, the comparison page has all four styles, and the checker has worked examples. The interactive tools enhance these pages. A deep link to a style, such as `zh.html?style=starts#appearance`, has the same canonical address as the default demo. Use `?speech=1#appearance` to opt into the pronunciation sample. Practice text never belongs in a link.
+
+`BOLDLET_SITE_URL` is the HTTPS directory used in canonical URLs, language alternates, social previews and `sitemap.xml`. The default is `https://beastorange.github.io/boldlet/`. If the destination changes, set this variable before building and testing. Internal links and resources stay relative so the same files work on disk.
+
+```sh
+BOLDLET_SITE_URL=https://example.org/reading/ npm run test:site
+npm run site
+```
+
+The second command rebuilds with the default base in a shell without an exported override. [Discovery checks](../tests/discovery.mjs) cover every HTML file with scripts off and on, reciprocal language links, resource paths, the sitemap, responsive screenshots and the checker’s first dictionary load. Set `BOLDLET_OUTPUT` to isolate screenshots and test profiles. These are local checks. They cannot verify an HTTP deployment or search indexing.
+
+Keep the verified extension ZIP address in `scripts/pages.mjs` and both READMEs in sync. Update all three together after verifying a new release asset. The source archive and the demo are separate from the extension.
 
 The `gh-pages` branch holds only the generated site. Repository visibility and hosting are separate decisions. A branch alone does not create a hosted site.

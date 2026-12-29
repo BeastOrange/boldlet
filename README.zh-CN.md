@@ -23,7 +23,7 @@
 
 同一句话，选「词组」会突出 **slipped away**，选「整词」会突出 **slipped**，选「词首」则只加粗 **slip**ped 的前四个字母。
 
-解压「离线试读」包，打开 `index.html` 就能体验。点「试读对比」，读四篇短文，每篇只选阅读感受。没有计时，也没有理解题。
+解压「离线试读」包，打开 `index.html`。点「试读对比」读四篇短文，只选阅读感受，不计时、不答题。
 
 ## 安装到 Chrome
 
@@ -33,7 +33,9 @@
 
 点击网页边缘的 **b** 就能打开[设置面板](extension/guide/action-zh-CN.png)。如果只想在特定文章里使用，可以关闭「自动应用」。在 Mac 上按 <kbd>Option</kbd> + <kbd>R</kbd>，在 Windows 上按 <kbd>Alt</kbd> + <kbd>R</kbd>，就能把偏好应用到当前页。
 
-## 连读与省音
+## 用文章练习词组和发音
+
+点击[「打开阅读器」](extension/guide/reader-zh-CN.png)，选中 *slipped away*，再点「在文中遮住」。这组词每次出现的地方都会留空。顺着句子往下读，试着想起原词，再点「显示答案」核对。
 
 打开「连读与省音」，把鼠标移到 *last ferry* 之间的蓝线上。语速快时，*last* 末尾的 /t/ 有时会省略。再看 *support to*，相邻的两个 /t/ 可以连在一起，舌尖只松开一次。
 
@@ -45,7 +47,7 @@ boldlet 会查本机的美式英语发音词典，自动比对相邻单词的首
 
 支持桌面版 Chrome 112 及以上版本和兼容的 Chromium 浏览器。扩展在普通网页上跳过编辑区、代码和导航栏，不处理浏览器内置 PDF 查看器和内嵌框架中的文字。
 
-[阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [阅读研究](docs/research.zh-CN.md) / [构建与测试](docs/development.md)
+[阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [仿生阅读研究与加粗原理](docs/research.zh-CN.md) / [构建与测试](docs/development.md)
 
 ## 许可
 

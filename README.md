@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-<p align="center">boldlet highlights phrases and marks connected speech in the English articles you read in Chrome.</p>
+<p align="center">boldlet is a Chrome extension that highlights phrases and marks connected speech in English articles.</p>
 
 <p align="center">
   <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>Download ZIP</strong></a> &nbsp;&nbsp;
@@ -33,7 +33,9 @@ To try it before installing, unzip the **offline demo** and open `index.html`. C
 
 Click the **b** at the edge of the page to open [settings](extension/guide/action-en-US.png). If you prefer to choose when to use boldlet, turn off **Auto-apply**. Press <kbd>Option</kbd> + <kbd>R</kbd> on Mac or <kbd>Alt</kbd> + <kbd>R</kbd> on Windows to apply your settings to one page.
 
-## Reading aloud
+## Practice with an article
+
+Choose [**Open reader**](extension/guide/reader-en-US.png) and select *slipped away*. Click **Hide in article** to cover that phrase wherever it appears. Read the sentence again, then click **Reveal** to check the wording.
 
 Turn on **Connected speech** and hover over the blue line in *last ferry*. In quick speech, the /t/ at the end of *last* can disappear. In *support to*, the two /t/ sounds can share a single release.
 
@@ -45,7 +47,7 @@ boldlet processes English text on your device. It saves preferences and paused s
 
 It works on ordinary web pages in desktop Chrome 112+ and compatible Chromium browsers. It skips editors, code and navigation. Built-in PDF viewers and embedded frames are outside its scope.
 
-[Reader and vocabulary practice](docs/guide.md#in-the-reader) / [Reading research](docs/research.md) / [Build and test](docs/development.md)
+[Reader and vocabulary practice](docs/guide.md#in-the-reader) / [Bionic Reading research and boldlet’s approach](docs/research.md) / [Build and test](docs/development.md)
 
 ## License
 
