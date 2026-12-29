@@ -219,3 +219,20 @@ export async function checkDemoDisplay(page, output, wordLines) {
   await page.setViewportSize({width:1440,height:960});
   await page.evaluate(() => document.fonts.ready);
 }
+
+// Compare visible letters, since collapsed spaces may belong to either line.
+export function letterLines(root) {
+  const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const tops = [];
+  const range = new Range();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    for (let i=0; i<node.length; i++) {
+      if (!/[A-Za-z]/.test(node.data[i])) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      tops.push(Math.round(range.getBoundingClientRect().top - root.getBoundingClientRect().top));
+    }
+  }
+  return tops;
+}

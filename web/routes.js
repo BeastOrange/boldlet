@@ -39,5 +39,18 @@ globalThis.BoldletSite = (() => {
     locale = next;
   }
 
+  // A direct link shows the same sentence immediately. Keep the styles out of
+  // the way of readers who prefer to rate the four passages without labels.
+  document.addEventListener("DOMContentLoaded", () => {
+    const styles = document.getElementById("styles");
+    if (!styles) return;
+    const openExamples = () => {
+      styles.open = location.hash === "#styles";
+      if (styles.open) styles.scrollIntoView();
+    };
+    openExamples();
+    addEventListener("hashchange",openExamples);
+  });
+
   return {language, link, translate};
 })();

@@ -133,20 +133,22 @@ function guide(zh) {
 
 function compare(story,zh) {
   const text = story.paragraphs[0].text.split(". ")[0]+".";
-  const labels = zh ? ["原文","词组","整词","词首"] : ["Original","Phrases","Words","Word starts"];
+  const labels = [["Original","原文"],["Phrases","词组"],["Words","整词"],["Word starts","词首"]];
   const variants = ["plain",...Boldlet.modes].map((mode,i) => {
     const ranges = i ? BoldletEmphasis.ranges(text,{mode}) : [];
-    return `<section><h3>${labels[i]}</h3><p class="prose" lang="en">${emphasis(text,ranges)}</p></section>`;
+    const [en,cn] = labels[i];
+    return `<section>
+      <h3 id="style-${mode}" data-zh="${cn}">${en}</h3>
+      <p class="prose" lang="en">${emphasis(text,ranges)}</p>
+      <a class="btn" data-local href="index.html?style=${mode}#appearance" aria-describedby="style-${mode}" data-zh="试读文章">Read a passage</a>
+    </section>`;
   });
   return read("extension/compare.html")
     .replaceAll('href="guide.html"','href="index.html"')
     .replace('id="back" href="index.html"></a>',`id="back" href="index.html">${zh?"返回展示页":"Back to demo"}</a>`)
     .replace('id="step"></h1>',`id="step">${zh?"英文试读对比":"Compare English reading styles"}</h1>`)
-    .replace('tabindex="-1"></h2>',`tabindex="-1">${zh?"同一句话，四种排版":"One sentence, four styles"}</h2>`)
-    .replace('<div id="content"></div>',`<div id="content" class="comparison"><p>${zh
-      ? "先看原句，再试试按词组、整词或词首加粗。你可以在试读中只记录阅读感受，不用回答问题。"
-      : "Read the original, then try bold phrases, whole words or word starts. The interactive comparison asks only how each passage feels."}</p>
-      ${variants.join("\n")}</div>`);
+    .replace('tabindex="-1"></h2>',`tabindex="-1">${zh?"哪些词值得加粗？":"Which words should stand out?"}</h2>`)
+    .replace("</main>",read("web/styles.html").replace("<!-- variants -->",variants.join("\n"))+"</main>");
 }
 
 function info(page) {

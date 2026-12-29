@@ -36,7 +36,8 @@ dialog { background: var(--paper); color: var(--ink); border: var(--hair); margi
 dialog::backdrop { background: var(--night-1); opacity: .25; }
 dialog h2 { font: 500 30px/1.1 var(--book); letter-spacing: -.025em; }
 dialog p { margin-top: 14px; line-height: 1.65; }
-dialog a { margin-top: 16px; display: inline-block; }
+dialog a { margin-top: 14px; display: block; width: fit-content; }
+.example-link { font-weight: 550; }
 @media(max-width: 1040px) {
   main { grid-template-columns: minmax(0, 1fr) 290px; }
   .page { padding-inline: 0 36px; }

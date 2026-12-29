@@ -80,14 +80,12 @@ function turn(step) {
 }
 $("#next").onclick = () => turn(1);
 $("#prev").onclick = () => turn(-1);
-for (const button of document.querySelectorAll("[data-modal]")) {
-  button.onclick = () => {
-    const key = button.dataset.modal;
-    $("#dialog-title").textContent = button.textContent;
-    $("dialog p").textContent = copy(key + "Body");
-    $("#study").hidden = key !== "why";
-    $("dialog").showModal();
-  };
-}
+$("[data-modal=why]").onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  $("#dialog-title").textContent = event.currentTarget.textContent;
+  $("dialog p").textContent = copy("whyBody");
+  $("dialog").showModal();
+};
 $("#close").onclick = () => $("dialog").close();
 BoldletUI.ready.then(() => BoldletUI.mount(localize));

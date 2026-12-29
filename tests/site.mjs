@@ -1,5 +1,5 @@
 import { chooseFont, checkFontMenu } from "./font.mjs";
-import { checkDemoDisplay, checkPaper } from "./display.mjs";
+import { checkDemoDisplay, checkPaper, letterLines } from "./display.mjs";
 import { checkGuide } from "./guide.mjs";
 import { exerciseLines } from "./lines.mjs";
 import { checkRecall } from "./recall.mjs";
@@ -55,22 +55,7 @@ try {
   }
   await visitRepository();
   await checkRecall(page,out);
-  // Check the rendered line of each word, including spans split inside words.
-  const wordLines = () => $(".prose").evaluate(root => {
-    const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-    const tops = [];
-    const range = new Range();
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      for (let i=0; i<node.length; i++) {
-        if (!/[A-Za-z]/.test(node.data[i])) continue;
-        range.setStart(node, i);
-        range.setEnd(node, i + 1);
-        tops.push(Math.round(range.getBoundingClientRect().top - root.getBoundingClientRect().top));
-      }
-    }
-    return tops;
-  });
+  const wordLines = () => $(".prose").evaluate(letterLines);
   await checkDemoDisplay(page, out, wordLines);
   for (const width of [1440,1024,941,820,781,768,601,560,390,320]) {
     await page.setViewportSize({width,height:900});

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { letterLines } from "./display.mjs";
 import { siteBase } from "../scripts/pages.mjs";
 
 const root = resolve("dist/site");
@@ -146,6 +147,39 @@ async function checkPages(javaScriptEnabled) {
   console.log(files.length,"routes with JS",javaScriptEnabled?"enabled":"disabled");
 }
 
+async function checkStyles() {
+  const page = await openPage({ viewport:{width:390,height:844} });
+  const $ = selector => page.locator(selector);
+  await page.goto(host+"zh.html");
+  await $("[data-modal=why]").click();
+  await $("dialog .example-link").click();
+  await $("#styles[open] .evidence").waitFor();
+  assert.equal(new URL(page.url()).hash,"#styles");
+  await $("[data-lang=en]").click();
+  assert.equal(page.url(),host+"compare.html#styles");
+  assert.match(await $("#styles summary").innerText(),/four reading styles/);
+  for (const width of [320,390,600,601,768,1120]) {
+    await checkWidth(page,"styles",width);
+    const paragraphs = await $("#styles .prose").all();
+    const lines = await Promise.all(paragraphs.map(p => p.evaluate(letterLines)));
+    for (const actual of lines.slice(1)) assert.deepEqual(actual,lines[0],"line breaks at "+width);
+    await $("#styles").screenshot({path:output+"/styles-"+width+".png"});
+  }
+  assert.equal(new Set(await $("#styles section p").allTextContents()).size,1);
+  assert.equal(await $("#styles section").count(),4);
+  for (const mode of ["plain","groups","words","starts"]) {
+    await page.goto(host+"compare-zh.html#styles");
+    const link = $('#styles a[href*="style='+mode+'"]');
+    await link.click();
+    await $("#emphasis-toggle").waitFor();
+    assert.equal(await $("#emphasis-toggle").isChecked(),mode !== "plain");
+    if (mode !== "plain") assert.equal(await $("[name=mode]:checked").inputValue(),mode);
+    assert.equal(await $("html").getAttribute("lang"),"zh-CN");
+    assert.equal(await $("#customize").getAttribute("aria-expanded"),"true");
+  }
+  await page.close();
+}
+
 async function checkTool(disk) {
   const page = await openPage({viewport:{width:390,height:844}});
   const $ = selector => page.locator(selector);
@@ -219,6 +253,7 @@ try {
   await checkPages(false);
   await checkPages(true);
   assert.equal(requests.some(url => url.includes("sounds.js")),false,"tool dictionary must be opt-in");
+  await checkStyles();
   await checkTool(false);
   await checkTool(true);
   assert.deepEqual(errors,[]);
