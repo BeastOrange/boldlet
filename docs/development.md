@@ -56,7 +56,7 @@ The [Base UI Select](https://base-ui.com/react/components/select) widget is buil
 
 On macOS with permission to post events, add `BOLDLET_NATIVE_KEYS=1` to the browser suite to send a real Option+R only to the test browser. This optional check needs Swift and Chrome for Testing. The default suite checks the registered shortcut and invokes its handler directly.
 
-To exercise an unpacked upgrade, extract 0.3.0, 0.4.0, 0.5.0 or 0.6.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. Four launches with the same profile and extension ID cover installation, update and two restarts. The test checks the new worker, shortcut, stored contrast, site pauses, connected speech, session dismissal and persistent dismissal. The 0.6.0 worker has its own entry point because a closed-browser update over the same directory can keep running a previous script.
+To exercise an unpacked upgrade, extract 0.3.0, 0.4.0, 0.5.0, 0.6.0 or 0.7.0 into its own directory, set `BOLDLET_FROM` to that directory and `BOLDLET_DIR` to the new build, then run `node tests/upgrade.mjs`. Four launches with the same profile and extension ID cover installation, update and two restarts. The test checks the new worker, shortcut, stored contrast, site pauses, connected speech, session dismissal and persistent dismissal. The 0.6.0 worker has its own entry point because a closed-browser update over the same directory can keep running a previous script.
 
 ## Check performance
 
