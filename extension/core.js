@@ -226,16 +226,65 @@ globalThis.Boldlet = (() => {
     return registered;
   }
 
-  // Measure blocks together before the first write, never every glyph or every
-  // frame. A dense paragraph can still contain hundreds of separate marks.
-  function inkView(blocks) {
-    const visible = new WeakSet();
-    for (const node of moving.keys()) if (!node.isConnected) settle(node);
-    if (allowInkMotion()) for (const block of blocks) {
-      const {top,right,bottom,left} = block.getBoundingClientRect();
-      if (bottom > 0 && top < innerHeight && right > 0 && left < innerWidth) visible.add(block);
+  // A single paragraph can fill several screens. Locate the two visible edges
+  // by binary search, then check membership without measuring individual words.
+  function clippedText(block, box) {
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (/\S/.test(walker.currentNode.data)) nodes.push(walker.currentNode);
+    const area = document.createRange();
+    function edge(above, text) {
+      let lo = 0, hi = text ? text.length : nodes.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (text) {
+          area.setStart(text,mid);
+          area.setEnd(text,mid+1);
+        } else area.selectNodeContents(nodes[mid]);
+        const rect = area.getBoundingClientRect();
+        if (above ? rect.bottom <= 0 : rect.top < innerHeight) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo;
     }
-    return visible;
+    const start = box.top < 0 ? edge(true) : 0;
+    const end = box.bottom > innerHeight ? edge(false) : nodes.length;
+    if (start >= end) return;
+    // A run of plain text can wrap onto the next screen. Refine just the
+    // boundary nodes, or new word starts there would be counted as visible.
+    const first = nodes[start], last = nodes[end-1];
+    const from = box.top < 0 ? edge(true,first) : 0;
+    const to = box.bottom > innerHeight ? edge(false,last) : last.length;
+    area.setStart(first,from);
+    area.setEnd(last,to);
+    return area;
+  }
+
+  // Read all geometry before the first write, never during a frame.
+  function inkView(blocks) {
+    if (!allowInkMotion()) return;
+    const visible = new WeakMap();
+    for (const node of moving.keys()) if (!node.isConnected) settle(node);
+    for (const block of blocks) {
+      const box = block.getBoundingClientRect();
+      if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) continue;
+      const full = box.top >= 0 && box.bottom <= innerHeight;
+      visible.set(block, full ? true : clippedText(block, box));
+    }
+    return (block, node=block, start, count) => {
+      const area = visible.get(block);
+      if (area === true) return true;
+      return area?.intersectsNode(node) && (node !== area.startContainer || start+count > area.startOffset) &&
+        (node !== area.endContainer || start < area.endOffset);
+    };
+  }
+
+  // A dense viewport may exceed the animation budget. Spread that budget
+  // across the visible lines so the lower half of a long paragraph moves too.
+  function limited(items) {
+    const count = maxMovingInk - moving.size;
+    if (items.length <= count) return items;
+    return Array.from({length:count}, (_,i) => items[Math.floor((i + .5) * items.length / count)]);
   }
 
   function level(node) {
@@ -284,26 +333,27 @@ globalThis.Boldlet = (() => {
     const style = inkStyle(stroke);
     const marks = [...root.querySelectorAll("[data-boldlet-ink]")].filter(node => owned.has(node));
     const block = node => node.closest("[data-boldlet],p,blockquote") || node.parentElement;
-    const visible = allowInkMotion() && inkView(new Set(marks.map(block)));
+    const visible = allowInkMotion() ? inkView(new Set(marks.map(block))) : undefined;
+    const retarget = new Map();
     for (const [node,run] of moving) {
-      if (!temporary.has(node) || !root.contains(node)) continue;
-      if (!visible || !visible.has(block(node))) settle(node);
-      else if (run.to[1]) tint(node,level(node),[stroke,1]);
+      if (!root.contains(node)) continue;
+      if (!visible?.(block(node),node)) settle(node);
+      else if (run.to[1]) retarget.set(node,level(node));
     }
+    if (visible) {
+      const fresh = marks.filter(node => !moving.has(node) && visible(block(node),node));
+      for (const node of limited(fresh)) retarget.set(node,level(node));
+    }
+    for (const [node,from] of retarget) tint(node,from,[stroke,1]);
     for (const node of marks) {
-      if (visible && visible.has(block(node)) && (moving.has(node) || moving.size < maxMovingInk)) {
-        tint(node,level(node),[stroke,1]);
-      } else {
-        settle(node);
-        node.setAttribute("style", style);
-      }
+      if (!retarget.has(node)) node.setAttribute("style", style);
     }
   }
 
   // Only the letters crossing an emphasis boundary need to move. Walk both
   // copies by character offset, including splits made by pronunciation marks.
-  function replaceInk(block, fragment, animate) {
-    if (!animate || !allowInkMotion() || block.textContent !== fragment.textContent) {
+  function replaceInk(block, fragment, visible) {
+    if (!visible?.(block) || !allowInkMotion() || block.textContent !== fragment.textContent) {
       block.replaceChildren(fragment);
       return;
     }
@@ -317,7 +367,8 @@ globalThis.Boldlet = (() => {
       while (offset < text.length && previous) {
         const from = level(previous.parentNode);
         const count = Math.min(text.length-offset, previous.length-start);
-        if (count && (from[0] !== to[0] || from[1] !== to[1]) && /\S/.test(text.data.slice(offset, offset+count))) {
+        if (count && (from[0] !== to[0] || from[1] !== to[1]) &&
+            visible(block, previous, start, count) && /\S/.test(text.data.slice(offset, offset+count))) {
           changes.push({text,offset,count,from,to});
         }
         offset += count;
@@ -331,7 +382,7 @@ globalThis.Boldlet = (() => {
       moving.get(node).animation.cancel();
       moving.delete(node);
     }
-    const jobs = changes.slice(0, maxMovingInk-moving.size).reverse();
+    const jobs = limited(changes).reverse();
     for (const job of jobs) {
       const {text,offset,count} = job;
       if (job.to !== plain && count === text.length && text.parentNode.childNodes.length === 1) {

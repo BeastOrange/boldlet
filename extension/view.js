@@ -83,7 +83,7 @@
     if (!data.linking) BoldletSpeech.release();
     const isCurrent = () => current === revision;
     const reveal = speechOnly && data.linking ? Boldlet.inView(prose.children) : undefined;
-    const visible = changeMode && Boldlet.inkView(prose.children);
+    const visible = changeMode ? Boldlet.inkView(prose.children) : undefined;
     let i = 0;
     while (i < entries.length) {
       const start = i;
@@ -99,8 +99,7 @@
           text, lang, data, line => chrome.i18n.detectLanguage(line), cache, isCurrent
         ) : {ranges:[], links:[]};
         if (!isCurrent() || (same && !entry.speech && !links.length)) return;
-        Boldlet.replaceInk(node, Boldlet.fragment(text, ranges, activeStrength, links, zh, reveal?.(node)),
-          changeMode && visible.has(node));
+        Boldlet.replaceInk(node, Boldlet.fragment(text, ranges, activeStrength, links, zh, reveal?.(node)), visible);
         entry.mode = mode;
         entry.speech = links.length > 0;
       }));

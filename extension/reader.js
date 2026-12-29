@@ -54,7 +54,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
       // One childList record. Never expose an empty wrapper to layout or
       // let our own observer mistake this swap for a site edit.
       internalWrites.add(wrapper);
-      Boldlet.replaceInk(wrapper, fragment, changing?.has(wrapper));
+      Boldlet.replaceInk(wrapper, fragment, changing);
       return wrapper;
     }
     wrapper = document.createElement("span");

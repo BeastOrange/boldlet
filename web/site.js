@@ -40,7 +40,7 @@ function render(data, key) {
     const visible = Boldlet.inkView(prose.children);
     story.paragraphs.forEach((paragraph,i) => {
       const block = prose.children[i];
-      Boldlet.replaceInk(block,line(paragraph),visible.has(block));
+      Boldlet.replaceInk(block,line(paragraph),visible);
     });
     return;
   }

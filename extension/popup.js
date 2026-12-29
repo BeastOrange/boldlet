@@ -47,7 +47,7 @@ function render(retracted = false, key) {
   }
   if (key === "strength" && preview !== "plain") Boldlet.reweight(sample, options.strength);
   else Boldlet.replaceInk(sample, Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
-    options.strength, links, BoldletUI.zh, drawSpeech), key === "mode");
+    options.strength, links, BoldletUI.zh, drawSpeech), key === "mode" ? Boldlet.inkView([sample]) : undefined);
   if (links) drawSpeech = false;
   preview = next;
 }
