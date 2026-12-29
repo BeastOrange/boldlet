@@ -22,7 +22,21 @@ html:not([data-paper]) #styles section h3 { margin-bottom: 10px; }
   #styles section .btn { grid-row: 1; }
   #styles .prose { grid-column: 1 / -1; }
 }
-.install-shot { max-width: 100%; }
+/* Show the static installation step until the guide has populated its controls. */
+.window:not([data-step]), .window[data-step] + .install-shot, a#next:not([href]),
+html[data-paper] #next:not([href]) + #compare-styles { display: none; }
+.install-shot {
+  margin: 0; min-width: 0; width: 100%; overflow: hidden;
+  border: .5px solid var(--edge); border-radius: 13px;
+}
+.copy noscript p { margin-top: 12px; }
+.install-shot img, .window[data-step=install] .capture {
+  display: block; width: 100%; aspect-ratio: 1680 / 884;
+}
+@media(max-width:600px) {
+  .install-shot { max-width: 522px; justify-self: center; }
+  .install-shot img, .window[data-step=install] .capture { aspect-ratio: 1040 / 884; }
+}
 .fallback { margin-top: 24px; color: var(--muted); }
 html:not([data-paper]) {
   & :is(aside, .arrows, .window, #next, #styles section .btn, .bar, #number, #practice-intro, #cue-demo) { display: none; }

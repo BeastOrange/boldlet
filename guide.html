@@ -38,8 +38,8 @@
   </header>
   <main>
     <section class="copy" aria-labelledby="step">
-      <h1 id="step" tabindex="-1">Install boldlet in Chrome</h1>
-      <div id="instructions"><p>Unzip the download. Open chrome://extensions, enable Developer mode, click Load unpacked and choose the folder containing manifest.json.</p><p>Refresh an English article. Open the toolbar icon or the floating b to choose emphasis, contrast and connected speech cues.</p><p>Press Option+R or Alt+R to apply your settings. Open the reader and choose Appearance for type, spacing and background.</p></div>
+      <h1 id="step" tabindex="-1">Add boldlet to Chrome</h1>
+      <div id="instructions"><p>Download and unzip boldlet. Open <code>chrome://extensions</code> and turn on Developer mode.</p><p>Click Load unpacked and choose the folder containing manifest.json.</p><noscript><p>Refresh an English article. Open the toolbar icon or floating b to change your settings. Press Option+R or Alt+R to apply them. For type, spacing and background, choose Appearance in the reader.</p></noscript></div>
       <div class="row actions">
         <a class="btn primary" id="download" href="https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip" target="_blank" rel="noopener">
           <span>Get the ZIP</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>
@@ -65,10 +65,18 @@
         <img class="excerpt" alt="" hidden>
       </span>
     </button>
-  <noscript><picture>
-      <source media="(max-width:600px)" srcset="guide/install-small-en-US.png">
-      <img class="install-shot" src="guide/install-en-US.png" alt="Developer mode and Load unpacked in Chrome">
-    </picture></noscript></main>
+  <figure class="install-shot">
+      <div class="bar" aria-hidden="true">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span>chrome://extensions</span>
+      </div>
+      <picture>
+        <source media="(max-width:600px) and (prefers-color-scheme:dark)" srcset="guide/install-small-night-en-US.png">
+        <source media="(max-width:600px)" srcset="guide/install-small-en-US.png">
+        <source media="(prefers-color-scheme:dark)" srcset="guide/install-night-en-US.png">
+        <img loading="lazy" src="guide/install-en-US.png" alt="Developer mode and Load unpacked in Chrome">
+      </picture>
+    </figure></main>
   <dialog>
     <button class="close" type="button" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
