@@ -1,0 +1,227 @@
+// Inspect every generated route without a network connection. The host and
+// subdirectory differ from the advertised canonical URLs on purpose.
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { chromium } from "playwright";
+import { siteBase } from "../scripts/pages.mjs";
+
+const root = resolve("dist/site");
+const output = resolve(process.env.BOLDLET_OUTPUT || "output/playwright","discovery");
+mkdirSync(output,{recursive:true});
+const host = "https://boldlet.test/preview/";
+const base = siteBase(process.env.BOLDLET_SITE_URL).href;
+const pairs = [
+  ["index.html","zh.html"], ["guide.html","guide-zh.html"], ["compare.html","compare-zh.html"],
+  ["connected-speech.html","connected-speech-zh.html"], ["privacy.html","privacy-zh.html"],
+];
+const files = pairs.flat();
+const hosted = file => file === "index.html" ? "" : file;
+assert.deepEqual(readdirSync(root).filter(file => file.endsWith(".html")).sort(),[...files].sort());
+for (const invalid of ["http://test/","https://test/?x","https://test/#a","https://user@test/"]) {
+  assert.throws(() => siteBase(invalid));
+}
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,channel:"chromium"});
+const findings = [], requests = [], errors = [];
+let dictionary = "normal", resume;
+async function inspect(page) {
+  return page.evaluate(() => {
+    const value = selector => document.querySelector(selector)?.content;
+    const og = key => value('meta[property="og:'+key+'"]');
+    const all = selector => [...document.querySelectorAll(selector)];
+    return {
+      lang:document.documentElement.lang, title:document.title, description:value("meta[name=description]"),
+      canonical:all('link[rel=canonical]').map(link => link.href),
+      alternates:Object.fromEntries(all("link[hreflang]").map(link => [link.hreflang,link.href])),
+      og:[og("title"), og("description"), og("url"), og("locale")],
+      image:og("image"), alt:og("image:alt"), card:value("meta[name='twitter:card']"),
+      h1:all("h1").map(node => node.textContent.trim()),
+      main:document.querySelector("main").innerText.trim().length,
+      anchors:all("a[href]").map(a => a.href),
+      paragraphs:all(".prose p").length,
+    };
+  });
+}
+
+async function checkWidth(page,file,width) {
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(() => document.fonts.ready);
+  const size = await page.evaluate(() => [document.documentElement.scrollWidth,innerWidth]);
+  assert.equal(size[0],size[1],file+" exceeds "+width+"px by "+(size[0]-size[1]));
+}
+
+async function openPage(options = {}) {
+  const page = await browser.newPage({reducedMotion:"reduce",...options});
+  page.setDefaultTimeout(5500);
+  page.on("pageerror",e => errors.push(e.message));
+  await page.route("**/*",async route => {
+    const request = route.request(), url = new URL(request.url());
+    if (url.protocol === "file:") return route.continue();
+    requests.push(url.href);
+    const name = url.pathname.slice("/preview/".length) || "index.html";
+    const file = resolve(root,name);
+    if (!url.href.startsWith(host) || !file.startsWith(root+"/") || !existsSync(file) || request.method() !== "GET") {
+      errors.push(url.href);
+      return route.abort();
+    }
+    if (name === "sounds.js") {
+      assert.equal(url.href,host+"sounds.js");
+      if (dictionary === "fail") return route.abort();
+      if (dictionary === "delay") await new Promise(resolve => {resume = resolve;});
+    }
+    return route.fulfill({path:file});
+  });
+  return page;
+}
+
+function assertMetadata(item,pair,zh) {
+  const file = pair[+zh];
+  const canonical = base+hosted(file);
+  assert.equal(item.lang,zh?"zh-CN":"en",file);
+  assert.deepEqual(item.canonical,[canonical]);
+  assert.ok(item.title.includes("boldlet") && item.description.length >= 28,file);
+  assert.deepEqual(item.alternates,{"en":base+hosted(pair[0]),"zh-Hans":base+pair[1],"x-default":base+hosted(pair[0])});
+  assert.deepEqual(item.og,[item.title,item.description,canonical,zh?"zh_CN":"en_US"]);
+  assert.equal(item.card,"summary_large_image");
+  assert.ok(item.alt && item.image.startsWith(base));
+  assert.equal(item.image,base+"share-"+(file.startsWith("connected-")?"speech-":"")+(zh?"zh":"en")+".png");
+  const png = readFileSync(resolve(root,item.image.slice(base.length)));
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1280,640]);
+  assert.ok(png.length < 1_000_000);
+  assert.equal(item.h1.length,1,file);
+  assert.ok(item.h1[0].length && item.main > 60,file+" must be readable");
+  assert.ok(item.anchors.length > 0,file);
+  for (const href of item.anchors) {
+    if (!href.startsWith(host)) {
+      assert.match(href,/^https:\/\/(github\.com|pubmed\.ncbi\.nlm\.nih\.gov|docs\.github\.com)\//);
+      continue;
+    }
+    const target = new URL(href).pathname.slice("/preview/".length) || "index.html";
+    assert.ok(existsSync(resolve(root,target)),file+" links to "+href);
+  }
+}
+
+async function checkPages(javaScriptEnabled) {
+  for (const pair of pairs) for (const zh of [false,true]) {
+    const name = pair[+zh];
+    const page = await openPage({javaScriptEnabled,locale:zh?"en-US":"zh-CN",colorScheme:zh?"light":"dark"});
+    await page.goto(host+hosted(name));
+    if (javaScriptEnabled) await page.locator("[data-theme=system]").waitFor();
+    const item = await inspect(page);
+    assertMetadata(item,pair,zh);
+    if (!javaScriptEnabled) {
+      assert.ok(item.anchors.includes(host+pair[+!zh]),name+" needs a language link");
+      assert.equal(await page.locator("[data-theme]").count(),0);
+      if (pair[0]==="compare.html") assert.equal(await page.locator(".comparison section").count(),4);
+      if (pair[0]==="guide.html") assert.ok(await page.locator("#download").isVisible());
+    }
+    if (pair[0]==="index.html") {
+      assert.equal(item.paragraphs,3);
+      assert.match(item.h1[0],/boldlet/i);
+      for (const alternate of pairs.slice(1)) assert.ok(item.anchors.includes(host+alternate[+zh]),alternate[+zh]);
+    }
+    if (pair[0]==="connected-speech.html") {
+      assert.deepEqual(await page.locator("dt u").allTextContents(),["t t","t n"]);
+      assert.equal(await page.locator("#practice").isVisible(),javaScriptEnabled);
+    }
+    findings.push({name,js:javaScriptEnabled,heading:item.h1[0],main:item.main,paragraphs:item.paragraphs,title:item.title,description:item.description});
+    for (const width of [320,390,768,1120]) {
+      await checkWidth(page,name,width);
+      if (width===1120 || width===390) {
+        await page.screenshot({path:output+"/"+name.split(".")[0]+(javaScriptEnabled?"":"-static")+"-"+width+".png",fullPage:true});
+      }
+    }
+    if (javaScriptEnabled) {
+      await page.locator("[data-lang="+(zh?"en":"zh")+"]").click();
+      assert.equal(page.url(),host+hosted(pair[+!zh]));
+      assertMetadata(await inspect(page),pair,!zh);
+      await page.reload();
+      assertMetadata(await inspect(page),pair,!zh);
+    }
+    await page.close();
+  }
+  const subset = findings.filter(x => x.js === javaScriptEnabled);
+  for (const key of ["title","description"]) assert.equal(new Set(subset.map(item => item[key])).size,files.length);
+  console.log(files.length,"routes with JS",javaScriptEnabled?"enabled":"disabled");
+}
+
+async function checkTool(disk) {
+  const page = await openPage({viewport:{width:390,height:844}});
+  const $ = selector => page.locator(selector);
+  const url = disk ? pathToFileURL(root+"/connected-speech.html").href : host+"connected-speech.html";
+  await page.goto(url);
+  await $("#check").waitFor();
+  const start = requests.length;
+  if (!disk) {
+    await $("#sentence").fill("中文 support to");
+    await $("#check").click();
+    assert.match(await $("#feedback").textContent(),/English/);
+    assert.ok(requests.slice(start).every(url => url === host+"icon.png"));
+    await $("#example").click();
+    dictionary = "fail";
+    await $("#check").click();
+    await $("#feedback").getByText(/Try again/).waitFor();
+    dictionary = "delay";
+    const started = page.waitForRequest(host+"sounds.js");
+    await $("#check").click();
+    await started;
+    await $("#sentence").fill("Changed before the dictionary arrived.");
+    resume();
+    await page.waitForFunction(() => !document.querySelector("#check").disabled);
+    assert.ok(await $("#result").isHidden());
+    dictionary = "normal";
+    await $("#example").click();
+  }
+  await $("#check").click();
+  await $("#result").waitFor();
+  assert.deepEqual(await $("#tips dt").allTextContents(),["stopped talking","black cat","passed by"]);
+  assert.deepEqual(await $("#reading [data-boldlet-sound]").allTextContents(),["ed t","ck c","ed b"]);
+  await $("[data-lang=zh]").click();
+  assert.match(await $("#tips").innerText(),/一次/);
+  await $("[data-theme=dark]").click();
+  await page.screenshot({path:output+"/cues-zh-dark.png",fullPage:true});
+  await $("#edit").click();
+  await $("#sentence").fill("that thing");
+  await $("#check").click();
+  assert.match(await $("#feedback").innerText(),/没有/);
+  assert.ok(await $("#result").isHidden());
+  const sample = "<b>localOnly</b> A black cat stopped talking.";
+  await $("#sentence").fill(sample);
+  await $("#check").click();
+  assert.equal(await $("#reading").textContent(),sample);
+  assert.equal(await $("#reading b").count(),0);
+  assert.deepEqual(await $("#tips dt").allTextContents(),["black cat","stopped talking"]);
+  assert.ok(!page.url().includes("localOnly"));
+  assert.ok(!await page.evaluate(() => JSON.stringify([localStorage,sessionStorage]).includes("localOnly")));
+  // Chromium may fetch the fixed favicon again on a language or theme change.
+  if (!disk) assert.deepEqual(requests.slice(start).filter(url => url !== host+"icon.png"),
+    [host+"sounds.js",host+"sounds.js"]);
+  await $("a.forward").click();
+  await $("#emphasis-toggle").waitFor();
+  assert.ok(await $("[name=linking]").isChecked());
+  assert.ok(await $(".prose [data-boldlet-sound]").count());
+  assert.equal(await $("html").getAttribute("lang"),"zh-CN");
+  await page.close();
+  console.log("Checked speech, privacy and article handoff on",disk?"file://":"HTTPS");
+}
+
+try {
+  const xml = readFileSync(root+"/sitemap.xml","utf8");
+  const xmlPage = await openPage();
+  const locs = await xmlPage.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml,"application/xml");
+    if (doc.documentElement.namespaceURI !== "http://www.sitemaps.org/schemas/sitemap/0.9") throw Error("Invalid sitemap");
+    return [...doc.querySelectorAll("loc")].map(el => el.textContent);
+  },xml);
+  assert.deepEqual(locs.sort(),files.map(file=>base+hosted(file)).sort());
+  await xmlPage.close();
+  await checkPages(false);
+  await checkPages(true);
+  assert.equal(requests.some(url => url.includes("sounds.js")),false,"tool dictionary must be opt-in");
+  await checkTool(false);
+  await checkTool(true);
+  assert.deepEqual(errors,[]);
+  writeFileSync(output+"/checks.json",JSON.stringify(findings,null,2)+"\n");
+  console.log("Checked all sitemap URLs, metadata, navigation and shares with no external requests.");
+} finally { await browser.close(); }

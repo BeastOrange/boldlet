@@ -18,7 +18,7 @@
     "site": "node scripts/site.mjs",
     "capture:guide": "node scripts/capture.mjs",
     "capture:docs": "node scripts/capture-docs.mjs",
-    "test:site": "npm run site && node tests/site.mjs"
+    "test:site": "npm run site && node tests/site.mjs && node tests/discovery.mjs"
   },
   "devDependencies": {
     "@base-ui/react": "1.10.0",

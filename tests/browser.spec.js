@@ -15,7 +15,7 @@ import { compareStyles } from "./compare.mjs";
 import { chromium } from "playwright";
 
 const extension = resolve(process.env.BOLDLET_DIR || "extension");
-const output = resolve("output/playwright");
+const output = resolve(process.env.BOLDLET_OUTPUT || "output/playwright");
 const locale = process.env.BOLDLET_LOCALE || "en-US";
 let browser;
 let controls;
