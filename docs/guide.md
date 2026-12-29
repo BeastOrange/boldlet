@@ -29,6 +29,14 @@ Choose **Open reader → Appearance**. The guide’s **Try a sample** opens *The
   <img src="../extension/guide/reader-en-US.png" width="820" alt="The sample article with the Appearance panel open and contrast set to 80%">
 </picture>
 
+### Practice reading faster
+
+1. Turn on **Emphasis** and choose **Phrases**. Read the first paragraph at your usual pace. Picture the scene as you read. The last ferry of the evening *slipped away*, or left quietly.
+2. Turn off **Emphasis** and reread the paragraph a little faster. Try taking in each familiar phrase as a whole. Slow down if you lose track of the meaning.
+3. Move to a paragraph you haven’t read. Try spotting phrases on your own, then turn the highlights back on if a long sentence trips you up.
+
+### Practice vocabulary and pronunciation
+
 Try selecting **slipped away** in the first paragraph. Click **Hide in article**, recall the missing words from context and click **Reveal** to check. **Done** clears the exercise. You can select one to five words. Matches stay in this tab.
 
 For pronunciation practice, turn on **Connected speech**. Hover over a blue line for a cue. You can leave just the lines on in the reader. Copying preserves the original text. The lines follow the system’s reduced motion setting.
