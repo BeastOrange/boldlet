@@ -8,10 +8,10 @@ const download = "https://github.com/BeastOrange/boldlet/releases/download/v0.7.
 
 const pages = {
   index: {
-    title: ["boldlet — English reading extension for Chrome", "boldlet 英文阅读插件 | 词组、整词和词首加粗"],
+    title: ["boldlet — English reading practice for Chrome", "boldlet 英文阅读插件 | 学词组，练习阅读速度"],
     description: [
-      "Try boldlet on an English story. Compare phrase, word and word-start emphasis, adjust contrast and spacing, and turn on connected speech cues in Chrome.",
-      "直接在英文短文上试用 boldlet，比较词组、整词和词首加粗，调整对比度、字体和间距，或打开英语连读与省音提示。支持 Chrome 浏览器。"
+      "Learn English phrases and practice reading faster in Chrome. Read with and without bold text, try connected speech cues and explore the research behind the exercise.",
+      "用英文原文学词组，练习阅读速度。先借助加粗提示，再读原文。试用 boldlet 的词组、整词、词首加粗与连读提示，了解五篇阅读研究的发现和局限。"
     ],
   },
   guide: {
@@ -122,7 +122,8 @@ function home(story,zh) {
     .replace("The last ferry</h2>",escape(story.title)+"</h2>")
     .replace("</section>",`<noscript><p class="fallback">${zh
       ? "boldlet 按词组加粗英文。打开试读对比，查看整词和词首加粗的区别。"
-      : "boldlet groups words into phrases. Compare styles to see the same sentence with whole words or word starts in bold."}</p></noscript></section>`);
+      : "boldlet groups words into phrases. Compare styles to see the same sentence with whole words or word starts in bold."}</p></noscript></section>`)
+    .replace("<!-- lesson -->",read("web/lesson.html").trim());
 }
 
 function guide(zh) {

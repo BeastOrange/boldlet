@@ -19,6 +19,17 @@ const pairs = [
 ];
 const files = pairs.flat();
 const hosted = file => file === "index.html" ? "" : file;
+const papers = [
+  "https://www.sciencedirect.com/science/article/pii/0010028574900152",
+  "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.845590/full",
+  "https://onlinelibrary.wiley.com/doi/abs/10.1111/ijal.12141",
+  "https://files.eric.ed.gov/fulltext/EJ1015754.pdf",
+  "https://pubmed.ncbi.nlm.nih.gov/38723450/",
+];
+for (const readme of ["README.md", "README.zh-CN.md"]) {
+  const text = readFileSync(readme, "utf8");
+  for (const url of papers) assert.ok(text.includes(url), readme + " is missing " + url);
+}
 assert.deepEqual(readdirSync(root).filter(file => file.endsWith(".html")).sort(),[...files].sort());
 for (const invalid of ["http://test/","https://test/?x","https://test/#a","https://user@test/"]) {
   assert.throws(() => siteBase(invalid));
@@ -40,6 +51,8 @@ async function inspect(page) {
       h1:all("h1").map(node => node.textContent.trim()),
       main:document.querySelector("main").innerText.trim().length,
       anchors:all("a[href]").map(a => a.href),
+      papers:all("#research a").map(a => a.href),
+      lesson:document.querySelector("#lesson-title")?.textContent,
       paragraphs:all(".prose p").length,
     };
   });
@@ -50,6 +63,13 @@ async function checkWidth(page,file,width) {
   await page.evaluate(() => document.fonts.ready);
   const size = await page.evaluate(() => [document.documentElement.scrollWidth,innerWidth]);
   assert.equal(size[0],size[1],file+" exceeds "+width+"px by "+(size[0]-size[1]));
+  if (file === "index.html" || file === "zh.html") {
+    const sentence = await page.locator(".lesson-line").evaluate(line => {
+      const word = line.querySelector("strong").getBoundingClientRect();
+      return word.height > 16 && word.width > 60 && line.scrollWidth <= line.clientWidth+1;
+    });
+    assert.ok(sentence,file+" example missing or clipped at "+width);
+  }
 }
 
 async function openPage(options = {}) {
@@ -95,8 +115,13 @@ function assertMetadata(item,pair,zh) {
   assert.equal(item.h1.length,1,file);
   assert.ok(item.h1[0].length && item.main > 60,file+" must be readable");
   assert.ok(item.anchors.length > 0,file);
+  if (pair[0] === "index.html") {
+    assert.match(item.lesson, zh ? /读/ : /read/i);
+    assert.deepEqual(item.papers,papers);
+  }
   for (const href of item.anchors) {
     if (!href.startsWith(host)) {
+      if (item.papers.includes(href) && papers.includes(href)) continue;
       assert.match(href,/^https:\/\/(github\.com|pubmed\.ncbi\.nlm\.nih\.gov|docs\.github\.com)\//);
       continue;
     }
@@ -129,6 +154,15 @@ async function checkPages(javaScriptEnabled) {
     if (pair[0]==="index.html") {
       assert.equal(item.paragraphs,3);
       assert.match(item.h1[0],/boldlet/i);
+      const research = page.locator("#research");
+      assert.equal(await research.evaluate(node => node.open),false);
+      await research.locator("summary").click();
+      await research.locator("a").first().waitFor();
+      assert.equal(await research.locator('a[target="_blank"][rel~="noopener"][rel~="noreferrer"]').count(),5);
+      assert.match(await research.innerText(),zh ? /没有直接/ : /did not test/);
+      assert.equal(await page.locator("#lesson-steps").isVisible(),javaScriptEnabled);
+      for (const width of [320,390,768,1120]) await checkWidth(page,name,width);
+      await research.locator("summary").click();
       for (const alternate of pairs.slice(1)) assert.ok(item.anchors.includes(host+alternate[+zh]),alternate[+zh]);
     }
     if (pair[0]==="connected-speech.html") {
