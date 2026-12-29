@@ -5,8 +5,8 @@
 <p align="center"><strong>读原文，学英语，逐步加快阅读速度。</strong></p>
 
 <p align="center">
-  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.7.0/boldlet-0.7.0.zip"><strong>下载扩展</strong></a> &nbsp;
-  <a href="https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip">离线试读</a> &nbsp;
+  <a href="https://github.com/BeastOrange/boldlet/releases/download/v0.8.0/boldlet-0.8.0.zip"><strong>下载扩展 ZIP</strong></a> &nbsp;
+  <a href="https://beastorange.github.io/boldlet/zh.html">在线试读</a> &nbsp;
   <a href="#练习背后的研究">研究依据</a> &nbsp;
   <a href="README.md" lang="en">English</a>
 </p>
@@ -36,11 +36,13 @@
 
 ## 安装到 Chrome
 
-想先体验，可以解压「离线试读」包，打开 `index.html`。点「试读对比」体验四种排版，不计时、不答题。
+无需安装就可以[在线对比四种排版](https://beastorange.github.io/boldlet/compare-zh.html#styles)。想离线练习，可以解压[离线试读包](https://github.com/BeastOrange/boldlet/archive/refs/heads/gh-pages.zip)，打开 `zh.html`。
 
-1. 把 `boldlet-0.7.0.zip` 解压到准备长期保留的文件夹。
+1. 把 `boldlet-0.8.0.zip` 解压到准备长期保留的文件夹。
 2. 打开 `chrome://extensions`，开启「开发者模式」，点击[「加载未打包的扩展程序」](extension/guide/install-zh-CN.png)，选择直接包含 `manifest.json` 的文件夹。克隆了仓库可以直接选 [`extension/`](extension/)。
 3. 在指南里点「试读文章」，或直接打开一篇英文文章。安装前打开的网页需要刷新一次。
+
+**扩展需要手动更新。** 将[最新版扩展 ZIP](https://github.com/BeastOrange/boldlet/releases/latest) 解压到原文件夹，在 `chrome://extensions` 中点击 boldlet 的「重新加载」，再刷新文章页。
 
 点击网页边缘的 **b** 就能打开[设置面板](extension/guide/action-zh-CN.png)。如果只想在特定文章里使用，可以关闭「自动应用」。在 Mac 上按 <kbd>Option</kbd> + <kbd>R</kbd>，在 Windows 上按 <kbd>Alt</kbd> + <kbd>R</kbd>，就能把偏好应用到当前页。
 
@@ -58,7 +60,7 @@ boldlet 会查本机的美式英语发音词典，自动比对相邻单词的首
 
 支持桌面版 Chrome 112 及以上版本和兼容的 Chromium 浏览器。扩展在普通网页上跳过编辑区、代码和导航栏，不处理浏览器内置 PDF 查看器和内嵌框架中的文字。
 
-[使用指南](docs/guide.zh-CN.md) / [阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [构建与测试](docs/development.md)
+[使用指南](docs/guide.zh-CN.md) / [阅读器与词汇练习](docs/guide.zh-CN.md#在阅读器中练习) / [隐私说明](https://beastorange.github.io/boldlet/privacy-zh.html) / [构建与测试](docs/development.md)
 
 ## 许可
 
