@@ -18,7 +18,7 @@ let paused = false, manual = false;
 let hiddenHere = false, hiddenSession = false, hiddenEverywhere = false;
 let marks, loading, preview;
 
-function render(retracted = false) {
+function render(retracted = false, key) {
   enabled.checked = options.enabled;
   linking.checked = options.linking;
   floating.checked = options.showLauncher;
@@ -45,8 +45,9 @@ function render(retracted = false) {
   if (!retracted && !plain && !options.linking && sample.querySelector("[data-boldlet-sound]")) {
     return Boldlet.hideLines(sample, () => render(true));
   }
-  sample.replaceChildren(Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
-    options.strength, links, BoldletUI.zh, drawSpeech));
+  if (key === "strength" && preview !== "plain") Boldlet.reweight(sample, options.strength);
+  else Boldlet.replaceInk(sample, Boldlet.fragment(text, plain ? [] : BoldletEmphasis.ranges(text, options),
+    options.strength, links, BoldletUI.zh, drawSpeech), key === "mode");
   if (links) drawSpeech = false;
   preview = next;
 }
@@ -55,7 +56,7 @@ async function save(key, value) {
   const old = key === pauseKey ? paused : options[key];
   if (key === pauseKey) paused = value;
   else options[key] = value;
-  render();
+  render(false, key);
   try {
     if (key === pauseKey && !value) await chrome.storage.local.remove(key);
     else await chrome.storage.local.set({ [key]: value });

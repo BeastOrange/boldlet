@@ -15,7 +15,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   const ink = createBoldletPageInk(settings.contrast);
   let running = true;
   let busy = false;
-  let reveal;
+  let reveal, changing;
   let revision = 0;
   let timer;
 
@@ -54,7 +54,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
       // One childList record. Never expose an empty wrapper to layout or
       // let our own observer mistake this swap for a site edit.
       internalWrites.add(wrapper);
-      wrapper.replaceChildren(fragment);
+      Boldlet.replaceInk(wrapper, fragment, changing?.has(wrapper));
       return wrapper;
     }
     wrapper = document.createElement("span");
@@ -183,7 +183,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
       if (ranges.length || links.length) wrap(node, text, ranges, links, ramp, mixed, previous);
       else unwrap(node);
     }
-    if (!waiting.size) reveal = undefined;
+    if (!waiting.size) reveal = changing = undefined;
     busy = false;
     schedule();
   }
@@ -201,6 +201,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
   function onChanges(records) {
     for (const record of records) {
       const target = record.target;
+      if (record.type === "childList" && Boldlet.inkCleanup(record)) continue;
       if (record.type !== "attributes" && internalWrites.delete(target)) continue;
       if (record.type === "attributes") {
         restore(target);
@@ -255,6 +256,7 @@ globalThis.createBoldletReader = (settings, detectLanguage, cache = new Map()) =
     // Keep the existing ink, site anchors, palettes and observers alive
     // while the next pass waits for language detection or the dictionary.
     const activate = linking && !settings.linking;
+    changing = mode !== settings.mode ? Boldlet.inkView(document.querySelectorAll("[data-boldlet='']")) : undefined;
     settings.mode = mode;
     settings.linking = linking;
     revision++;

@@ -24,18 +24,26 @@ function category() {
   const name = samples[current].category;
   $("#category").textContent = zh ? categories[name] || name : name;
 }
-function render(data, speechOnly = false) {
+function render(data, key) {
   const story = samples[current];
   const prose = $(".prose");
   const line = ({text, variants, links}) => Boldlet.fragment(text,
-    data.emphasis ? variants[data.mode] : [], data.strength, data.linking ? links : [], zh, speechOnly);
-  if (speechOnly) {
+    data.emphasis ? variants[data.mode] : [], data.strength, data.linking ? links : [], zh, key === "linking");
+  if (key === "linking") {
     story.paragraphs.forEach((paragraph,i) => {
       if (paragraph.links.length) prose.children[i].replaceChildren(line(paragraph));
     });
     return;
   }
   Boldlet.keepLines(prose);
+  if (key === "mode") {
+    const visible = Boldlet.inkView(prose.children);
+    story.paragraphs.forEach((paragraph,i) => {
+      const block = prose.children[i];
+      Boldlet.replaceInk(block,line(paragraph),visible.has(block));
+    });
+    return;
+  }
   BoldletType.apply(page, data);
   $("#story-title").textContent = story.title;
   $("#number").textContent = "0" + (current + 1) + " / 0" + samples.length;
@@ -61,9 +69,9 @@ function localize(chinese) {
       if (key === "strength") Boldlet.reweight(page, data.strength);
       else if (key === "linking") {
         const prose = $(".prose");
-        if (!data.linking) Boldlet.hideLines(prose, () => render(panel.get(), true));
-        else if (!Boldlet.keepLines(prose)) render(data, true);
-      } else if (["init","emphasis","mode","reset"].includes(key)) render(data);
+        if (!data.linking) Boldlet.hideLines(prose, () => render(panel.get(), key));
+        else if (!Boldlet.keepLines(prose)) render(data, key);
+      } else if (["init","emphasis","mode","reset"].includes(key)) render(data, key);
       else BoldletType.apply(page, data);
     },
   });

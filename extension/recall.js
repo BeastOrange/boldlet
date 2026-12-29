@@ -107,6 +107,8 @@ globalThis.BoldletRecall = (prose, chinese, beforeNode) => {
       event.stopPropagation();
     }
   }, true);
-  new MutationObserver(reset).observe(prose, {childList:true, subtree:true});
+  new MutationObserver(records => {
+    if (records.some(record => !Boldlet.inkCleanup(record))) reset();
+  }).observe(prose, {childList:true, subtree:true});
   return { localize };
 };

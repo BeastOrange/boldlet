@@ -206,11 +206,153 @@ globalThis.Boldlet = (() => {
     return result;
   }
 
-  function reweight(root, strength) {
-    const style = inkStyle(strokes[strength] || strokes.balanced);
-    for (const node of root.querySelectorAll("[data-boldlet-ink]")) {
-      if (owned.has(node)) node.setAttribute("style", style);
+  // Blink switches -webkit-text-stroke-width discretely. Animate a number instead
+  // and let the browser interpolate both the stroke and the local ink colour.
+  const progress = "--boldlet-ink-progress";
+  const still = globalThis.matchMedia?.("(prefers-reduced-motion: reduce), (forced-colors: active)");
+  const maxMovingInk = 96;
+  const moving = new Map();
+  const temporary = new WeakSet();
+  const plain = [0,0];
+  let registered;
+  function allowInkMotion() {
+    if (document.hidden || still?.matches || !globalThis.CSS?.registerProperty) return false;
+    if (registered === undefined) {
+      try {
+        CSS.registerProperty({name:progress, syntax:"<number>", initialValue:"1", inherits:false});
+        registered = true;
+      } catch { registered = false; }
     }
+    return registered;
+  }
+
+  // Measure blocks together before the first write, never every glyph or every
+  // frame. A dense paragraph can still contain hundreds of separate marks.
+  function inkView(blocks) {
+    const visible = new WeakSet();
+    for (const node of moving.keys()) if (!node.isConnected) settle(node);
+    if (allowInkMotion()) for (const block of blocks) {
+      const {top,right,bottom,left} = block.getBoundingClientRect();
+      if (bottom > 0 && top < innerHeight && right > 0 && left < innerWidth) visible.add(block);
+    }
+    return visible;
+  }
+
+  function level(node) {
+    const run = moving.get(node);
+    if (run) {
+      const t = run.animation.effect.getComputedTiming().progress ?? 1;
+      return run.from.map((value,i) => value + (run.to[i]-value)*t);
+    }
+    return owned.has(node) && node.hasAttribute("data-boldlet-ink")
+      ? [parseFloat(node.style.webkitTextStrokeWidth) || 0,1] : plain;
+  }
+  function settle(node) {
+    const run = moving.get(node);
+    if (!run) return;
+    moving.delete(node);
+    run.animation.cancel();
+    if (!node.isConnected) return;
+    if (temporary.has(node)) node.replaceWith(...node.childNodes);
+    else node.setAttribute("style", inkStyle(run.to[0]));
+  }
+  function finishInk() {
+    for (const node of moving.keys()) settle(node);
+  }
+  still?.addEventListener("change",finishInk);
+  globalThis.document?.addEventListener("visibilitychange", () => { if (document.hidden) finishInk(); });
+
+  const bodyColor = globalThis.BoldletUI ? "var(--reading-ink)" : "var(--boldlet-base,currentColor)";
+  const markColor = globalThis.BoldletUI ? "var(--emphasis-ink)" : "var(--boldlet-mark,currentColor)";
+  function tint(node, from, to) {
+    moving.get(node)?.animation.cancel();
+    const mix = (i,unit) => `calc(${from[i]}${unit} + ${to[i]-from[i]}${unit} * var(${progress}))`;
+    const color = from[1] === to[1] ? markColor :
+      `color-mix(in srgb, ${bodyColor}, ${markColor} calc(100% * ${mix(1,"")}))`;
+    node.setAttribute("style", `all:unset!important;color:${color}!important;-webkit-text-stroke:${mix(0,"em")} currentColor!important`);
+    const animation = node.animate({[progress]:["0","1"]}, {
+      id:"boldlet-ink", duration:220, easing:"ease-out", fill:"both",
+    });
+    moving.set(node,{from,to,animation});
+    animation.onfinish = animation.oncancel = () => {
+      if (moving.get(node)?.animation === animation) settle(node);
+    };
+  }
+
+  function reweight(root, strength) {
+    const stroke = strokes[strength] || strokes.balanced;
+    const style = inkStyle(stroke);
+    const marks = [...root.querySelectorAll("[data-boldlet-ink]")].filter(node => owned.has(node));
+    const block = node => node.closest("[data-boldlet],p,blockquote") || node.parentElement;
+    const visible = allowInkMotion() && inkView(new Set(marks.map(block)));
+    for (const [node,run] of moving) {
+      if (!temporary.has(node) || !root.contains(node)) continue;
+      if (!visible || !visible.has(block(node))) settle(node);
+      else if (run.to[1]) tint(node,level(node),[stroke,1]);
+    }
+    for (const node of marks) {
+      if (visible && visible.has(block(node)) && (moving.has(node) || moving.size < maxMovingInk)) {
+        tint(node,level(node),[stroke,1]);
+      } else {
+        settle(node);
+        node.setAttribute("style", style);
+      }
+    }
+  }
+
+  // Only the letters crossing an emphasis boundary need to move. Walk both
+  // copies by character offset, including splits made by pronunciation marks.
+  function replaceInk(block, fragment, animate) {
+    if (!animate || !allowInkMotion() || block.textContent !== fragment.textContent) {
+      block.replaceChildren(fragment);
+      return;
+    }
+    const before = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const after = document.createTreeWalker(fragment, NodeFilter.SHOW_TEXT);
+    const changes = [];
+    let previous = before.nextNode(), start = 0;
+    for (let text = after.nextNode(); text; text = after.nextNode()) {
+      const to = level(text.parentNode);
+      let offset = 0;
+      while (offset < text.length && previous) {
+        const from = level(previous.parentNode);
+        const count = Math.min(text.length-offset, previous.length-start);
+        if (count && (from[0] !== to[0] || from[1] !== to[1]) && /\S/.test(text.data.slice(offset, offset+count))) {
+          changes.push({text,offset,count,from,to});
+        }
+        offset += count;
+        start += count;
+        if (start === previous.length) { previous = before.nextNode(); start = 0; }
+      }
+    }
+    // Work backwards so that splitting one text node never shifts the next
+    // offset. These spans carry no semantics and contain the actual text once.
+    for (const node of moving.keys()) if (block.contains(node)) {
+      moving.get(node).animation.cancel();
+      moving.delete(node);
+    }
+    const jobs = changes.slice(0, maxMovingInk-moving.size).reverse();
+    for (const job of jobs) {
+      const {text,offset,count} = job;
+      if (job.to !== plain && count === text.length && text.parentNode.childNodes.length === 1) {
+        job.node = text.parentNode;
+        continue;
+      }
+      const part = offset ? text.splitText(offset) : text;
+      if (part.length > count) part.splitText(count);
+      const span = document.createElement("span");
+      part.replaceWith(span);
+      span.append(part);
+      temporary.add(span);
+      job.node = span;
+    }
+    block.replaceChildren(fragment);
+    for (const job of jobs) tint(job.node,job.from,job.to);
+  }
+
+  function inkCleanup(record) {
+    return record.removedNodes.length === 1 && record.addedNodes.length === 1 &&
+      temporary.has(record.removedNodes[0]) && !record.removedNodes[0].hasChildNodes();
   }
 
   function relabel(root, zh) {
@@ -219,5 +361,5 @@ globalThis.Boldlet = (() => {
     }
   }
 
-  return Object.freeze({ defaults, modes, strengths, settings, fragment, reweight, relabel, inView, hideLines, keepLines });
+  return Object.freeze({ defaults, modes, strengths, settings, fragment, reweight, replaceInk, inkView, inkCleanup, relabel, inView, hideLines, keepLines });
 })();

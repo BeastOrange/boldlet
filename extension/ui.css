@@ -118,11 +118,13 @@ button svg, a svg, .glyph { display: block; width: 17px; height: 17px; stroke: c
 /* Use the first radio's actual box as the track unit, even inside a fieldset.
    The frame only exists after a choice is checked, so opening prefs never slides. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .segment { isolation: isolate; }
   .segment input:checked + span { border-color: transparent; }
   .segment span { transition: color 180ms ease-out; }
   .segment:has(:checked) label:first-child::before {
     content: "";
     position: absolute;
+    z-index: -1;
     inset: 0;
     pointer-events: none;
     border: .5px solid var(--swatch-edge);

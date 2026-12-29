@@ -2,7 +2,7 @@
 // change themes without changing its text. Sample each local surface before
 // the reader writes the batch, never on every movement of the slider.
 globalThis.createBoldletPageInk = initial => {
-  const original = "all: unset !important; --boldlet-mark: initial !important";
+  const original = "all: unset !important; --boldlet-mark: initial !important; --boldlet-base: initial !important";
   const forced = matchMedia("(forced-colors: active), (prefers-contrast: more)");
   const system = matchMedia("(prefers-color-scheme: dark)");
   const ramps = new Map();
@@ -49,7 +49,7 @@ globalThis.createBoldletPageInk = initial => {
     if (value && ramp) {
       if (!styles.has(ramp)) {
         const [body, mark] = ramp(value);
-        styles.set(ramp,"all: unset !important; color: rgb("+body+") !important; --boldlet-mark: rgb("+mark+") !important");
+        styles.set(ramp,"all: unset !important; color: rgb("+body+") !important; --boldlet-mark: rgb("+mark+") !important; --boldlet-base: rgb("+body+") !important");
       }
       css = styles.get(ramp);
     }
