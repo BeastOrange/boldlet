@@ -126,28 +126,38 @@ function home(story,zh) {
 }
 
 function guide(zh) {
-  const install = zh ? "在 Chrome 安装 boldlet" : "Install boldlet in Chrome";
+  const install = zh ? "添加到 Chrome" : "Add boldlet to Chrome";
+  const locale = zh ? "zh-CN" : "en-US";
   const instructions = zh ? [
-    "解压安装包。打开 chrome://extensions，开启「开发者模式」，点击「加载未打包的扩展程序」，选择包含 manifest.json 的文件夹。",
-    "刷新一篇英文文章，点击工具栏图标或网页边缘的 b，选择加粗方式、对比度和连读提示。",
-    "按 Option+R 或 Alt+R 应用设置。打开阅读器，在「排版」里调整字体、间距和背景。"
+    "下载并解压 boldlet。打开 <code>chrome://extensions</code>，开启<span>「开发者模式」</span>。",
+    "点击<span>「加载未打包的扩展程序」</span>，选择包含 manifest.json 的文件夹。"
   ] : [
-    "Unzip the download. Open chrome://extensions, enable Developer mode, click Load unpacked and choose the folder containing manifest.json.",
-    "Refresh an English article. Open the toolbar icon or the floating b to choose emphasis, contrast and connected speech cues.",
-    "Press Option+R or Alt+R to apply your settings. Open the reader and choose Appearance for type, spacing and background."
+    "Download and unzip boldlet. Open <code>chrome://extensions</code> and turn on Developer mode.",
+    "Click Load unpacked and choose the folder containing manifest.json."
   ];
+  const offline = zh
+    ? "刷新英文文章，点击工具栏图标或网页边缘的 b 调整设置。按 Option+R 或 Alt+R 应用设置。在阅读器的「排版」里调整字体、间距和背景。"
+    : "Refresh an English article. Open the toolbar icon or floating b to change your settings. Press Option+R or Alt+R to apply them. For type, spacing and background, choose Appearance in the reader.";
   return read("extension/guide.html")
     .replace('href="./"','href="index.html#appearance"')
     .replace('tabindex="-1"></h1>',`tabindex="-1">${install}</h1>`)
-    .replace('<div id="instructions"></div>',`<div id="instructions">${instructions.map(line => "<p>"+line+"</p>").join("")}</div>`)
+    .replace('<div id="instructions"></div>',`<div id="instructions">${instructions.map(line => "<p>"+line+"</p>").join("")}<noscript><p>${offline}</p></noscript></div>`)
     .replace("https://github.com/BeastOrange/boldlet/releases/latest",download)
     .replace('rel="noopener" hidden>', 'rel="noopener">')
     .replace('<span></span><svg',`<span>${zh?"下载安装包":"Get the ZIP"}</span><svg`)
     .replace('href="compare.html"></a>',`href="compare.html">${zh?"试读对比":"Compare styles"}</a>`)
-    .replace('</main>',`<noscript><picture>
-      <source media="(max-width:600px)" srcset="guide/install-small-${zh?"zh-CN":"en-US"}.png">
-      <img class="install-shot" src="guide/install-${zh?"zh-CN":"en-US"}.png" alt="${zh?"Chrome 扩展程序页面的开发者模式与加载按钮":"Developer mode and Load unpacked in Chrome"}">
-    </picture></noscript></main>`);
+    .replace('</main>',`<figure class="install-shot">
+      <div class="bar" aria-hidden="true">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span>chrome://extensions</span>
+      </div>
+      <picture>
+        <source media="(max-width:600px) and (prefers-color-scheme:dark)" srcset="guide/install-small-night-${locale}.png">
+        <source media="(max-width:600px)" srcset="guide/install-small-${locale}.png">
+        <source media="(prefers-color-scheme:dark)" srcset="guide/install-night-${locale}.png">
+        <img loading="lazy" src="guide/install-${locale}.png" alt="${zh?"Chrome 扩展程序页面的开发者模式与加载按钮":"Developer mode and Load unpacked in Chrome"}">
+      </picture>
+    </figure></main>`);
 }
 
 function compare(story,zh) {

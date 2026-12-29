@@ -130,6 +130,42 @@ function assertMetadata(item,pair,zh) {
   }
 }
 
+// The download link can be used before the deferred guide script arrives.
+// The installation screenshot should already be legible at that point.
+async function checkGuideStart() {
+  for (const [name,locale,width] of [["guide.html","en-US",1280],["guide-zh.html","zh-CN",390]]) {
+    const dark = locale === "en-US";
+    const page = await openPage({viewport:{width,height:900},colorScheme:dark?"dark":"light"});
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route("**/guide.js",async route => { await gate; await route.fallback(); });
+    try {
+      await page.goto(host+name,{waitUntil:"commit"});
+      await page.locator("#download").waitFor();
+      assert.equal(await page.locator("#next").isVisible(),false,"an empty Next button is not actionable");
+      const shot = page.locator("main img:visible").first();
+      await shot.waitFor();
+      const path = await shot.evaluate(async img => { await img.decode(); return img.currentSrc; });
+      assert.ok(path.endsWith("install"+(width<=600?"-small":"")+(dark?"-night":"")+"-"+locale+".png"));
+      const before = await shot.boundingBox();
+      await page.screenshot({path:output+"/"+locale+"-before-guide.png",fullPage:true});
+      release();
+      await page.locator(".window[data-step=install]").waitFor();
+      await page.locator(".window .capture").evaluate(img => img.decode());
+      assert.equal(await page.locator("main img:visible").count(),1);
+      assert.equal(await shot.evaluate(img => img.currentSrc),path);
+      const after = await shot.boundingBox();
+      for (const key of ["width","height","x","y"]) {
+        assert.ok(Math.abs(before[key]-after[key]) < 1, name+" screenshot shifted on "+key);
+      }
+      assert.equal(await page.locator("#next").getAttribute("href"),"#action");
+    } finally {
+      release();
+      await page.close();
+    }
+  }
+}
+
 async function checkPages(javaScriptEnabled) {
   for (const pair of pairs) for (const zh of [false,true]) {
     const name = pair[+zh];
@@ -382,6 +418,7 @@ try {
   },xml);
   assert.deepEqual(locs.sort(),files.map(file=>base+hosted(file)).sort());
   await xmlPage.close();
+  await checkGuideStart();
   await checkPages(false);
   await checkPages(true);
   await checkOfflineLesson();
