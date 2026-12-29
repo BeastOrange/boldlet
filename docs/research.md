@@ -1,10 +1,40 @@
 **English** / [简体中文](research.zh-CN.md) / [README](../README.md)
 
-# Where should emphasis go?
+# Reading fluency and the role of emphasis
 
-**Start with the task.** To follow an argument, check comprehension and fatigue before time. To learn an expression, try recalling it in a different sentence tomorrow. A change in where the eyes land tells us about attention. Reading and retention require separate measurements.
+**The goal is to follow a new passage at a comfortable pace with the highlights off.** Use the cues to learn a phrase, reread the original, then look for that phrase in a different context. [Try the exercise](guide.md#practice-reading-faster).
 
-![The same paragraph in Chrome with the original typography and with phrase emphasis](reading.png)
+## The research behind the exercise
+
+### Recognizing a phrase
+
+In *the ferry slipped away*, the two words **slipped away** tell you how the ferry left. If you stop at *slipped*, you might picture someone losing their footing. The [phrase rules](../extension/emphasis.js) keep a verb and its particle together when they can identify the pair.
+
+[LaBerge and Samuels (1974)](https://www.sciencedirect.com/science/article/pii/0010028574900152 "Toward a theory of automatic information processing in reading") proposed a model of **automaticity**. With practice, recognizing a word can take less attention, leaving more for the meaning of the sentence. The model offers a reason to practice recognition. It makes no prediction about how many letters to bold.
+
+[Li and colleagues (2022)](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.845590/full "Insights Into the Processing of Collocations During L2 English Reading: Evidence From Eye Movements") tracked the eyes of 38 native Chinese speakers reading English. They spent less time looking at stronger adjective–noun combinations such as *black coffee* than at weaker ones such as *bitter coffee*. Context also mattered. The researchers varied the combinations and their predictability. They did not test bold text or phrasal verbs.
+
+### Noticing and remembering
+
+[Boers and colleagues (2017)](https://onlinelibrary.wiley.com/doi/abs/10.1111/ijal.12141 "Typographic enhancement of multiword units in second language text") found that learners were better at recognizing expressions they had seen underlined. The benefit did not extend to other expressions in the same text. In boldlet, **bold type** marks a reading unit and a **blue underline** marks a possible sound change. The study tested neither of these specific cues.
+
+To practice recall, cover *slipped away* in the reader, try to supply it from memory, then reveal the original. [Kang, Gollan and Pashler (2013)](https://pubmed.ncbi.nlm.nih.gov/23681928/) found an advantage for retrieval followed by feedback over imitation in a spoken vocabulary task. Their learners named objects in pictures. The reader adapts that idea to written phrases.
+
+### Rereading at a faster pace
+
+[Chang and Millett (2013), pp. 132–138 and 141–142](https://files.eric.ed.gov/fulltext/EJ1015754.pdf#page=7 "Improving reading rates and comprehension through timed repeated reading") analyzed data from 26 English learners over 13 weeks. One group read each practice passage silently five times. The other read it once. Both groups timed their reading and answered comprehension questions. On the passages they had practiced, the rereading group gained an average of 47 words per minute, compared with 13 for the single-reading group.
+
+Students chose whether to join the rereading group. That group also read more and answered more questions. The researchers tested progress on a story outside the practice set, but both groups had seen it on the pretest. That leaves open how much faster they would read a completely new text.
+
+### Trying a new passage
+
+The second reading may feel easier because you remember the sentence. Try a new one without the cue.
+
+*Two guests slipped away before dessert.*
+
+Here, *slipped away* still means *left quietly*, even though the subject has changed from a ferry to two people. As you pick up the pace, slow down if you lose the thread. [Rayner and colleagues (2016)](https://pubmed.ncbi.nlm.nih.gov/26769745/) review the trade-off between speed and comprehension. The [four-passage comparison](#a-personal-comparison) records comfort only. It cannot measure a change in fluency.
+
+**What remains untested.** The switch from marked to plain text is a design choice. None of these studies evaluated boldlet or established that two readings are optimal.
 
 ## The word-start hypothesis
 
@@ -14,7 +44,7 @@ Consider the beginning of `communication`. The letters `com` also start `communi
 
 | Evidence | What the authors found |
 | --- | --- |
-| [Snell, 2024](https://pubmed.ncbi.nlm.nih.gov/38723450/) | A comparison across 100 paragraphs found no significant difference in reading time between word-start bolding and regular text. |
+| [Snell, 2024](https://pubmed.ncbi.nlm.nih.gov/38723450/ "No, Bionic Reading does not work") | A comparison across 100 paragraphs found no significant difference in reading time between word-start bolding and regular text. |
 | [Spear and colleagues, 2025](https://pubmed.ncbi.nlm.nih.gov/40240742/) | Across five conditions, bolding the first half offered no advantage over bolding the middle or end. It carried costs relative to ordinary text. |
 | [Parker and colleagues, 2026, registered report](https://doi.org/10.1098/rsos.250177) | The first fixation moved toward the beginning of longer words. Sentence reading time and comprehension showed no corresponding gains. |
 | [Zhang, Zhao and Wang, 2026](https://pubmed.ncbi.nlm.nih.gov/42685589/) | In second-language academic reading, neither start nor end bolding reliably improved efficiency or accuracy. Stronger contrasts combining gray and bold text reduced efficiency. |
@@ -35,9 +65,11 @@ When no multiword group is found, Phrases and Words try the first eligible noun,
 
 **Weight and placement are independent.** The three settings add a stroke of 0.014, 0.027 or 0.038 em to the existing glyphs. The contrast slider changes the difference in tone between marked and unmarked words without changing their weight. At 0% both use the original color. At the 80% default, ordinary text in the reader measures at least 6.7:1 against white and ivory and 9.5:1 against the dark background. At 50% it measures at least 8:1 on all three backgrounds, and at 100% at least 5:1. The slider percentage describes the position on a color scale. It does not measure reading performance.
 
-On websites, boldlet checks the text and background around each passage. It limits how far ordinary text can fade, preserves links and colored text, and skips the color adjustment on mixed-language runs and image backgrounds. The night paper (`#16161D`) and slider midpoint are design choices. We have no evidence that either improves reading speed. Fonts, zoom and ligatures can still affect line breaks. [Wallace and colleagues](https://doi.org/10.1145/3502222) found that the fastest font differed by reader. The reader offers five choices, starting with Newsreader. The line measure and spacing also draw on [Anmoldeep’s essay on typography](https://anmoldeep.dev/writing/invisible-work-of-typography).
+On websites, boldlet checks the text and background around each passage. It limits how far ordinary text can fade, preserves links and colored text, and skips the color adjustment on mixed-language runs and image backgrounds. The dark background (`#16161D`) and default contrast setting are design choices. We have no evidence that either improves reading speed. Fonts, zoom and ligatures can still affect line breaks. [Wallace and colleagues](https://doi.org/10.1145/3502222) found that the fastest font differed by reader. The reader offers five choices, starting with Newsreader. The line measure and spacing also draw on [Anmoldeep’s essay on typography](https://anmoldeep.dev/writing/invisible-work-of-typography).
 
 ## Reproducing the typography counts
+
+![The same paragraph in Chrome with the original typography and with phrase emphasis](reading.png)
 
 Run `npm run measure` from the repository root. The [original example](../demo/index.html) contains 34 words and 195 letters across two sentences, excluding spaces and punctuation. A cut is a weight change before the end of a word.
 
@@ -73,4 +105,4 @@ Marks require adjacent recognized words in the same text node. Punctuation, expl
 3. Comfort is subjective. Each style appears just once, and passage difficulty, familiarity and order can influence your choice. For a longer comparison, alternate your preferred style and the original over several days. [Rayner and colleagues’ review](https://pubmed.ncbi.nlm.nih.gov/26769745/) discusses why speed and understanding need separate evidence.
 4. For vocabulary practice, select an expression you want to remember. Hide its matching occurrences, recall it and reveal the text for feedback. Try a different sentence the next day. This is an immediate exercise with no saved word list or review schedule.
 
-[Research on typographic enhancement](https://doi.org/10.1111/ijal.12141) found better recall for the target expressions that were underlined, without a corresponding benefit for other expressions. [A synthesis of 26 studies](https://doi.org/10.1111/lang.12343) reported a moderate association between repeated encounters and vocabulary learning (1,918 participants, r = 0.34). [Foreign vocabulary experiments](https://pubmed.ncbi.nlm.nih.gov/23681928/) also support attempting retrieval before feedback. These tasks differ from hiding text in a browser. Their effect sizes cannot be assigned to this feature.
+[A synthesis of 26 studies](https://doi.org/10.1111/lang.12343) reported a moderate association between repeated encounters and vocabulary learning (1,918 participants, r = 0.34). How often you encounter a phrase and how you [practice recalling it](#noticing-and-remembering) are separate questions.

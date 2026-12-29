@@ -1,10 +1,40 @@
 [English](research.md) / **简体中文** / [返回 README](../README.zh-CN.md)
 
-# 哪部分值得加粗
+# 阅读流畅度与加粗提示
 
-**先选阅读目标。** 读文章时，先看能否跟上句意、读完是否累，再看用时。学词时，第二天能否在新句子中认出或回想起它更有用。眼睛在某个位置停下来，只能回答注意力落在哪里。
+**练习的目标是关掉加粗后，读一段新英文也能跟上句意。** 先借助提示学会一个词组，再重读原文，最后换个语境试着自己认出它。[试着读一整段](guide.zh-CN.md#练习阅读速度)
 
-![相同的两句英文，上方保留原文，下方在 Chrome 中加粗完整词组](reading.png)
+## 练习背后的研究
+
+### 为什么把词放在一起读
+
+单看 *slipped*，你可能会想到「滑了一下」。读到 *the ferry slipped away*，**slipped away** 合起来才表达出渡轮「悄然驶离」的意思。boldlet 的[词组规则](../extension/emphasis.js)会尝试把动词和紧随其后的小品词标在一起。
+
+[LaBerge 与 Samuels（1974）](https://www.sciencedirect.com/science/article/pii/0010028574900152 "Toward a theory of automatic information processing in reading")提出了阅读的**自动化理论**。按这个理论，识别单词越熟练，所需的注意力就越少，读者就越能专注于整句话的意思。这个理论可以解释为什么值得练习认词，但无法告诉我们该加粗几个字母。
+
+[Li 等（2022）](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.845590/full "Insights Into the Processing of Collocations During L2 English Reading: Evidence From Eye Movements")记录了 38 名中文母语者阅读英文时的眼动。研究者把同一个名词与不同的形容词配对，例如 *black coffee* 和 *bitter coffee*。读者在搭配更紧密、出现更频繁的组合上注视的时间更短，上下文也会影响结果。实验没有使用加粗，也没有测试 *slipped away* 这类短语动词。
+
+### 识别与回想
+
+[Boers 等（2017）](https://onlinelibrary.wiley.com/doi/abs/10.1111/ijal.12141 "Typographic enhancement of multiword units in second language text")发现，学习者事后更容易认出文中画过线的词组，这种优势没有延伸到其他词组。boldlet 用**粗体**标出可以一起理解的词，用**蓝线**提示可能的发音变化。实验检验的是下划线对词组记忆的影响，不能据此判断这两种提示的效果。
+
+在阅读器里遮住 *slipped away*，试着从记忆中找回它，再揭开核对。[Kang、Gollan 与 Pashler（2013）](https://pubmed.ncbi.nlm.nih.gov/23681928/)研究了外语口语词汇学习。看图时先回想物品名称、再听正确读音的学习者，比只跟读的学习者表现更好。阅读器把这个练习思路用到了书面词组上。
+
+### 为什么重读
+
+[Chang 与 Millett（2013），第 132–138、141–142 页](https://files.eric.ed.gov/fulltext/EJ1015754.pdf#page=7 "Improving reading rates and comprehension through timed repeated reading")分析了 26 名英语学习者连续 13 周的练习。两组都计时并回答理解题，一组每篇默读五遍，另一组只读一遍。在练过的文章上，重读组平均每分钟多读了 47 个词，单次阅读组多读了 13 个词。
+
+学生自行选择是否参加重读组，重读组也读得更多、答题更多。研究者另外选了一篇没有用于日常练习的故事来检验效果，但两组在前测时就读过这篇故事。由此很难判断，换一篇从未见过的文章，读者能提速多少。
+
+### 为什么还要换一段新英文
+
+第二遍读得顺，也可能是因为记住了原句。换个场景，试着在没有加粗提示的情况下读懂这句话。
+
+*Two guests slipped away before dessert.*
+
+这里的 *slipped away* 依旧表示「悄悄离开」。这次是两位客人在甜点上桌前离席了。练习提速时，跟不上句意就放慢。[Rayner 等（2016）](https://pubmed.ncbi.nlm.nih.gov/26769745/)的综述讨论了阅读速度和理解准确性之间的取舍。boldlet 的[四篇试读对比](#怎样为自己做比较)只记录舒适度，无法衡量阅读能力的变化。
+
+**还需要验证的部分。** 从加粗过渡到原文是 boldlet 的设计选择。以上论文都没有直接测试这款插件，也没有确定读两遍是最佳次数。
 
 ## 从词首假说到阅读证据
 
@@ -14,7 +44,7 @@
 
 | 研究 | 能支持的结论 |
 | --- | --- |
-| [Snell，2024](https://pubmed.ncbi.nlm.nih.gov/38723450/) | 比较 100 段文字，词首加粗与普通排版的阅读时间没有显著差异。 |
+| [Snell，2024](https://pubmed.ncbi.nlm.nih.gov/38723450/ "No, Bionic Reading does not work") | 比较 100 段文字，词首加粗与普通排版的阅读时间没有显著差异。 |
 | [Spear 等，2025](https://pubmed.ncbi.nlm.nih.gov/40240742/) | 在五种条件中，强调前半个词相对中间或后半部分没有优势。与普通排版比较，还观察到额外阅读成本。 |
 | [Parker 等，2026，注册报告](https://doi.org/10.1098/rsos.250177) | 较长单词的首次注视位置发生了变化，整句阅读时间与理解未见相应收益。 |
 | [Zhang、Zhao 与 Wang，2026](https://pubmed.ncbi.nlm.nih.gov/42685589/) | 二语学术阅读中，词首或词尾加粗没有带来可靠的效率或理解优势。加粗与灰字并用、词内反差更强的条件降低了效率。 |
@@ -38,6 +68,8 @@
 在普通网页上，boldlet 根据每段文字的字色和底色限制调淡幅度。链接、彩色文字、混合语言的文本和图片背景上的文字保留原色。深色背景（`#16161D`）和滑块默认值都是排版选择，目前没有证据表明它们能提高阅读速度。网页字体、缩放比例和连字仍可能影响换行。[Wallace 等人的研究](https://doi.org/10.1145/3502222)发现，不同读者读得最快的字体不同。阅读器提供五种字体，默认使用 Newsreader。行宽和留白也参考了[这篇排版文章](https://anmoldeep.dev/writing/invisible-work-of-typography)。
 
 ## 可复查的排版数据
+
+![相同的两句英文，上方保留原文，下方在 Chrome 中加粗完整词组](reading.png)
 
 在仓库根目录运行 `npm run measure`。下表只统计[示例原文](../demo/index.html)两句共 34 个词、195 个字母，不含空格与标点。一处词内切换表示加粗在一个词结束前停止。
 
@@ -73,4 +105,4 @@
 3. 舒适度因人而异。每种排版只出现一次，文章难度、熟悉度和先后顺序都可能影响感受。想继续比较，可以分几天交替使用原文和偏好的排版。[速度与理解的综述](https://pubmed.ncbi.nlm.nih.gov/26769745/)讨论了为什么提速和理解效果需要分别验证。
 4. 想学习词汇，先选一个自己确实想记住的词组。在阅读器遮住正文中的匹配项，尝试回想并揭开核对。次日换个句子再试。工具只做即时练习，不记录生词或安排复习。
 
-[多词搭配标记研究](https://doi.org/10.1111/ijal.12141)发现，被画线的目标搭配更容易记住，收益没有推广到其他搭配。[26 项研究的元分析](https://doi.org/10.1111/lang.12343)显示，接触次数与词汇学习存在中等相关（1,918 人，r = 0.34）。[外语词汇提取练习实验](https://pubmed.ncbi.nlm.nih.gov/23681928/)也支持让学习者先主动回想再获得反馈。实验任务各不相同，不能把其中的效应大小直接套在遮词按钮上。
+[26 项研究的元分析](https://doi.org/10.1111/lang.12343)显示，接触次数与词汇学习存在中等相关（1,918 人，r = 0.34）。遇见一个词组多少次和怎样[练习主动回想](#识别与回想)是两个不同的问题。
