@@ -99,7 +99,6 @@ function head(base,page,zh) {
   <meta property="og:image:alt" ${attr("content",alt)}>
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
-  <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <script src="routes.js"></script>
   <script src="display.js"></script>`;
 }

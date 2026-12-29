@@ -134,6 +134,7 @@ async function checkPages(javaScriptEnabled) {
   for (const pair of pairs) for (const zh of [false,true]) {
     const name = pair[+zh];
     const page = await openPage({javaScriptEnabled,locale:zh?"en-US":"zh-CN",colorScheme:zh?"light":"dark"});
+    const start = requests.length;
     await page.goto(host+hosted(name));
     if (javaScriptEnabled) await page.locator("[data-theme=system]").waitFor();
     const item = await inspect(page);
@@ -152,6 +153,8 @@ async function checkPages(javaScriptEnabled) {
       }
     }
     if (pair[0]==="index.html") {
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(requests.slice(start).filter(url => url.endsWith("/newsreader.woff2")).length,1);
       assert.equal(item.paragraphs,3);
       assert.match(item.h1[0],/boldlet/i);
       const research = page.locator("#research");
@@ -188,6 +191,21 @@ async function checkPages(javaScriptEnabled) {
   const subset = findings.filter(x => x.js === javaScriptEnabled);
   for (const key of ["title","description"]) assert.equal(new Set(subset.map(item => item[key])).size,files.length);
   console.log(files.length,"routes with JS",javaScriptEnabled?"enabled":"disabled");
+}
+
+async function checkOfflineLesson() {
+  const page = await openPage({reducedMotion:"no-preference",viewport:{width:1120,height:840}});
+  const $ = selector => page.locator(selector);
+  const url = pathToFileURL(root+"/zh.html").href;
+  const failures = [];
+  page.on("requestfailed",request => failures.push(request.url()));
+  await page.goto(url);
+  await $("#emphasis-toggle").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.evaluate(() => [...document.fonts].some(face =>
+    face.family === "Newsreader" && face.status === "loaded")));
+  assert.deepEqual(failures,[]);
+  await page.close();
 }
 
 async function checkStyles() {
@@ -308,6 +326,7 @@ try {
   await xmlPage.close();
   await checkPages(false);
   await checkPages(true);
+  await checkOfflineLesson();
   assert.equal(requests.some(url => url.includes("sounds.js")),false,"tool dictionary must be opt-in");
   await checkStyles();
   await checkTool(false);
